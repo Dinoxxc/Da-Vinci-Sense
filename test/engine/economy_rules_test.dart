@@ -16,6 +16,10 @@ void main() {
         () => ledger.apply(idempotencyKey: 'spend_too_much', delta: -40),
         throwsStateError,
       );
+      expect(
+        () => ledger.apply(idempotencyKey: '   ', delta: 5),
+        throwsArgumentError,
+      );
       expect(ledger.balance, equals(35));
     });
 
@@ -73,6 +77,18 @@ void main() {
                 utcDayEarnAdCount: 5,
                 activeSecondsSinceLastRewarded: 40,
                 isEarnInsightAd: true,
+              )
+              .permitted,
+          isFalse,
+        );
+        expect(
+          gate
+              .evaluateRewarded(
+                utcDayRewardedCount: 1,
+                utcDayEarnAdCount: 1,
+                activeSecondsSinceLastRewarded: 60,
+                isEarnInsightAd: false,
+                alreadyGrantedForAction: true,
               )
               .permitted,
           isFalse,

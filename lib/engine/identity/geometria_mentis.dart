@@ -221,7 +221,13 @@ class GeometriaMentisClassifier {
     }
 
     final scored = evidence.where((e) => e.performanceMean != null).toList()
-      ..sort((a, b) => b.performanceMean!.compareTo(a.performanceMean!));
+      ..sort((a, b) {
+        final cmp = b.performanceMean!.compareTo(a.performanceMean!);
+        if (cmp != 0) return cmp;
+        return MindDimension.values
+            .indexOf(a.dimension)
+            .compareTo(MindDimension.values.indexOf(b.dimension));
+      });
 
     final leader = scored.first;
     final runnerUp = scored.length > 1 ? scored[1] : null;

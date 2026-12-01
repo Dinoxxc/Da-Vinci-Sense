@@ -7,6 +7,7 @@ enum GameMode {
   dailyMystery,
   masteryTrial,
   archive,
+  myMind,
   finalEnigma,
 }
 
@@ -43,6 +44,13 @@ class InsightLedger {
   int get balance => _balance;
 
   InsightMutation apply({required String idempotencyKey, required int delta}) {
+    if (idempotencyKey.trim().isEmpty) {
+      throw ArgumentError.value(
+        idempotencyKey,
+        'idempotencyKey',
+        'Must not be empty',
+      );
+    }
     if (_appliedKeys.contains(idempotencyKey)) {
       return InsightMutation(
         idempotencyKey: idempotencyKey,
@@ -141,6 +149,7 @@ class AdGatekeeper {
     if (ctx.mode == GameMode.zen ||
         ctx.mode == GameMode.brainMadness ||
         ctx.mode == GameMode.archive ||
+        ctx.mode == GameMode.myMind ||
         ctx.mode == GameMode.finalEnigma) {
       return const AdEligibilityResult(
         permitted: false,
@@ -171,7 +180,14 @@ class AdGatekeeper {
     required int utcDayEarnAdCount,
     required int activeSecondsSinceLastRewarded,
     required bool isEarnInsightAd,
+    bool alreadyGrantedForAction = false,
   }) {
+    if (alreadyGrantedForAction) {
+      return const AdEligibilityResult(
+        permitted: false,
+        reason: 'duplicate_action',
+      );
+    }
     if (utcDayRewardedCount >= maxRewardedPerUtcDay) {
       return const AdEligibilityResult(
         permitted: false,
