@@ -62,6 +62,15 @@ void main() {
         ),
         equals(CodexAvailabilityState.completed),
       );
+      expect(
+        () => rules.resolveCodexState(
+          codexOrderInAct: 0,
+          uniqueValidSolves: 0,
+          isContentPackReleased: true,
+          solvedInCodex: 0,
+        ),
+        throwsRangeError,
+      );
     });
   });
 }

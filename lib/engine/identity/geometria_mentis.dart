@@ -1,15 +1,15 @@
 enum MindDimension {
-  geometrySpatial,
-  numericalDeduction,
-  linguisticCipher,
-  chromaticPerception,
-  typographicPrecision,
-  deliberateReflection,
-  exploratoryBreadth,
-  structuralSynthesis,
+  logic,
+  memory,
+  intuition,
+  precision,
+  creativity,
+  perception,
+  numerical,
+  spatial,
 }
 
-enum MindOrientation { analytical, intuitive, balanced }
+enum MindOrientation { analytical, exploratory, methodical }
 
 enum ReadinessState { unknown, awakening, revealed }
 
@@ -74,10 +74,11 @@ class IdentityEvaluationResult {
   });
 }
 
-/// Geometria Mentis classifier (F-11..F-18) enforcing:
+/// Geometria Mentis classifier (F-11..F-18, DVS-002 Ch. 21-22) enforcing:
 /// - Coverage gate (>= 40 qualified outcomes, >= 5/dimension, >= 3 opportunities)
 /// - Quick Play signal separation (auto-selected puzzles never increment V_d / X_d)
 /// - Zero-denominator rule (0 denominator -> null unavailable evidence)
+/// - Orientation mean excludes the primary dimension
 /// - Hysteresis (>= 3.0 point margin across 2 consecutive checkpoints)
 class GeometriaMentisClassifier {
   static const int minQualifiedOutcomes = 40;
@@ -85,6 +86,20 @@ class GeometriaMentisClassifier {
   static const int minValidOpportunities = 3;
   static const double hysteresisMargin = 3.0;
   static const int requiredConsecutiveCheckpoints = 2;
+
+  static const Map<MindOrientation, List<MindDimension>> orientationGroups = {
+    MindOrientation.analytical: [
+      MindDimension.logic,
+      MindDimension.numerical,
+      MindDimension.spatial,
+    ],
+    MindOrientation.exploratory: [
+      MindDimension.intuition,
+      MindDimension.creativity,
+      MindDimension.perception,
+    ],
+    MindOrientation.methodical: [MindDimension.memory, MindDimension.precision],
+  };
 
   const GeometriaMentisClassifier();
 
@@ -135,6 +150,34 @@ class GeometriaMentisClassifier {
     return true;
   }
 
+  /// Computes supporting orientation excluding [primaryDimension] per DVS-002 Ch. 21.
+  MindOrientation resolveOrientation({
+    required MindDimension primaryDimension,
+    required List<DimensionEvidence> evidence,
+  }) {
+    final scoreByDim = <MindDimension, double>{
+      for (final e in evidence)
+        if (e.performanceMean != null) e.dimension: e.performanceMean!,
+    };
+
+    var bestOrientation = MindOrientation.analytical;
+    var bestMean = -1.0;
+
+    for (final entry in orientationGroups.entries) {
+      final supporting = entry.value
+          .where((d) => d != primaryDimension && scoreByDim.containsKey(d))
+          .map((d) => scoreByDim[d]!)
+          .toList();
+      if (supporting.isEmpty) continue;
+      final mean = supporting.reduce((a, b) => a + b) / supporting.length;
+      if (mean > bestMean) {
+        bestMean = mean;
+        bestOrientation = entry.key;
+      }
+    }
+    return bestOrientation;
+  }
+
   IdentityEvaluationResult evaluateCheckpoint({
     required List<IdentityOutcomeRecord> records,
     required String? currentPersonalityId,
@@ -151,7 +194,7 @@ class GeometriaMentisClassifier {
           personalityId: 'undetermined',
           titleKey: 'identity.unknown.title',
           philosophyKey: 'identity.unknown.philosophy',
-          orientationKey: 'balanced',
+          orientationKey: 'analytical',
           readiness: ReadinessState.unknown,
           recommendationIds: [],
         ),
@@ -165,10 +208,10 @@ class GeometriaMentisClassifier {
         viewDto: MindIdentityViewDto(
           personalityId: currentPersonalityId ?? 'awakening',
           titleKey: currentPersonalityId != null
-              ? 'identity.$currentPersonalityId.title'
+              ? 'identity.${currentPersonalityId.toLowerCase()}.title'
               : 'identity.awakening.title',
           philosophyKey: 'identity.awakening.philosophy',
-          orientationKey: 'balanced',
+          orientationKey: 'analytical',
           readiness: ReadinessState.awakening,
           recommendationIds: const [],
         ),
@@ -217,24 +260,20 @@ class GeometriaMentisClassifier {
       nextStreak = 0;
     }
 
-    final dimIndex = MindDimension.values.indexOf(nextDimension);
-    final leaderEvidence = evidence.firstWhere(
-      (e) => e.dimension == nextDimension,
+    final orientation = resolveOrientation(
+      primaryDimension: nextDimension,
+      evidence: evidence,
     );
-    final orientation = (leaderEvidence.behavioralPreference ?? 0.0) >= 8.0
-        ? MindOrientation.analytical
-        : ((leaderEvidence.performanceMean ?? 0.0) >= 75.0
-              ? MindOrientation.intuitive
-              : MindOrientation.balanced);
+    final dimIndex = MindDimension.values.indexOf(nextDimension);
     final orientIndex = MindOrientation.values.indexOf(orientation);
     final personalityNum = (dimIndex * 3) + orientIndex + 1;
-    final personalityId = 'mind_${personalityNum.toString().padLeft(2, '0')}';
+    final personalityId = 'D${personalityNum.toString().padLeft(2, '0')}';
 
     return IdentityEvaluationResult(
       viewDto: MindIdentityViewDto(
         personalityId: personalityId,
-        titleKey: 'identity.$personalityId.title',
-        philosophyKey: 'identity.$personalityId.philosophy',
+        titleKey: 'identity.${personalityId.toLowerCase()}.title',
+        philosophyKey: 'identity.${personalityId.toLowerCase()}.philosophy',
         orientationKey: orientation.name,
         readiness: ReadinessState.revealed,
         recommendationIds: const ['codex_01', 'codex_02'],

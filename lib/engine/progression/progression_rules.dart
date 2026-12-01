@@ -70,6 +70,14 @@ class ProgressionRules {
     required int solvedInCodex,
     int totalExperimentsInCodex = 50,
   }) {
+    if (codexOrderInAct < 1 || codexOrderInAct > codicesPerAct) {
+      throw RangeError.range(
+        codexOrderInAct,
+        1,
+        codicesPerAct,
+        'codexOrderInAct',
+      );
+    }
     final eligibleCount = eligibleCodicesInAct(uniqueValidSolves);
     if (codexOrderInAct > eligibleCount) {
       return CodexAvailabilityState.locked;

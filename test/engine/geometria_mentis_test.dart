@@ -6,15 +6,16 @@ void main() {
     const classifier = GeometriaMentisClassifier();
 
     List<IdentityOutcomeRecord> buildBalancedRecords({
-      required double geometryScore,
+      required double primaryScore,
       required double baselineScore,
+      MindDimension primary = MindDimension.spatial,
       bool quickPlayOnly = false,
+      Map<MindDimension, double> overrides = const {},
     }) {
       final list = <IdentityOutcomeRecord>[];
       for (final dim in MindDimension.values) {
-        final score = dim == MindDimension.geometrySpatial
-            ? geometryScore
-            : baselineScore;
+        final score =
+            overrides[dim] ?? (dim == primary ? primaryScore : baselineScore);
         for (var i = 0; i < 5; i++) {
           list.add(
             IdentityOutcomeRecord(
@@ -33,22 +34,22 @@ void main() {
       () {
         final evidence = classifier.aggregateEvidence([
           const IdentityOutcomeRecord(
-            dimension: MindDimension.geometrySpatial,
+            dimension: MindDimension.spatial,
             performanceSignal: 88.0,
             isQuickPlayAutoSelected: true,
           ),
         ]);
 
-        final geo = evidence.firstWhere(
-          (e) => e.dimension == MindDimension.geometrySpatial,
+        final spa = evidence.firstWhere(
+          (e) => e.dimension == MindDimension.spatial,
         );
         final numEv = evidence.firstWhere(
-          (e) => e.dimension == MindDimension.numericalDeduction,
+          (e) => e.dimension == MindDimension.numerical,
         );
 
-        expect(geo.performanceMean, equals(88.0));
+        expect(spa.performanceMean, equals(88.0));
         expect(
-          geo.behavioralPreference,
+          spa.behavioralPreference,
           isNull,
         ); // Quick Play never increments V_d
         expect(
@@ -59,10 +60,10 @@ void main() {
     );
 
     test(
-      'stays awakening below 40 outcomes and reveals when coverage gate met',
+      'stays awakening below 40 outcomes and reveals D01..D24 when gate met',
       () {
         final underGate = buildBalancedRecords(
-          geometryScore: 90,
+          primaryScore: 90,
           baselineScore: 70,
         ).sublist(0, 39);
 
@@ -75,9 +76,15 @@ void main() {
         );
         expect(early.viewDto.readiness, equals(ReadinessState.awakening));
 
+        // Spatial primary + Methodical (memory/precision) supporting -> D24 The Sculptor
         final fullGate = buildBalancedRecords(
-          geometryScore: 90,
-          baselineScore: 70,
+          primaryScore: 92,
+          baselineScore: 65,
+          primary: MindDimension.spatial,
+          overrides: const {
+            MindDimension.memory: 86,
+            MindDimension.precision: 84,
+          },
         );
         final revealed = classifier.evaluateCheckpoint(
           records: fullGate,
@@ -87,53 +94,49 @@ void main() {
           priorConsecutiveCheckpoints: 0,
         );
         expect(revealed.viewDto.readiness, equals(ReadinessState.revealed));
-        expect(revealed.viewDto.personalityId, startsWith('mind_'));
+        expect(revealed.viewDto.personalityId, equals('D24'));
+        expect(revealed.viewDto.orientationKey, equals('methodical'));
       },
     );
 
-    test('requires >= 3 margin across 2 consecutive checkpoints to shift identity', () {
-      final records = <IdentityOutcomeRecord>[];
-      for (final dim in MindDimension.values) {
-        final score = dim == MindDimension.numericalDeduction ? 92.0 : 75.0;
-        for (var i = 0; i < 5; i++) {
-          records.add(
-            IdentityOutcomeRecord(
-              dimension: dim,
-              performanceSignal: score,
-              isQuickPlayAutoSelected: false,
-            ),
-          );
-        }
-      }
+    test(
+      'requires >= 3 margin across 2 consecutive checkpoints to shift identity',
+      () {
+        final records = buildBalancedRecords(
+          primary: MindDimension.numerical,
+          primaryScore: 92.0,
+          baselineScore: 75.0,
+        );
 
-      // First checkpoint where numericalDeduction leads geometrySpatial by > 3
-      final cp1 = classifier.evaluateCheckpoint(
-        records: records,
-        currentPersonalityId: 'mind_01',
-        currentDimension: MindDimension.geometrySpatial,
-        pendingDimension: null,
-        priorConsecutiveCheckpoints: 0,
-      );
-      expect(
-        cp1.viewDto.personalityId,
-        startsWith('mind_0'),
-      ); // still geometrySpatial (1..3)
-      expect(cp1.consecutiveLeadCheckpoints, equals(1));
-      expect(cp1.winningDimension, equals(MindDimension.numericalDeduction));
+        // First checkpoint where numerical leads spatial by > 3
+        final cp1 = classifier.evaluateCheckpoint(
+          records: records,
+          currentPersonalityId: 'D22',
+          currentDimension: MindDimension.spatial,
+          pendingDimension: null,
+          priorConsecutiveCheckpoints: 0,
+        );
+        expect(
+          ['D22', 'D23', 'D24'].contains(cp1.viewDto.personalityId),
+          isTrue,
+        );
+        expect(cp1.consecutiveLeadCheckpoints, equals(1));
+        expect(cp1.winningDimension, equals(MindDimension.numerical));
 
-      // Second consecutive checkpoint shifts to numericalDeduction (4..6)
-      final cp2 = classifier.evaluateCheckpoint(
-        records: records,
-        currentPersonalityId: cp1.viewDto.personalityId,
-        currentDimension: MindDimension.geometrySpatial,
-        pendingDimension: cp1.winningDimension,
-        priorConsecutiveCheckpoints: cp1.consecutiveLeadCheckpoints,
-      );
-      expect(
-        ['mind_04', 'mind_05', 'mind_06'].contains(cp2.viewDto.personalityId),
-        isTrue,
-      );
-      expect(cp2.consecutiveLeadCheckpoints, equals(0));
-    });
+        // Second consecutive checkpoint shifts to numerical (D19..D21)
+        final cp2 = classifier.evaluateCheckpoint(
+          records: records,
+          currentPersonalityId: cp1.viewDto.personalityId,
+          currentDimension: MindDimension.spatial,
+          pendingDimension: cp1.winningDimension,
+          priorConsecutiveCheckpoints: cp1.consecutiveLeadCheckpoints,
+        );
+        expect(
+          ['D19', 'D20', 'D21'].contains(cp2.viewDto.personalityId),
+          isTrue,
+        );
+        expect(cp2.consecutiveLeadCheckpoints, equals(0));
+      },
+    );
   });
 }

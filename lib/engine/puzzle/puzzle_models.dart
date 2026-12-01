@@ -287,6 +287,22 @@ class PuzzleValidator {
     if (!puzzle.accessibility.nonColorDifferentiator) return false;
     if (puzzle.accessibility.minTouchDp < 48) return false;
     if (!puzzle.solution.uniqueSolutionVerified) return false;
+    if (puzzle.prompt.en.trim().isEmpty || puzzle.prompt.id.trim().isEmpty) {
+      return false;
+    }
+    if (puzzle.hint.en.trim().isEmpty || puzzle.hint.id.trim().isEmpty) {
+      return false;
+    }
+    if (puzzle.explanation.en.trim().isEmpty ||
+        puzzle.explanation.id.trim().isEmpty) {
+      return false;
+    }
+    final expectedArity = puzzle.interaction == InteractionType.sequentialPair
+        ? 2
+        : 1;
+    if (puzzle.solution.expectedOptionIds.length != expectedArity) {
+      return false;
+    }
     final optionIds = puzzle.options.map((o) => o.optionId).toSet();
     if (optionIds.length != puzzle.options.length) return false;
     for (final expected in puzzle.solution.expectedOptionIds) {
