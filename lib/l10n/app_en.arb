@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appName": "Da Vinci Sense",
+  "tagline": "Observe. Think. Discover.",
+  "hubQuickPlay": "Quick Play",
+  "hubChronicle": "Chronicle",
+  "hubInfinitum": "Infinitum & Trials",
+  "hubMyMind": "My Mind & Archive",
+  "currencyInsight": "Insight",
+  "codexLabel": "Codex",
+  "sealLabel": "Seal",
+  "lostManuscript": "The Lost Manuscript",
+  "finalEnigma": "Final Enigma",
+  "geometriaMentis": "Geometria Mentis",
+  "theAtelier": "The Atelier",
+  "comingSoon": "Coming Soon",
+  "freeHint": "Free Hint",
+  "emergencySkip": "Skip Experiment"
+}
