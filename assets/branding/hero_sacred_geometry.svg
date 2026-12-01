@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 512 512">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256)">
+    <!-- Outer Astrolabe Band (r=154..172) -->
+    <circle r="172" stroke="#B68938" stroke-width="2.8"/>
+    <circle r="154" stroke="#2C2218" stroke-width="2.2"/>
+    <g stroke="#2C2218"><line x1="153.0" y1="0.0" x2="170.0" y2="0.0" stroke-width="2.2"/>
+      <line x1="152.6" y1="40.9" x2="164.2" y2="44.0" stroke-width="1.2"/>
+      <line x1="136.8" y1="79.0" x2="147.2" y2="85.0" stroke-width="1.2"/>
+      <line x1="108.2" y1="108.2" x2="120.2" y2="120.2" stroke-width="2.2"/>
+      <line x1="79.0" y1="136.8" x2="85.0" y2="147.2" stroke-width="1.2"/>
+      <line x1="40.9" y1="152.6" x2="44.0" y2="164.2" stroke-width="1.2"/>
+      <line x1="0.0" y1="153.0" x2="0.0" y2="170.0" stroke-width="2.2"/>
+      <line x1="-40.9" y1="152.6" x2="-44.0" y2="164.2" stroke-width="1.2"/>
+      <line x1="-79.0" y1="136.8" x2="-85.0" y2="147.2" stroke-width="1.2"/>
+      <line x1="-108.2" y1="108.2" x2="-120.2" y2="120.2" stroke-width="2.2"/>
+      <line x1="-136.8" y1="79.0" x2="-147.2" y2="85.0" stroke-width="1.2"/>
+      <line x1="-152.6" y1="40.9" x2="-164.2" y2="44.0" stroke-width="1.2"/>
+      <line x1="-153.0" y1="0.0" x2="-170.0" y2="0.0" stroke-width="2.2"/>
+      <line x1="-152.6" y1="-40.9" x2="-164.2" y2="-44.0" stroke-width="1.2"/>
+      <line x1="-136.8" y1="-79.0" x2="-147.2" y2="-85.0" stroke-width="1.2"/>
+      <line x1="-108.2" y1="-108.2" x2="-120.2" y2="-120.2" stroke-width="2.2"/>
+      <line x1="-79.0" y1="-136.8" x2="-85.0" y2="-147.2" stroke-width="1.2"/>
+      <line x1="-40.9" y1="-152.6" x2="-44.0" y2="-164.2" stroke-width="1.2"/>
+      <line x1="-0.0" y1="-153.0" x2="-0.0" y2="-170.0" stroke-width="2.2"/>
+      <line x1="40.9" y1="-152.6" x2="44.0" y2="-164.2" stroke-width="1.2"/>
+      <line x1="79.0" y1="-136.8" x2="85.0" y2="-147.2" stroke-width="1.2"/>
+      <line x1="108.2" y1="-108.2" x2="120.2" y2="-120.2" stroke-width="2.2"/>
+      <line x1="136.8" y1="-79.0" x2="147.2" y2="-85.0" stroke-width="1.2"/>
+      <line x1="152.6" y1="-40.9" x2="164.2" y2="-44.0" stroke-width="1.2"/></g>
+
+    <!-- Clean Inner Field Ring (r=132) -->
+    <circle r="132" stroke="#22446B" stroke-width="2.0"/>
+
+    <!-- Golden Calibration Arc resting cleanly between compass tips -->
+    <path d="M -86 58 A 104 104 0 0 0 86 58" stroke="#B68938" stroke-width="2.8"/>
+
+    <!-- Renaissance Drafting Compass (Centered, Crisp, Non-Overlapping) -->
+    <line x1="0" y1="-118" x2="0" y2="-94" stroke="#2C2218" stroke-width="6"/>
+    <circle cx="0" cy="-80" r="15" fill="#F6ECD8" stroke="#B68938" stroke-width="4.5"/>
+    <circle cx="0" cy="-80" r="5" fill="#2C2218" stroke="none"/>
+
+    <!-- Compass Legs -->
+    <path d="M -8 -66 L -74 78 L -64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.5"/>
+    <path d="M 8 -66 L 74 78 L 64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.5"/>
+
+    <!-- Caliper Crossbar -->
+    <path d="M -42 12 A 64 64 0 0 0 42 12" stroke="#B68938" stroke-width="3.6"/>
+    <circle cx="-38" cy="14" r="3.5" fill="#B68938" stroke="none"/>
+    <circle cx="38" cy="14" r="3.5" fill="#B68938" stroke="none"/>
+
+    <!-- Fine Tips -->
+    <line x1="-69" y1="81" x2="-78" y2="100" stroke="#B68938" stroke-width="3"/>
+    <line x1="69" y1="81" x2="78" y2="100" stroke="#B68938" stroke-width="3"/>
+  </g>
+</svg>

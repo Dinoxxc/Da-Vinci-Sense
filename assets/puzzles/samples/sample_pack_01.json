@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "sample_pack_01",
+  "puzzles": [
+    {
+      "id": "story_a1_c01_001",
+      "act": 1,
+      "codex_id": "codex_01",
+      "tier": "T1",
+      "primitive": "geometry",
+      "interaction": "single_tap",
+      "seed": 100421,
+      "prompt": {
+        "en": "Three polygons follow a steady rotational law. Which fourth figure completes the sequence?",
+        "id": "Tiga poligon mengikuti hukum rotasi yang teratur. Figur keempat manakah yang melengkapi urutan ini?"
+      },
+      "hint": {
+        "en": "Count the clockwise quarter-turns of the gold notch from left to right.",
+        "id": "Hitung putaran seperempat searah jarum jam pada takik emas dari kiri ke kanan."
+      },
+      "explanation": {
+        "en": "Each figure rotates 90 degrees clockwise per step: Top -> Right -> Bottom -> Left.",
+        "id": "Setiap figur berputar 90 derajat searah jarum jam per langkah: Atas -> Kanan -> Bawah -> Kiri."
+      },
+      "canvas_spec": {
+        "layout": "sequence_row",
+        "elements": [
+          { "shape": "hexagon", "notch_deg": 0 },
+          { "shape": "hexagon", "notch_deg": 90 },
+          { "shape": "hexagon", "notch_deg": 180 },
+          { "shape": "slot_missing" }
+        ]
+      },
+      "options": [
+        { "option_id": "opt_a", "label": { "en": "Notch Left (270 deg)", "id": "Takik Kiri (270 deg)" }, "shape_token": "hex_270" },
+        { "option_id": "opt_b", "label": { "en": "Notch Top (0 deg)", "id": "Takik Atas (0 deg)" }, "shape_token": "hex_0" },
+        { "option_id": "opt_c", "label": { "en": "Notch Right (90 deg)", "id": "Takik Kanan (90 deg)" }, "shape_token": "hex_90" },
+        { "option_id": "opt_d", "label": { "en": "Notch Bottom (180 deg)", "id": "Takik Bawah (180 deg)" }, "shape_token": "hex_180" }
+      ],
+      "solution": {
+        "expected_option_ids": ["opt_a"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a1_c02_001",
+      "act": 1,
+      "codex_id": "codex_02",
+      "tier": "T2",
+      "primitive": "letters",
+      "interaction": "single_tap",
+      "seed": 200517,
+      "prompt": {
+        "en": "Each seal advances by an increasing skip in the alphabet: A, C, F, J, ... Select the next letter.",
+        "id": "Setiap segel melompat dengan jarak huruf yang bertambah: A, C, F, J, ... Pilih huruf berikutnya."
+      },
+      "hint": {
+        "en": "Compare the step sizes: +2, +3, +4. What comes next?",
+        "id": "Bandingkan jarak langkahnya: +2, +3, +4. Berapa langkah berikutnya?"
+      },
+      "explanation": {
+        "en": "The interval increases by 1 each step (+2, +3, +4, +5). Advancing 5 letters past J yields O.",
+        "id": "Selisih bertambah 1 di tiap langkah (+2, +3, +4, +5). Maju 5 huruf setelah J menghasilkan O."
+      },
+      "canvas_spec": {
+        "layout": "sequence_row",
+        "elements": ["A", "C", "F", "J", "?"]
+      },
+      "options": [
+        { "option_id": "opt_a", "label": { "en": "N", "id": "N" } },
+        { "option_id": "opt_b", "label": { "en": "O", "id": "O" } },
+        { "option_id": "opt_c", "label": { "en": "P", "id": "P" } },
+        { "option_id": "opt_d", "label": { "en": "M", "id": "M" } }
+      ],
+      "solution": {
+        "expected_option_ids": ["opt_b"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a1_c03_001",
+      "act": 1,
+      "codex_id": "codex_03",
+      "tier": "T2",
+      "primitive": "numbers",
+      "interaction": "sequential_pair",
+      "seed": 300889,
+      "prompt": {
+        "en": "Select the two weights in order whose sum equals the Golden Balance target of 21.",
+        "id": "Pilih dua beban secara berurutan yang jumlahnya tepat sama dengan target Neraca Emas 21."
+      },
+      "hint": {
+        "en": "Look for a Fibonacci pair where the smaller weight precedes the larger.",
+        "id": "Carilah pasangan Fibonacci di mana beban yang lebih kecil dipilih sebelum yang lebih besar."
+      },
+      "explanation": {
+        "en": "8 and 13 are consecutive Fibonacci numbers summing to 21, selected in ascending order.",
+        "id": "8 dan 13 adalah bilangan Fibonacci berurutan yang berjumlah 21, dipilih secara menaik."
+      },
+      "canvas_spec": {
+        "layout": "grid_2x2",
+        "elements": [5, 8, 11, 13]
+      },
+      "options": [
+        { "option_id": "w_5", "label": { "en": "5", "id": "5" } },
+        { "option_id": "w_8", "label": { "en": "8", "id": "8" } },
+        { "option_id": "w_11", "label": { "en": "11", "id": "11" } },
+        { "option_id": "w_13", "label": { "en": "13", "id": "13" } }
+      ],
+      "solution": {
+        "expected_option_ids": ["w_8", "w_13"],
+        "order_sensitive": true,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a1_c04_001",
+      "act": 1,
+      "codex_id": "codex_04",
+      "tier": "T3",
+      "primitive": "color",
+      "interaction": "single_tap",
+      "seed": 400312,
+      "prompt": {
+        "en": "Each pigment tile pairs a hue with a matching engraving pattern. Which tile breaks the rule?",
+        "id": "Setiap ubin pigmen memadukan warna dengan pola ukiran yang tetap. Ubin manakah yang melanggar aturan?"
+      },
+      "hint": {
+        "en": "Check whether the diagonal hatch matches Crimson, or belongs to Cobalt.",
+        "id": "Periksa apakah arsiran diagonal seharusnya milik Crimson, atau milik Cobalt."
+      },
+      "explanation": {
+        "en": "Crimson always carries horizontal lines while Cobalt carries diagonal hatching. Tile C swaps the pattern.",
+        "id": "Crimson selalu bergaris horizontal sedangkan Cobalt berarsir diagonal. Ubin C menukar polanya."
+      },
+      "canvas_spec": {
+        "layout": "grid_2x2",
+        "elements": [
+          { "tile": "A", "color_token": "crimson", "pattern": "horizontal" },
+          { "tile": "B", "color_token": "cobalt", "pattern": "diagonal" },
+          { "tile": "C", "color_token": "crimson", "pattern": "diagonal" },
+          { "tile": "D", "color_token": "cobalt", "pattern": "diagonal" }
+        ]
+      },
+      "options": [
+        { "option_id": "tile_a", "label": { "en": "Tile A", "id": "Ubin A" }, "shape_token": "horizontal", "color_token": "crimson" },
+        { "option_id": "tile_b", "label": { "en": "Tile B", "id": "Ubin B" }, "shape_token": "diagonal", "color_token": "cobalt" },
+        { "option_id": "tile_c", "label": { "en": "Tile C", "id": "Ubin C" }, "shape_token": "diagonal", "color_token": "crimson" },
+        { "option_id": "tile_d", "label": { "en": "Tile D", "id": "Ubin D" }, "shape_token": "diagonal", "color_token": "cobalt" }
+      ],
+      "solution": {
+        "expected_option_ids": ["tile_c"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a1_c05_001",
+      "act": 1,
+      "codex_id": "codex_05",
+      "tier": "T3",
+      "primitive": "typography",
+      "interaction": "double_tap",
+      "seed": 500774,
+      "prompt": {
+        "en": "Double-tap the single glyph whose baseline and serif weight remain true to the Renaissance manuscript.",
+        "id": "Ketuk dua kali satu glif yang garis dasar dan bobot serifnya tetap setia pada manuskrip Renaissance."
+      },
+      "hint": {
+        "en": "Three glyphs are mirrored or shifted off the baseline. Find the sole upright original.",
+        "id": "Tiga glif dicerminkan atau digeser dari garis dasar. Temukan satu-satunya huruf asli yang tegak."
+      },
+      "explanation": {
+        "en": "Glyph B preserves exact upright symmetry and baseline alignment without inversion.",
+        "id": "Glif B mempertahankan simetri tegak dan perataan garis dasar yang tepat tanpa pembalikan."
+      },
+      "canvas_spec": {
+        "layout": "grid_2x2",
+        "elements": [
+          { "glyph": "R", "transform": "mirror_x" },
+          { "glyph": "R", "transform": "upright" },
+          { "glyph": "R", "transform": "baseline_drop" },
+          { "glyph": "R", "transform": "mirror_y" }
+        ]
+      },
+      "options": [
+        { "option_id": "glyph_a", "label": { "en": "Glyph A (Mirrored)", "id": "Glif A (Tercermin)" } },
+        { "option_id": "glyph_b", "label": { "en": "Glyph B (True Upright)", "id": "Glif B (Tegak Asli)" } },
+        { "option_id": "glyph_c", "label": { "en": "Glyph C (Dropped)", "id": "Glif C (Turun)" } },
+        { "option_id": "glyph_d", "label": { "en": "Glyph D (Inverted)", "id": "Glif D (Terbalik)" } }
+      ],
+      "solution": {
+        "expected_option_ids": ["glyph_b"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    }
+  ]
+}

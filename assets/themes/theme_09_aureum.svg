@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#18140E" stroke="#B68938" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#241E15"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#F5EBD6" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#F5EBD6" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#E6B84D" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#F5EBD6" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#F5EBD6" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#241E15" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#E6B84D" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#241E15" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#E6B84D" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#241E15" stroke="#E6B84D" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#B68938" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#241E15" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#E6B84D" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#E6B84D"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#241E15" stroke="#F5EBD6" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#F5EBD6">Aureum</text>
+</svg>

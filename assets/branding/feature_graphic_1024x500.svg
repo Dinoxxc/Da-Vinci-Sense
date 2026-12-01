@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <radialGradient id="lux_vellum_fg" cx="40%" cy="48%" r="78%">
+      <stop offset="0%" stop-color="#FCF6E8"/>
+      <stop offset="62%" stop-color="#EFE0C2"/>
+      <stop offset="100%" stop-color="#D4B88A"/>
+    </radialGradient>
+    <linearGradient id="lux_gold_fg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="48%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+    <filter id="lux_grain_fg" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0 0.10  0 0 0 0.045 0"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="500" fill="url(#lux_vellum_fg)"/>
+  <rect width="1024" height="500" fill="#2C2218" filter="url(#lux_grain_fg)"/>
+  <rect x="20" y="20" width="984" height="460" fill="none" stroke="url(#lux_gold_fg)" stroke-width="2.6"/>
+  <rect x="28" y="28" width="968" height="444" fill="none" stroke="#2C2218" stroke-width="0.9"/>
+  <path d="M 20 48 L 20 20 L 48 20" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 25 40 Q 25 25 40 25" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="26" cy="26" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <path d="M 1004 48 L 1004 20 L 976 20" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 999 40 Q 999 25 984 25" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="998" cy="26" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <path d="M 20 452 L 20 480 L 48 480" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 25 460 Q 25 475 40 475" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="26" cy="474" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <path d="M 1004 452 L 1004 480 L 976 480" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 999 460 Q 999 475 984 475" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="998" cy="474" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <g transform="translate(18, -4) scale(0.98)">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256)">
+    <!-- Outer Burnished Gold & Sepia Astrolabe Band -->
+    <circle r="174" stroke="url(#lux_gold_fg)" stroke-width="3.2"/>
+    <circle r="168" stroke="#2C2218" stroke-width="0.9"/>
+    <circle r="154" stroke="#2C2218" stroke-width="2.0"/>
+    <g stroke="#2C2218"><line x1="153.0" y1="0.0" x2="170.0" y2="0.0" stroke-width="2.0"/>
+      <line x1="152.6" y1="40.9" x2="164.2" y2="44.0" stroke-width="1.0"/>
+      <line x1="136.8" y1="79.0" x2="147.2" y2="85.0" stroke-width="1.0"/>
+      <line x1="108.2" y1="108.2" x2="120.2" y2="120.2" stroke-width="2.0"/>
+      <line x1="79.0" y1="136.8" x2="85.0" y2="147.2" stroke-width="1.0"/>
+      <line x1="40.9" y1="152.6" x2="44.0" y2="164.2" stroke-width="1.0"/>
+      <line x1="0.0" y1="153.0" x2="0.0" y2="170.0" stroke-width="2.0"/>
+      <line x1="-40.9" y1="152.6" x2="-44.0" y2="164.2" stroke-width="1.0"/>
+      <line x1="-79.0" y1="136.8" x2="-85.0" y2="147.2" stroke-width="1.0"/>
+      <line x1="-108.2" y1="108.2" x2="-120.2" y2="120.2" stroke-width="2.0"/>
+      <line x1="-136.8" y1="79.0" x2="-147.2" y2="85.0" stroke-width="1.0"/>
+      <line x1="-152.6" y1="40.9" x2="-164.2" y2="44.0" stroke-width="1.0"/>
+      <line x1="-153.0" y1="0.0" x2="-170.0" y2="0.0" stroke-width="2.0"/>
+      <line x1="-152.6" y1="-40.9" x2="-164.2" y2="-44.0" stroke-width="1.0"/>
+      <line x1="-136.8" y1="-79.0" x2="-147.2" y2="-85.0" stroke-width="1.0"/>
+      <line x1="-108.2" y1="-108.2" x2="-120.2" y2="-120.2" stroke-width="2.0"/>
+      <line x1="-79.0" y1="-136.8" x2="-85.0" y2="-147.2" stroke-width="1.0"/>
+      <line x1="-40.9" y1="-152.6" x2="-44.0" y2="-164.2" stroke-width="1.0"/>
+      <line x1="-0.0" y1="-153.0" x2="-0.0" y2="-170.0" stroke-width="2.0"/>
+      <line x1="40.9" y1="-152.6" x2="44.0" y2="-164.2" stroke-width="1.0"/>
+      <line x1="79.0" y1="-136.8" x2="85.0" y2="-147.2" stroke-width="1.0"/>
+      <line x1="108.2" y1="-108.2" x2="120.2" y2="-120.2" stroke-width="2.0"/>
+      <line x1="136.8" y1="-79.0" x2="147.2" y2="-85.0" stroke-width="1.0"/>
+      <line x1="152.6" y1="-40.9" x2="164.2" y2="-44.0" stroke-width="1.0"/></g>
+
+    <!-- Engraved Inner Field Ring -->
+    <circle r="132" stroke="#22446B" stroke-width="1.8"/>
+    <circle r="127" stroke="url(#lux_gold_fg)" stroke-width="0.8"/>
+
+    <!-- Golden Calibration Arc -->
+    <path d="M -86 58 A 104 104 0 0 0 86 58" stroke="url(#lux_gold_fg)" stroke-width="2.8"/>
+
+    <!-- Renaissance Drafting Compass -->
+    <line x1="0" y1="-118" x2="0" y2="-94" stroke="#2C2218" stroke-width="5.5"/>
+    <circle cx="0" cy="-80" r="15" fill="#F8F0DF" stroke="url(#lux_gold_fg)" stroke-width="4.2"/>
+    <circle cx="0" cy="-80" r="4.5" fill="#2C2218" stroke="none"/>
+
+    <path d="M -8 -66 L -74 78 L -64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.2"/>
+    <path d="M 8 -66 L 74 78 L 64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.2"/>
+
+    <path d="M -42 12 A 64 64 0 0 0 42 12" stroke="url(#lux_gold_fg)" stroke-width="3.4"/>
+    <circle cx="-38" cy="14" r="3.5" fill="url(#lux_gold_fg)" stroke="none"/>
+    <circle cx="38" cy="14" r="3.5" fill="url(#lux_gold_fg)" stroke="none"/>
+
+    <line x1="-69" y1="81" x2="-78" y2="100" stroke="url(#lux_gold_fg)" stroke-width="2.8"/>
+    <line x1="69" y1="81" x2="78" y2="100" stroke="url(#lux_gold_fg)" stroke-width="2.8"/>
+  </g>
+  </g>
+  <text x="465" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" fill="#8A611C" letter-spacing="5">CODEX EDITION</text>
+  <text x="463" y="238" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="bold" fill="#2C2218" letter-spacing="2">DA VINCI SENSE</text>
+  <line x1="465" y1="260" x2="935" y2="260" stroke="url(#lux_gold_fg)" stroke-width="2.2"/>
+  <circle cx="700" cy="260" r="3.5" fill="url(#lux_gold_fg)"/>
+  <text x="465" y="298" font-family="sans-serif" font-size="17" font-weight="600" fill="#22446B" letter-spacing="4">OBSERVE · THINK · DISCOVER</text>
+  <text x="465" y="336" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic" fill="#5A4B38">Finite Story. Infinite Knowledge. Equal Minds.</text>
+</svg>

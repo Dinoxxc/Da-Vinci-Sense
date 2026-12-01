@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "default_locale": "en",
+  "supported_locales": ["en", "id"],
+  "terms": [
+    { "key": "app_name", "en": "Da Vinci Sense", "id": "Da Vinci Sense" },
+    { "key": "tagline", "en": "Observe. Think. Discover.", "id": "Amati. Pikirkan. Temukan." },
+    { "key": "hub_quick_play", "en": "Quick Play", "id": "Main Cepat" },
+    { "key": "hub_chronicle", "en": "Chronicle", "id": "Kronik" },
+    { "key": "hub_infinitum", "en": "Infinitum & Trials", "id": "Infinitum & Ujian" },
+    { "key": "hub_my_mind", "en": "My Mind & Archive", "id": "Pikiranku & Arsip" },
+    { "key": "currency_insight", "en": "Insight", "id": "Wawasan" },
+    { "key": "codex", "en": "Codex", "id": "Kodeks" },
+    { "key": "seal", "en": "Seal", "id": "Segel" },
+    { "key": "lost_manuscript", "en": "The Lost Manuscript", "id": "Manuskrip yang Hilang" },
+    { "key": "final_enigma", "en": "Final Enigma", "id": "Enigma Terakhir" },
+    { "key": "geometria_mentis", "en": "Geometria Mentis", "id": "Geometria Mentis" },
+    { "key": "the_atelier", "en": "The Atelier", "id": "Atelier" },
+    { "key": "coming_soon", "en": "Coming Soon", "id": "Segera Hadir" },
+    { "key": "free_hint", "en": "Free Hint", "id": "Petunjuk Gratis" },
+    { "key": "emergency_skip", "en": "Skip Experiment", "id": "Lewati Eksperimen" }
+  ]
+}

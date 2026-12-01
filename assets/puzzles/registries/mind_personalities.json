@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "equality_invariant": "All 24 Mind Personalities are strictly equal; zero public scores, zero IQ claims, zero hierarchy.",
+  "coverage_gate": {
+    "min_qualified_outcomes": 40,
+    "min_per_dimension": 5,
+    "min_valid_opportunities": 3,
+    "hysteresis_margin": 3,
+    "consecutive_checkpoints": 2
+  },
+  "dimensions": [
+    "geometry_spatial",
+    "numerical_deduction",
+    "linguistic_cipher",
+    "chromatic_perception",
+    "typographic_precision",
+    "deliberate_reflection",
+    "exploratory_breadth",
+    "structural_synthesis"
+  ],
+  "personalities": [
+    { "id": "mind_01", "dimension": "geometry_spatial", "orientation": "analytical", "title": { "en": "The Geometer", "id": "Sang Geometer" } },
+    { "id": "mind_02", "dimension": "geometry_spatial", "orientation": "intuitive", "title": { "en": "The Draughtsman", "id": "Sang Perancang" } },
+    { "id": "mind_03", "dimension": "geometry_spatial", "orientation": "balanced", "title": { "en": "The Architect", "id": "Sang Arsitek" } },
+    { "id": "mind_04", "dimension": "numerical_deduction", "orientation": "analytical", "title": { "en": "The Arithmetician", "id": "Sang Aritmetikawan" } },
+    { "id": "mind_05", "dimension": "numerical_deduction", "orientation": "intuitive", "title": { "en": "The Proportionist", "id": "Sang Penakar Rasio" } },
+    { "id": "mind_06", "dimension": "numerical_deduction", "orientation": "balanced", "title": { "en": "The Harmonist", "id": "Sang Penyelaras" } },
+    { "id": "mind_07", "dimension": "linguistic_cipher", "orientation": "analytical", "title": { "en": "The Cryptographer", "id": "Sang Kriptografer" } },
+    { "id": "mind_08", "dimension": "linguistic_cipher", "orientation": "intuitive", "title": { "en": "The Philologist", "id": "Sang Filolog" } },
+    { "id": "mind_09", "dimension": "linguistic_cipher", "orientation": "balanced", "title": { "en": "The Chronicler", "id": "Sang Penulis Kronik" } },
+    { "id": "mind_10", "dimension": "chromatic_perception", "orientation": "analytical", "title": { "en": "The Alchemist of Light", "id": "Sang Alkimia Cahaya" } },
+    { "id": "mind_11", "dimension": "chromatic_perception", "orientation": "intuitive", "title": { "en": "The Colorist", "id": "Sang Peracik Pigmen" } },
+    { "id": "mind_12", "dimension": "chromatic_perception", "orientation": "balanced", "title": { "en": "The Illuminator", "id": "Sang Iluminator" } },
+    { "id": "mind_13", "dimension": "typographic_precision", "orientation": "analytical", "title": { "en": "The Calligrapher", "id": "Sang Kaligrafer" } },
+    { "id": "mind_14", "dimension": "typographic_precision", "orientation": "intuitive", "title": { "en": "The Engraver", "id": "Sang Pengukir" } },
+    { "id": "mind_15", "dimension": "typographic_precision", "orientation": "balanced", "title": { "en": "The Typographer", "id": "Sang Tipografer" } },
+    { "id": "mind_16", "dimension": "deliberate_reflection", "orientation": "analytical", "title": { "en": "The Contemplative", "id": "Sang Kontemplatif" } },
+    { "id": "mind_17", "dimension": "deliberate_reflection", "orientation": "intuitive", "title": { "en": "The Quiet Observer", "id": "Sang Pengamat Sunyi" } },
+    { "id": "mind_18", "dimension": "deliberate_reflection", "orientation": "balanced", "title": { "en": "The Sage of Focus", "id": "Sang Penjaga Fokus" } },
+    { "id": "mind_19", "dimension": "exploratory_breadth", "orientation": "analytical", "title": { "en": "The Cartographer", "id": "Sang Kartografer" } },
+    { "id": "mind_20", "dimension": "exploratory_breadth", "orientation": "intuitive", "title": { "en": "The Polymath", "id": "Sang Polimatik" } },
+    { "id": "mind_21", "dimension": "exploratory_breadth", "orientation": "balanced", "title": { "en": "The Navigator", "id": "Sang Navigator" } },
+    { "id": "mind_22", "dimension": "structural_synthesis", "orientation": "analytical", "title": { "en": "The Mechanist", "id": "Sang Mekanis" } },
+    { "id": "mind_23", "dimension": "structural_synthesis", "orientation": "intuitive", "title": { "en": "The Visionary", "id": "Sang Visioner" } },
+    { "id": "mind_24", "dimension": "structural_synthesis", "orientation": "balanced", "title": { "en": "The Renaissance Mind", "id": "Sang Pemikir Renaissance" } }
+  ]
+}

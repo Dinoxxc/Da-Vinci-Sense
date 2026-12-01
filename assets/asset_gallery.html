@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="renaissance">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Da Vinci Sense — Complete Production Assets Gallery</title>
+  <style>
+    :root {
+      --bg: #F6ECD8; --surface: #EFE2C8; --ink: #2C2218; --muted: #6B5B47; --accent: #22446B; --gold: #B68938; --border: #D4C09B;
+    }
+    [data-theme="nocturne"] {
+      --bg: #12151C; --surface: #1C212C; --ink: #EDE8DC; --muted: #9BA3B4; --accent: #D4A853; --gold: #D4A853; --border: #2E3545;
+    }
+    [data-theme="monochrome"] {
+      --bg: #FFFFFF; --surface: #F4F4F4; --ink: #000000; --muted: #404040; --accent: #000000; --gold: #000000; --border: #000000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px;
+      background: radial-gradient(circle at 50% 0%, var(--bg), #E8D7B7 120%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="nocturne"] body, [data-theme="monochrome"] body { background: var(--bg); }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 32px; }
+    h1 { font-family: Georgia, serif; margin: 0; font-size: 28px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; font-style: italic; font-family: Georgia, serif; }
+    .themes { display: flex; gap: 8px; }
+    button { padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 3px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="monochrome"] button.active { background: #000; color: #fff; }
+    h2 { font-family: Georgia, serif; margin: 36px 0 16px; font-size: 20px; border-left: 3px solid var(--gold); padding-left: 12px; }
+    .branding-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+    .brand-card { background: var(--surface); border: 1px solid var(--border); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(182,137,56,0.28); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .audio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .audio-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .audio-card audio { width: 100%; height: 34px; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
+    .grid-wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
+    .card {
+      overflow: hidden; background: var(--surface); border: 1px solid var(--border);
+      box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(182,137,56,0.22);
+      border-radius: 4px; padding: 16px 12px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    }
+    .card svg, .brand-card svg { max-width: 100%; height: auto; display: block; }
+    .svg-box {
+      width: 102px; height: 102px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.45), rgba(182,137,56,0.10));
+      border: 1px solid rgba(182,137,56,0.45);
+      box-shadow: inset 0 1px 3px rgba(255,255,255,0.5), 0 2px 6px rgba(44,34,24,0.10);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .svg-box svg { width: 82px; height: 82px; }
+    .svg-box-sm svg { width: 42px; height: 42px; }
+    .svg-box-wide { width: 130px; min-height: 42px; display: flex; align-items: center; justify-content: center; }
+    .grid-wide .card svg, .elevated-svg svg { filter: drop-shadow(0 4px 10px rgba(44, 34, 24, 0.16)); }
+    [data-theme="nocturne"] .svg-box svg, [data-theme="nocturne"] .svg-box-sm svg { color: #D4A853 !important; }
+    [data-theme="monochrome"] .svg-box svg, [data-theme="monochrome"] .svg-box-sm svg { color: #000000 !important; }
+    .code { font-size: 11px; color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase; }
+    .title { font-family: Georgia, serif; font-size: 14px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Da Vinci Sense — Complete Production Assets Gallery</h1>
+      <div class="subtitle">Branding, 18 UI Icons &amp; Ornaments, 6 Expansion Covers, 9 Atelier Themes, Share Cards, 49 Seals, 14 SFX &amp; 8 BGM Phrases</div>
+    </div>
+    <div class="themes">
+      <button class="active" onclick="setTheme('renaissance', this)">Renaissance (Default)</button>
+      <button onclick="setTheme('nocturne', this)">Nocturne (Dark)</button>
+      <button onclick="setTheme('monochrome', this)">Monochrome (A11y)</button>
+    </div>
+  </header>
+
+  <h2>0. Branding, App Icon &amp; Play Store Feature Graphic</h2>
+  <div class="branding-row elevated-svg">
+    <div class="brand-card"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="lux_vellum_icon" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#FCF6E8"/>
+      <stop offset="65%" stop-color="#EFE0C2"/>
+      <stop offset="100%" stop-color="#D7BE92"/>
+    </radialGradient>
+    <linearGradient id="lux_gold_icon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="45%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+    <filter id="lux_grain_icon" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0 0.10  0 0 0 0.045 0" in="noise" result="coloredNoise"/>
+      <feComposite operator="in" in2="SourceGraphic"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#lux_vellum_icon)"/>
+  <rect width="512" height="512" rx="96" fill="#2C2218" filter="url(#lux_grain_icon)"/>
+  <rect x="18" y="18" width="476" height="476" rx="82" fill="none" stroke="url(#lux_gold_icon)" stroke-width="3.5"/>
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#2C2218" stroke-width="1.1"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256)">
+    <!-- Outer Burnished Gold & Sepia Astrolabe Band -->
+    <circle r="174" stroke="url(#lux_gold_icon)" stroke-width="3.2"/>
+    <circle r="168" stroke="#2C2218" stroke-width="0.9"/>
+    <circle r="154" stroke="#2C2218" stroke-width="2.0"/>
+    <g stroke="#2C2218"><line x1="153.0" y1="0.0" x2="170.0" y2="0.0" stroke-width="2.0"/>
+      <line x1="152.6" y1="40.9" x2="164.2" y2="44.0" stroke-width="1.0"/>
+      <line x1="136.8" y1="79.0" x2="147.2" y2="85.0" stroke-width="1.0"/>
+      <line x1="108.2" y1="108.2" x2="120.2" y2="120.2" stroke-width="2.0"/>
+      <line x1="79.0" y1="136.8" x2="85.0" y2="147.2" stroke-width="1.0"/>
+      <line x1="40.9" y1="152.6" x2="44.0" y2="164.2" stroke-width="1.0"/>
+      <line x1="0.0" y1="153.0" x2="0.0" y2="170.0" stroke-width="2.0"/>
+      <line x1="-40.9" y1="152.6" x2="-44.0" y2="164.2" stroke-width="1.0"/>
+      <line x1="-79.0" y1="136.8" x2="-85.0" y2="147.2" stroke-width="1.0"/>
+      <line x1="-108.2" y1="108.2" x2="-120.2" y2="120.2" stroke-width="2.0"/>
+      <line x1="-136.8" y1="79.0" x2="-147.2" y2="85.0" stroke-width="1.0"/>
+      <line x1="-152.6" y1="40.9" x2="-164.2" y2="44.0" stroke-width="1.0"/>
+      <line x1="-153.0" y1="0.0" x2="-170.0" y2="0.0" stroke-width="2.0"/>
+      <line x1="-152.6" y1="-40.9" x2="-164.2" y2="-44.0" stroke-width="1.0"/>
+      <line x1="-136.8" y1="-79.0" x2="-147.2" y2="-85.0" stroke-width="1.0"/>
+      <line x1="-108.2" y1="-108.2" x2="-120.2" y2="-120.2" stroke-width="2.0"/>
+      <line x1="-79.0" y1="-136.8" x2="-85.0" y2="-147.2" stroke-width="1.0"/>
+      <line x1="-40.9" y1="-152.6" x2="-44.0" y2="-164.2" stroke-width="1.0"/>
+      <line x1="-0.0" y1="-153.0" x2="-0.0" y2="-170.0" stroke-width="2.0"/>
+      <line x1="40.9" y1="-152.6" x2="44.0" y2="-164.2" stroke-width="1.0"/>
+      <line x1="79.0" y1="-136.8" x2="85.0" y2="-147.2" stroke-width="1.0"/>
+      <line x1="108.2" y1="-108.2" x2="120.2" y2="-120.2" stroke-width="2.0"/>
+      <line x1="136.8" y1="-79.0" x2="147.2" y2="-85.0" stroke-width="1.0"/>
+      <line x1="152.6" y1="-40.9" x2="164.2" y2="-44.0" stroke-width="1.0"/></g>
+
+    <!-- Engraved Inner Field Ring -->
+    <circle r="132" stroke="#22446B" stroke-width="1.8"/>
+    <circle r="127" stroke="url(#lux_gold_icon)" stroke-width="0.8"/>
+
+    <!-- Golden Calibration Arc -->
+    <path d="M -86 58 A 104 104 0 0 0 86 58" stroke="url(#lux_gold_icon)" stroke-width="2.8"/>
+
+    <!-- Renaissance Drafting Compass -->
+    <line x1="0" y1="-118" x2="0" y2="-94" stroke="#2C2218" stroke-width="5.5"/>
+    <circle cx="0" cy="-80" r="15" fill="#F8F0DF" stroke="url(#lux_gold_icon)" stroke-width="4.2"/>
+    <circle cx="0" cy="-80" r="4.5" fill="#2C2218" stroke="none"/>
+
+    <path d="M -8 -66 L -74 78 L -64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.2"/>
+    <path d="M 8 -66 L 74 78 L 64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.2"/>
+
+    <path d="M -42 12 A 64 64 0 0 0 42 12" stroke="url(#lux_gold_icon)" stroke-width="3.4"/>
+    <circle cx="-38" cy="14" r="3.5" fill="url(#lux_gold_icon)" stroke="none"/>
+    <circle cx="38" cy="14" r="3.5" fill="url(#lux_gold_icon)" stroke="none"/>
+
+    <line x1="-69" y1="81" x2="-78" y2="100" stroke="url(#lux_gold_icon)" stroke-width="2.8"/>
+    <line x1="69" y1="81" x2="78" y2="100" stroke="url(#lux_gold_icon)" stroke-width="2.8"/>
+  </g>
+</svg>
+</div><div class="code">App Icon (512x512)</div></div>
+    <div class="brand-card"><div class="svg-box" style="width:140px;height:140px;display:flex;align-items:center;justify-content:center;"><svg style="color:#2C2218" data-seal-color="#2C2218" xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 90 90">
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(45 45)">
+    <circle r="37" stroke-width="1.6"/>
+    <circle r="31" stroke-width="1.2"/>
+    <circle r="24" stroke-width="1.0"/>
+    <line x1="0" y1="-22" x2="0" y2="-17" stroke-width="2.0"/>
+    <circle cx="0" cy="-14" r="3.5" stroke-width="1.6"/>
+    <line x1="-2" y1="-11" x2="-15" y2="18" stroke-width="2.2"/>
+    <line x1="2" y1="-11" x2="15" y2="18" stroke-width="2.2"/>
+    <path d="M -9 3 A 14 14 0 0 0 9 3" stroke-width="1.4"/>
+    <path d="M -17 13 A 20 20 0 0 0 17 13" stroke-width="1.2"/>
+  </g>
+</svg>
+</div><div class="code">Adaptive Sigil</div></div>
+    <div class="brand-card"><div><svg xmlns="http://www.w3.org/2000/svg" width="410" height="200" viewBox="0 0 1024 500">
+  <defs>
+    <radialGradient id="lux_vellum_fg" cx="40%" cy="48%" r="78%">
+      <stop offset="0%" stop-color="#FCF6E8"/>
+      <stop offset="62%" stop-color="#EFE0C2"/>
+      <stop offset="100%" stop-color="#D4B88A"/>
+    </radialGradient>
+    <linearGradient id="lux_gold_fg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="48%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+    <filter id="lux_grain_fg" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0 0.10  0 0 0 0.045 0"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="500" fill="url(#lux_vellum_fg)"/>
+  <rect width="1024" height="500" fill="#2C2218" filter="url(#lux_grain_fg)"/>
+  <rect x="20" y="20" width="984" height="460" fill="none" stroke="url(#lux_gold_fg)" stroke-width="2.6"/>
+  <rect x="28" y="28" width="968" height="444" fill="none" stroke="#2C2218" stroke-width="0.9"/>
+  <path d="M 20 48 L 20 20 L 48 20" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 25 40 Q 25 25 40 25" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="26" cy="26" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <path d="M 1004 48 L 1004 20 L 976 20" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 999 40 Q 999 25 984 25" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="998" cy="26" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <path d="M 20 452 L 20 480 L 48 480" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 25 460 Q 25 475 40 475" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="26" cy="474" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <path d="M 1004 452 L 1004 480 L 976 480" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.8"/>
+  <path d="M 999 460 Q 999 475 984 475" fill="none" stroke="url(#lux_gold_fg)" stroke-width="1.0"/>
+  <circle cx="998" cy="474" r="2.0" fill="url(#lux_gold_fg)" stroke="none"/>
+  <g transform="translate(18, -4) scale(0.98)">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256)">
+    <!-- Outer Burnished Gold & Sepia Astrolabe Band -->
+    <circle r="174" stroke="url(#lux_gold_fg)" stroke-width="3.2"/>
+    <circle r="168" stroke="#2C2218" stroke-width="0.9"/>
+    <circle r="154" stroke="#2C2218" stroke-width="2.0"/>
+    <g stroke="#2C2218"><line x1="153.0" y1="0.0" x2="170.0" y2="0.0" stroke-width="2.0"/>
+      <line x1="152.6" y1="40.9" x2="164.2" y2="44.0" stroke-width="1.0"/>
+      <line x1="136.8" y1="79.0" x2="147.2" y2="85.0" stroke-width="1.0"/>
+      <line x1="108.2" y1="108.2" x2="120.2" y2="120.2" stroke-width="2.0"/>
+      <line x1="79.0" y1="136.8" x2="85.0" y2="147.2" stroke-width="1.0"/>
+      <line x1="40.9" y1="152.6" x2="44.0" y2="164.2" stroke-width="1.0"/>
+      <line x1="0.0" y1="153.0" x2="0.0" y2="170.0" stroke-width="2.0"/>
+      <line x1="-40.9" y1="152.6" x2="-44.0" y2="164.2" stroke-width="1.0"/>
+      <line x1="-79.0" y1="136.8" x2="-85.0" y2="147.2" stroke-width="1.0"/>
+      <line x1="-108.2" y1="108.2" x2="-120.2" y2="120.2" stroke-width="2.0"/>
+      <line x1="-136.8" y1="79.0" x2="-147.2" y2="85.0" stroke-width="1.0"/>
+      <line x1="-152.6" y1="40.9" x2="-164.2" y2="44.0" stroke-width="1.0"/>
+      <line x1="-153.0" y1="0.0" x2="-170.0" y2="0.0" stroke-width="2.0"/>
+      <line x1="-152.6" y1="-40.9" x2="-164.2" y2="-44.0" stroke-width="1.0"/>
+      <line x1="-136.8" y1="-79.0" x2="-147.2" y2="-85.0" stroke-width="1.0"/>
+      <line x1="-108.2" y1="-108.2" x2="-120.2" y2="-120.2" stroke-width="2.0"/>
+      <line x1="-79.0" y1="-136.8" x2="-85.0" y2="-147.2" stroke-width="1.0"/>
+      <line x1="-40.9" y1="-152.6" x2="-44.0" y2="-164.2" stroke-width="1.0"/>
+      <line x1="-0.0" y1="-153.0" x2="-0.0" y2="-170.0" stroke-width="2.0"/>
+      <line x1="40.9" y1="-152.6" x2="44.0" y2="-164.2" stroke-width="1.0"/>
+      <line x1="79.0" y1="-136.8" x2="85.0" y2="-147.2" stroke-width="1.0"/>
+      <line x1="108.2" y1="-108.2" x2="120.2" y2="-120.2" stroke-width="2.0"/>
+      <line x1="136.8" y1="-79.0" x2="147.2" y2="-85.0" stroke-width="1.0"/>
+      <line x1="152.6" y1="-40.9" x2="164.2" y2="-44.0" stroke-width="1.0"/></g>
+
+    <!-- Engraved Inner Field Ring -->
+    <circle r="132" stroke="#22446B" stroke-width="1.8"/>
+    <circle r="127" stroke="url(#lux_gold_fg)" stroke-width="0.8"/>
+
+    <!-- Golden Calibration Arc -->
+    <path d="M -86 58 A 104 104 0 0 0 86 58" stroke="url(#lux_gold_fg)" stroke-width="2.8"/>
+
+    <!-- Renaissance Drafting Compass -->
+    <line x1="0" y1="-118" x2="0" y2="-94" stroke="#2C2218" stroke-width="5.5"/>
+    <circle cx="0" cy="-80" r="15" fill="#F8F0DF" stroke="url(#lux_gold_fg)" stroke-width="4.2"/>
+    <circle cx="0" cy="-80" r="4.5" fill="#2C2218" stroke="none"/>
+
+    <path d="M -8 -66 L -74 78 L -64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.2"/>
+    <path d="M 8 -66 L 74 78 L 64 83 L 0 -54 Z" fill="#2C2218" stroke="#2C2218" stroke-width="1.2"/>
+
+    <path d="M -42 12 A 64 64 0 0 0 42 12" stroke="url(#lux_gold_fg)" stroke-width="3.4"/>
+    <circle cx="-38" cy="14" r="3.5" fill="url(#lux_gold_fg)" stroke="none"/>
+    <circle cx="38" cy="14" r="3.5" fill="url(#lux_gold_fg)" stroke="none"/>
+
+    <line x1="-69" y1="81" x2="-78" y2="100" stroke="url(#lux_gold_fg)" stroke-width="2.8"/>
+    <line x1="69" y1="81" x2="78" y2="100" stroke="url(#lux_gold_fg)" stroke-width="2.8"/>
+  </g>
+  </g>
+  <text x="465" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" fill="#8A611C" letter-spacing="5">CODEX EDITION</text>
+  <text x="463" y="238" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="bold" fill="#2C2218" letter-spacing="2">DA VINCI SENSE</text>
+  <line x1="465" y1="260" x2="935" y2="260" stroke="url(#lux_gold_fg)" stroke-width="2.2"/>
+  <circle cx="700" cy="260" r="3.5" fill="url(#lux_gold_fg)"/>
+  <text x="465" y="298" font-family="sans-serif" font-size="17" font-weight="600" fill="#22446B" letter-spacing="4">OBSERVE · THINK · DISCOVER</text>
+  <text x="465" y="336" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic" fill="#5A4B38">Finite Story. Infinite Knowledge. Equal Minds.</text>
+</svg>
+</div><div class="code">Feature Graphic (1024x500)</div></div>
+  </div>
+
+  <h2>1A. Audio SFX (14 Acoustic Renaissance Sounds)</h2>
+  <div class="audio-grid"><div class="audio-card"><div class="title">Parchment Tap</div><div class="code">sfx_tap.wav</div><audio controls src="audio/sfx_tap.wav"></audio></div>
+<div class="audio-card"><div class="title">Back Button</div><div class="code">sfx_button_back.wav</div><audio controls src="audio/sfx_button_back.wav"></audio></div>
+<div class="audio-card"><div class="title">Switch Toggle</div><div class="code">sfx_switch_toggle.wav</div><audio controls src="audio/sfx_switch_toggle.wav"></audio></div>
+<div class="audio-card"><div class="title">Select First (Harpsichord)</div><div class="code">sfx_select_first.wav</div><audio controls src="audio/sfx_select_first.wav"></audio></div>
+<div class="audio-card"><div class="title">Deselect (Lute Down)</div><div class="code">sfx_deselect.wav</div><audio controls src="audio/sfx_deselect.wav"></audio></div>
+<div class="audio-card"><div class="title">Correct (Lute Chime)</div><div class="code">sfx_correct.wav</div><audio controls src="audio/sfx_correct.wav"></audio></div>
+<div class="audio-card"><div class="title">Wrong (Muted String)</div><div class="code">sfx_wrong.wav</div><audio controls src="audio/sfx_wrong.wav"></audio></div>
+<div class="audio-card"><div class="title">Hint Reveal (Parchment + Bell)</div><div class="code">sfx_hint_reveal.wav</div><audio controls src="audio/sfx_hint_reveal.wav"></audio></div>
+<div class="audio-card"><div class="title">Page Turn (Manuscript)</div><div class="code">sfx_page_turn.wav</div><audio controls src="audio/sfx_page_turn.wav"></audio></div>
+<div class="audio-card"><div class="title">Seal Unlock (Dorian Arpeggio)</div><div class="code">sfx_seal_unlock.wav</div><audio controls src="audio/sfx_seal_unlock.wav"></audio></div>
+<div class="audio-card"><div class="title">Codex Complete (Flourish)</div><div class="code">sfx_codex_complete.wav</div><audio controls src="audio/sfx_codex_complete.wav"></audio></div>
+<div class="audio-card"><div class="title">Act Complete (Grand Cadence)</div><div class="code">sfx_act_complete.wav</div><audio controls src="audio/sfx_act_complete.wav"></audio></div>
+<div class="audio-card"><div class="title">Mind Revelation (Harp & Bell)</div><div class="code">sfx_mind_revelation.wav</div><audio controls src="audio/sfx_mind_revelation.wav"></audio></div>
+<div class="audio-card"><div class="title">Enigma Stage (Solemn Bell)</div><div class="code">sfx_enigma_stage.wav</div><audio controls src="audio/sfx_enigma_stage.wav"></audio></div></div>
+
+  <h2>1B. Background Music — Modular Chamber &amp; Renaissance Playlist (8 Phrases)</h2>
+  <div style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+    <button id="bgmPlayBtn" onclick="togglePlaylist()">Play Continuous Chamber Shuffle</button>
+    <span id="bgmStatus" class="code" style="font-size:12px;">Idle · 8 Renaissance Curious BGM (~3m each, .ogg)</span>
+  </div>
+  <div class="audio-grid"><div class="audio-card"><div class="title">Phrase 01 · Atelier Lute & Cello</div><div class="code">phrase_01_atelier_lute.ogg</div><audio controls src="audio/bgm/phrase_01_atelier_lute.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 02 · Chamber Strings Adagio</div><div class="code">phrase_02_chamber_strings.ogg</div><audio controls src="audio/bgm/phrase_02_chamber_strings.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 03 · Golden Ratio Harp</div><div class="code">phrase_03_golden_ratio_harp.ogg</div><audio controls src="audio/bgm/phrase_03_golden_ratio_harp.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 04 · Nocturne Cello & Lute</div><div class="code">phrase_04_nocturne_cello.ogg</div><audio controls src="audio/bgm/phrase_04_nocturne_cello.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 05 · Harpsichord Canon</div><div class="code">phrase_05_harpsichord_canon.ogg</div><audio controls src="audio/bgm/phrase_05_harpsichord_canon.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 06 · Quiet Contemplation</div><div class="code">phrase_06_quiet_contemplation.ogg</div><audio controls src="audio/bgm/phrase_06_quiet_contemplation.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 07 · Enigma Tension</div><div class="code">phrase_07_enigma_tension.ogg</div><audio controls src="audio/bgm/phrase_07_enigma_tension.ogg"></audio></div>
+<div class="audio-card"><div class="title">Phrase 08 · Madness Cadence</div><div class="code">phrase_08_madness_cadence.ogg</div><audio controls src="audio/bgm/phrase_08_madness_cadence.ogg"></audio></div></div>
+
+  <h2>2. UI Icons &amp; Manuscript Ornaments (18)</h2>
+  <div class="grid"><div class="card"><div class="svg-box-sm"><svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="#B68938" stroke-width="1.4" stroke-linecap="round">
+  <path d="M 6 74 L 6 6 L 74 6"/>
+  <path d="M 14 54 L 14 14 L 54 14" stroke-width="0.9" opacity="0.7"/>
+  <path d="M 6 24 A 18 18 0 0 0 24 6"/>
+  <circle cx="14" cy="14" r="2.5" fill="#B68938"/>
+</svg>
+</div><div class="code">ornament_corner_flourish</div></div>
+<div class="card"><div class="svg-box-wide"><svg xmlns="http://www.w3.org/2000/svg" width="130" height="14" viewBox="0 0 320 28" fill="none" stroke="#B68938" stroke-linecap="round">
+  <line x1="12" y1="14" x2="132" y2="14" stroke-width="1.0" opacity="0.7"/>
+  <line x1="188" y1="14" x2="308" y2="14" stroke-width="1.0" opacity="0.7"/>
+  <polygon points="160,4 170,14 160,24 150,14" stroke-width="1.3" fill="#F6ECD8"/>
+  <circle cx="160" cy="14" r="2.5" fill="#2C2218" stroke="none"/>
+  <circle cx="140" cy="14" r="1.8" fill="#B68938" stroke="none"/>
+  <circle cx="180" cy="14" r="1.8" fill="#B68938" stroke="none"/>
+</svg>
+</div><div class="code">ornament_editorial_divider</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="4.5" width="18" height="3.5" rx="0.8"/><path d="M4.5 8v11.5h15V8"/><circle cx="12" cy="13.5" r="2.6" stroke="#B68938" stroke-width="1.2"/><circle cx="12" cy="13.5" r="0.8" fill="currentColor" stroke="none"/><line x1="7" y1="18" x2="17" y2="18" stroke-width="0.8"/>
+</svg>
+</div><div class="code">ui_archive</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <polygon points="12,2.5 18.7,5.3 21.5,12 18.7,18.7 12,21.5 5.3,18.7 2.5,12 5.3,5.3" stroke="#B68938" stroke-width="1.1"/><circle cx="12" cy="12" r="6.8" stroke-width="0.9"/><polyline points="8.8,12.2 11.2,14.6 15.6,9.6"/>
+</svg>
+</div><div class="code">ui_check</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17"/><path d="M7.5 2v17" stroke-width="0.8"/><path d="M14 2v7l-1.5-1.2L11 9V2" stroke="#B68938" stroke-width="1.1"/><line x1="9.5" y1="12.5" x2="16.5" y2="12.5" stroke-width="0.9"/>
+</svg>
+</div><div class="code">ui_chronicle</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 5.5h7a3 3 0 0 1 3 3v11.5a2 2 0 0 0-2-2H2z"/><path d="M22 5.5h-7a3 3 0 0 0-3 3v11.5a2 2 0 0 1 2-2h8z"/><line x1="4.5" y1="9.5" x2="8.5" y2="9.5" stroke="#B68938" stroke-width="1"/><line x1="4.5" y1="13" x2="8.5" y2="13" stroke-width="0.9"/><line x1="15.5" y1="9.5" x2="19.5" y2="9.5" stroke="#B68938" stroke-width="1"/><line x1="15.5" y1="13" x2="19.5" y2="13" stroke-width="0.9"/>
+</svg>
+</div><div class="code">ui_compendium</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2.5" y2="21.5"/><path d="M18.5 16.5l1-2 1 2 2 1-2 1-1 2-1-2-2-1z" stroke="#B68938" stroke-width="1.0"/>
+</svg>
+</div><div class="code">ui_hint</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M2.5 20h19"/><path d="M9 20v-5a3 3 0 0 1 6 0v5"/><circle cx="12" cy="8" r="1.3" stroke="#B68938" stroke-width="1.2"/>
+</svg>
+</div><div class="code">ui_home</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/><circle cx="12" cy="12" r="1.1" fill="#B68938" stroke="none"/><line x1="12" y1="3" x2="12" y2="5" stroke="#B68938" stroke-width="1"/><line x1="12" y1="19" x2="12" y2="21" stroke="#B68938" stroke-width="1"/>
+</svg>
+</div><div class="code">ui_infinitum</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="5" y="10.5" width="14" height="10.5" rx="1.5"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/><circle cx="12" cy="15" r="1.4" stroke="#B68938"/><line x1="12" y1="16.4" x2="12" y2="18.2" stroke="#B68938"/>
+</svg>
+</div><div class="code">ui_lock</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 2.2"/>
+  <circle cx="12" cy="12" r="5.5" stroke="#B68938" stroke-opacity="0.65"/>
+  <path d="M12 8.5v7M8.5 12h7" stroke="#B68938" stroke-opacity="0.5"/>
+</svg></div><div class="code">ui_seal_socket_empty</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7 4h10M7 20h10"/>
+  <path d="M8.5 4c0 4 3.5 5.5 3.5 8s-3.5 4-3.5 8"/>
+  <path d="M15.5 4c0 4-3.5 5.5-3.5 8s3.5 4 3.5 8"/>
+  <path d="M10 17.8h4" stroke="#B68938"/>
+</svg></div><div class="code">ui_coming_soon</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="4.2" stroke="#B68938"/>
+  <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2"/>
+  <path d="M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/>
+</svg></div><div class="code">ui_daily_sun</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7.5 18.5C5 16 4.5 11.5 6.5 7.5M16.5 18.5C19 16 19.5 11.5 17.5 7.5"/>
+  <path d="M5.5 13.5l2.2-1M5.8 9.8l2.1-.6M18.5 13.5l-2.2-1M18.2 9.8l-2.1-.6"/>
+  <polygon points="12,5.5 13.4,8.6 16.7,9 14.3,11.3 14.9,14.6 12,13 9.1,14.6 9.7,11.3 7.3,9 10.6,8.6" stroke="#B68938"/>
+</svg></div><div class="code">ui_trial_laurel</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <polygon points="12,2.5 18.7,5.3 21.5,12 18.7,18.7 12,21.5 5.3,18.7 2.5,12 5.3,5.3"/><circle cx="12" cy="12" r="5" stroke-width="1.0"/><polygon points="12,8.5 15.5,12 12,15.5 8.5,12" stroke="#B68938" stroke-width="1.1"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+</svg>
+</div><div class="code">ui_my_mind</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.2" stroke-width="0.9"/><circle cx="12" cy="12" r="1.4" fill="#B68938" stroke="none"/><line x1="12" y1="2" x2="12" y2="4.5" stroke="#B68938"/><line x1="12" y1="19.5" x2="12" y2="22" stroke="#B68938"/><line x1="2" y1="12" x2="4.5" y2="12" stroke="#B68938"/><line x1="19.5" y1="12" x2="22" y2="12" stroke="#B68938"/><line x1="12" y1="12" x2="15.5" y2="8.5" stroke-width="1.1"/>
+</svg>
+</div><div class="code">ui_settings</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="18" cy="5" r="2.3" stroke="#B68938"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="19" r="2.3" stroke="#B68938"/><line x1="8.1" y1="13.1" x2="15.9" y2="17.9" stroke-width="1.1"/><line x1="15.9" y1="6.1" x2="8.1" y2="10.9" stroke-width="1.1"/>
+</svg>
+</div><div class="code">ui_share</div></div>
+<div class="card"><div class="svg-box-sm"><svg style="color:#2C2218" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 5.5L11.5 12l-7 6.5"/><path d="M12.5 5.5L19.5 12l-7 6.5"/><line x1="2.5" y1="12" x2="7.5" y2="12" stroke="#B68938" stroke-width="1.0"/>
+</svg>
+</div><div class="code">ui_skip</div></div></div>
+
+  <h2>3. The Lost Experiments — Expansion Covers (6)</h2>
+  <div class="grid-wide"><div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="lux_folio_01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#D9C198"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_c01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="240" rx="5" fill="url(#lux_folio_01)" stroke="url(#lux_gold_c01)" stroke-width="2.0"/>
+  <!-- Ribbed Leather Spine -->
+  <rect x="0" y="0" width="17" height="240" rx="3" fill="#22446B"/>
+  <line x1="17" y1="0" x2="17" y2="240" stroke="url(#lux_gold_c01)" stroke-width="1.4"/>
+  <line x1="2" y1="34" x2="15" y2="34" stroke="url(#lux_gold_c01)" stroke-width="1.6"/>
+  <line x1="2" y1="74" x2="15" y2="74" stroke="url(#lux_gold_c01)" stroke-width="1.6"/>
+  <line x1="2" y1="166" x2="15" y2="166" stroke="url(#lux_gold_c01)" stroke-width="1.6"/>
+  <line x1="2" y1="206" x2="15" y2="206" stroke="url(#lux_gold_c01)" stroke-width="1.6"/>
+
+  <!-- Double Bevel Frame & Filigree Corner Clasps -->
+  <rect x="24" y="12" width="144" height="216" fill="none" stroke="url(#lux_gold_c01)" stroke-width="1.2"/>
+  <rect x="28" y="16" width="136" height="208" fill="none" stroke="#22446B" stroke-width="0.6"/>
+  <path d="M 24 28 L 24 12 L 40 12" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 12 L 168 12 L 168 28" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 24 212 L 24 228 L 40 228" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 228 L 168 228 L 168 212" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <circle cx="29" cy="17" r="1.5" fill="url(#lux_gold_c01)"/>
+  <circle cx="163" cy="17" r="1.5" fill="url(#lux_gold_c01)"/>
+  <circle cx="29" cy="223" r="1.5" fill="url(#lux_gold_c01)"/>
+  <circle cx="163" cy="223" r="1.5" fill="url(#lux_gold_c01)"/>
+
+  <text x="96" y="38" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="600" fill="#5A4B38" letter-spacing="2">FOLIO 01 · LOST MANUSCRIPT</text>
+
+  <!-- Engraved Medallion -->
+  <circle cx="96" cy="103" r="43" fill="#FAF3E3" stroke="url(#lux_gold_c01)" stroke-width="1.8"/>
+  <circle cx="96" cy="103" r="37" fill="none" stroke="#22446B" stroke-width="0.7" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#22446B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="96" y1="74" x2="96" y2="132" stroke-dasharray="2 3"/><path d="M 88 84 L 68 103 L 88 122"/><path d="M 104 84 L 124 103 L 104 122"/>
+  </g>
+
+  <!-- Engraved Title Plaque -->
+  <rect x="34" y="164" width="124" height="44" rx="2" fill="#FAF3E3" stroke="url(#lux_gold_c01)" stroke-width="1.1"/>
+  <text x="96" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="bold" fill="#2C2218">The Mirror Manuscript</text>
+  <line x1="56" y1="192" x2="136" y2="192" stroke="url(#lux_gold_c01)" stroke-width="0.8"/>
+  <text x="96" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" fill="#6B5B47">Curated Expansion</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="lux_folio_02" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#D9C198"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_c02" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="240" rx="5" fill="url(#lux_folio_02)" stroke="url(#lux_gold_c02)" stroke-width="2.0"/>
+  <!-- Ribbed Leather Spine -->
+  <rect x="0" y="0" width="17" height="240" rx="3" fill="#59481A"/>
+  <line x1="17" y1="0" x2="17" y2="240" stroke="url(#lux_gold_c02)" stroke-width="1.4"/>
+  <line x1="2" y1="34" x2="15" y2="34" stroke="url(#lux_gold_c02)" stroke-width="1.6"/>
+  <line x1="2" y1="74" x2="15" y2="74" stroke="url(#lux_gold_c02)" stroke-width="1.6"/>
+  <line x1="2" y1="166" x2="15" y2="166" stroke="url(#lux_gold_c02)" stroke-width="1.6"/>
+  <line x1="2" y1="206" x2="15" y2="206" stroke="url(#lux_gold_c02)" stroke-width="1.6"/>
+
+  <!-- Double Bevel Frame & Filigree Corner Clasps -->
+  <rect x="24" y="12" width="144" height="216" fill="none" stroke="url(#lux_gold_c02)" stroke-width="1.2"/>
+  <rect x="28" y="16" width="136" height="208" fill="none" stroke="#59481A" stroke-width="0.6"/>
+  <path d="M 24 28 L 24 12 L 40 12" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 12 L 168 12 L 168 28" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 24 212 L 24 228 L 40 228" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 228 L 168 228 L 168 212" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <circle cx="29" cy="17" r="1.5" fill="url(#lux_gold_c02)"/>
+  <circle cx="163" cy="17" r="1.5" fill="url(#lux_gold_c02)"/>
+  <circle cx="29" cy="223" r="1.5" fill="url(#lux_gold_c02)"/>
+  <circle cx="163" cy="223" r="1.5" fill="url(#lux_gold_c02)"/>
+
+  <text x="96" y="38" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="600" fill="#5A4B38" letter-spacing="2">FOLIO 02 · LOST MANUSCRIPT</text>
+
+  <!-- Engraved Medallion -->
+  <circle cx="96" cy="103" r="43" fill="#FAF3E3" stroke="url(#lux_gold_c02)" stroke-width="1.8"/>
+  <circle cx="96" cy="103" r="37" fill="none" stroke="#59481A" stroke-width="0.7" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#59481A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="74" y="81" width="44" height="44"/><line x1="96" y1="81" x2="96" y2="125"/><line x1="74" y1="103" x2="118" y2="103"/><circle cx="85" cy="92" r="3" fill="#B08232"/><circle cx="107" cy="114" r="3" fill="#B08232"/>
+  </g>
+
+  <!-- Engraved Title Plaque -->
+  <rect x="34" y="164" width="124" height="44" rx="2" fill="#FAF3E3" stroke="url(#lux_gold_c02)" stroke-width="1.1"/>
+  <text x="96" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="bold" fill="#2C2218">The Forbidden Numbers</text>
+  <line x1="56" y1="192" x2="136" y2="192" stroke="url(#lux_gold_c02)" stroke-width="0.8"/>
+  <text x="96" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" fill="#6B5B47">Curated Expansion</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="lux_folio_03" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#D9C198"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_c03" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="240" rx="5" fill="url(#lux_folio_03)" stroke="url(#lux_gold_c03)" stroke-width="2.0"/>
+  <!-- Ribbed Leather Spine -->
+  <rect x="0" y="0" width="17" height="240" rx="3" fill="#5E2E46"/>
+  <line x1="17" y1="0" x2="17" y2="240" stroke="url(#lux_gold_c03)" stroke-width="1.4"/>
+  <line x1="2" y1="34" x2="15" y2="34" stroke="url(#lux_gold_c03)" stroke-width="1.6"/>
+  <line x1="2" y1="74" x2="15" y2="74" stroke="url(#lux_gold_c03)" stroke-width="1.6"/>
+  <line x1="2" y1="166" x2="15" y2="166" stroke="url(#lux_gold_c03)" stroke-width="1.6"/>
+  <line x1="2" y1="206" x2="15" y2="206" stroke="url(#lux_gold_c03)" stroke-width="1.6"/>
+
+  <!-- Double Bevel Frame & Filigree Corner Clasps -->
+  <rect x="24" y="12" width="144" height="216" fill="none" stroke="url(#lux_gold_c03)" stroke-width="1.2"/>
+  <rect x="28" y="16" width="136" height="208" fill="none" stroke="#5E2E46" stroke-width="0.6"/>
+  <path d="M 24 28 L 24 12 L 40 12" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 12 L 168 12 L 168 28" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 24 212 L 24 228 L 40 228" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 228 L 168 228 L 168 212" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <circle cx="29" cy="17" r="1.5" fill="url(#lux_gold_c03)"/>
+  <circle cx="163" cy="17" r="1.5" fill="url(#lux_gold_c03)"/>
+  <circle cx="29" cy="223" r="1.5" fill="url(#lux_gold_c03)"/>
+  <circle cx="163" cy="223" r="1.5" fill="url(#lux_gold_c03)"/>
+
+  <text x="96" y="38" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="600" fill="#5A4B38" letter-spacing="2">FOLIO 03 · LOST MANUSCRIPT</text>
+
+  <!-- Engraved Medallion -->
+  <circle cx="96" cy="103" r="43" fill="#FAF3E3" stroke="url(#lux_gold_c03)" stroke-width="1.8"/>
+  <circle cx="96" cy="103" r="37" fill="none" stroke="#5E2E46" stroke-width="0.7" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#5E2E46" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 70 103 C 70 80, 96 80, 96 103 C 96 126, 122 126, 122 103 C 122 80, 96 80, 96 103 C 96 126, 70 126, 70 103 Z"/>
+  </g>
+
+  <!-- Engraved Title Plaque -->
+  <rect x="34" y="164" width="124" height="44" rx="2" fill="#FAF3E3" stroke="url(#lux_gold_c03)" stroke-width="1.1"/>
+  <text x="96" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="bold" fill="#2C2218">The Chamber of Paradox</text>
+  <line x1="56" y1="192" x2="136" y2="192" stroke="url(#lux_gold_c03)" stroke-width="0.8"/>
+  <text x="96" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" fill="#6B5B47">Curated Expansion</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="lux_folio_04" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#D9C198"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_c04" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="240" rx="5" fill="url(#lux_folio_04)" stroke="url(#lux_gold_c04)" stroke-width="2.0"/>
+  <!-- Ribbed Leather Spine -->
+  <rect x="0" y="0" width="17" height="240" rx="3" fill="#1E4540"/>
+  <line x1="17" y1="0" x2="17" y2="240" stroke="url(#lux_gold_c04)" stroke-width="1.4"/>
+  <line x1="2" y1="34" x2="15" y2="34" stroke="url(#lux_gold_c04)" stroke-width="1.6"/>
+  <line x1="2" y1="74" x2="15" y2="74" stroke="url(#lux_gold_c04)" stroke-width="1.6"/>
+  <line x1="2" y1="166" x2="15" y2="166" stroke="url(#lux_gold_c04)" stroke-width="1.6"/>
+  <line x1="2" y1="206" x2="15" y2="206" stroke="url(#lux_gold_c04)" stroke-width="1.6"/>
+
+  <!-- Double Bevel Frame & Filigree Corner Clasps -->
+  <rect x="24" y="12" width="144" height="216" fill="none" stroke="url(#lux_gold_c04)" stroke-width="1.2"/>
+  <rect x="28" y="16" width="136" height="208" fill="none" stroke="#1E4540" stroke-width="0.6"/>
+  <path d="M 24 28 L 24 12 L 40 12" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 12 L 168 12 L 168 28" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 24 212 L 24 228 L 40 228" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 228 L 168 228 L 168 212" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <circle cx="29" cy="17" r="1.5" fill="url(#lux_gold_c04)"/>
+  <circle cx="163" cy="17" r="1.5" fill="url(#lux_gold_c04)"/>
+  <circle cx="29" cy="223" r="1.5" fill="url(#lux_gold_c04)"/>
+  <circle cx="163" cy="223" r="1.5" fill="url(#lux_gold_c04)"/>
+
+  <text x="96" y="38" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="600" fill="#5A4B38" letter-spacing="2">FOLIO 04 · LOST MANUSCRIPT</text>
+
+  <!-- Engraved Medallion -->
+  <circle cx="96" cy="103" r="43" fill="#FAF3E3" stroke="url(#lux_gold_c04)" stroke-width="1.8"/>
+  <circle cx="96" cy="103" r="37" fill="none" stroke="#1E4540" stroke-width="0.7" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#1E4540" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="96" cy="103" r="24"/><path d="M 96 103 m 0 -5 a 5 5 0 1 1 -5 5 a 10 10 0 1 1 10 10 a 15 15 0 1 1 -15 -15"/>
+  </g>
+
+  <!-- Engraved Title Plaque -->
+  <rect x="34" y="164" width="124" height="44" rx="2" fill="#FAF3E3" stroke="url(#lux_gold_c04)" stroke-width="1.1"/>
+  <text x="96" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="bold" fill="#2C2218">The Geometry of Chaos</text>
+  <line x1="56" y1="192" x2="136" y2="192" stroke="url(#lux_gold_c04)" stroke-width="0.8"/>
+  <text x="96" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" fill="#6B5B47">Curated Expansion</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="lux_folio_05" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#D9C198"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_c05" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="240" rx="5" fill="url(#lux_folio_05)" stroke="url(#lux_gold_c05)" stroke-width="2.0"/>
+  <!-- Ribbed Leather Spine -->
+  <rect x="0" y="0" width="17" height="240" rx="3" fill="#523820"/>
+  <line x1="17" y1="0" x2="17" y2="240" stroke="url(#lux_gold_c05)" stroke-width="1.4"/>
+  <line x1="2" y1="34" x2="15" y2="34" stroke="url(#lux_gold_c05)" stroke-width="1.6"/>
+  <line x1="2" y1="74" x2="15" y2="74" stroke="url(#lux_gold_c05)" stroke-width="1.6"/>
+  <line x1="2" y1="166" x2="15" y2="166" stroke="url(#lux_gold_c05)" stroke-width="1.6"/>
+  <line x1="2" y1="206" x2="15" y2="206" stroke="url(#lux_gold_c05)" stroke-width="1.6"/>
+
+  <!-- Double Bevel Frame & Filigree Corner Clasps -->
+  <rect x="24" y="12" width="144" height="216" fill="none" stroke="url(#lux_gold_c05)" stroke-width="1.2"/>
+  <rect x="28" y="16" width="136" height="208" fill="none" stroke="#523820" stroke-width="0.6"/>
+  <path d="M 24 28 L 24 12 L 40 12" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 12 L 168 12 L 168 28" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 24 212 L 24 228 L 40 228" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 228 L 168 228 L 168 212" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <circle cx="29" cy="17" r="1.5" fill="url(#lux_gold_c05)"/>
+  <circle cx="163" cy="17" r="1.5" fill="url(#lux_gold_c05)"/>
+  <circle cx="29" cy="223" r="1.5" fill="url(#lux_gold_c05)"/>
+  <circle cx="163" cy="223" r="1.5" fill="url(#lux_gold_c05)"/>
+
+  <text x="96" y="38" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="600" fill="#5A4B38" letter-spacing="2">FOLIO 05 · LOST MANUSCRIPT</text>
+
+  <!-- Engraved Medallion -->
+  <circle cx="96" cy="103" r="43" fill="#FAF3E3" stroke="url(#lux_gold_c05)" stroke-width="1.8"/>
+  <circle cx="96" cy="103" r="37" fill="none" stroke="#523820" stroke-width="0.7" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#523820" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="96,77 118,123 74,123"/><line x1="82" y1="108" x2="110" y2="108"/><circle cx="96" cy="77" r="2.5" fill="#B08232"/>
+  </g>
+
+  <!-- Engraved Title Plaque -->
+  <rect x="34" y="164" width="124" height="44" rx="2" fill="#FAF3E3" stroke="url(#lux_gold_c05)" stroke-width="1.1"/>
+  <text x="96" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="bold" fill="#2C2218">The Silent Alphabet</text>
+  <line x1="56" y1="192" x2="136" y2="192" stroke="url(#lux_gold_c05)" stroke-width="0.8"/>
+  <text x="96" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" fill="#6B5B47">Curated Expansion</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="lux_folio_06" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#D9C198"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_c06" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="240" rx="5" fill="url(#lux_folio_06)" stroke="url(#lux_gold_c06)" stroke-width="2.0"/>
+  <!-- Ribbed Leather Spine -->
+  <rect x="0" y="0" width="17" height="240" rx="3" fill="#3B2D59"/>
+  <line x1="17" y1="0" x2="17" y2="240" stroke="url(#lux_gold_c06)" stroke-width="1.4"/>
+  <line x1="2" y1="34" x2="15" y2="34" stroke="url(#lux_gold_c06)" stroke-width="1.6"/>
+  <line x1="2" y1="74" x2="15" y2="74" stroke="url(#lux_gold_c06)" stroke-width="1.6"/>
+  <line x1="2" y1="166" x2="15" y2="166" stroke="url(#lux_gold_c06)" stroke-width="1.6"/>
+  <line x1="2" y1="206" x2="15" y2="206" stroke="url(#lux_gold_c06)" stroke-width="1.6"/>
+
+  <!-- Double Bevel Frame & Filigree Corner Clasps -->
+  <rect x="24" y="12" width="144" height="216" fill="none" stroke="url(#lux_gold_c06)" stroke-width="1.2"/>
+  <rect x="28" y="16" width="136" height="208" fill="none" stroke="#3B2D59" stroke-width="0.6"/>
+  <path d="M 24 28 L 24 12 L 40 12" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 12 L 168 12 L 168 28" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 24 212 L 24 228 L 40 228" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <path d="M 152 228 L 168 228 L 168 212" fill="none" stroke="#8A611C" stroke-width="2.2"/>
+  <circle cx="29" cy="17" r="1.5" fill="url(#lux_gold_c06)"/>
+  <circle cx="163" cy="17" r="1.5" fill="url(#lux_gold_c06)"/>
+  <circle cx="29" cy="223" r="1.5" fill="url(#lux_gold_c06)"/>
+  <circle cx="163" cy="223" r="1.5" fill="url(#lux_gold_c06)"/>
+
+  <text x="96" y="38" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="600" fill="#5A4B38" letter-spacing="2">FOLIO 06 · LOST MANUSCRIPT</text>
+
+  <!-- Engraved Medallion -->
+  <circle cx="96" cy="103" r="43" fill="#FAF3E3" stroke="url(#lux_gold_c06)" stroke-width="1.8"/>
+  <circle cx="96" cy="103" r="37" fill="none" stroke="#3B2D59" stroke-width="0.7" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#3B2D59" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="96" cy="103" r="24"/><polygon points="96,79 117,115 75,115"/><polygon points="96,127 75,91 117,91"/>
+  </g>
+
+  <!-- Engraved Title Plaque -->
+  <rect x="34" y="164" width="124" height="44" rx="2" fill="#FAF3E3" stroke="url(#lux_gold_c06)" stroke-width="1.1"/>
+  <text x="96" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="bold" fill="#2C2218">The Infinite Mind</text>
+  <line x1="56" y1="192" x2="136" y2="192" stroke="url(#lux_gold_c06)" stroke-width="0.8"/>
+  <text x="96" y="202" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" fill="#6B5B47">Curated Expansion</text>
+</svg>
+</div></div></div>
+
+  <h2>4. The Atelier — 9 Visual Theme Previews</h2>
+  <div class="grid-wide"><div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#F7F4EC" stroke="#B68938" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#EFE9DA"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#1F242D" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#1F242D" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#244C7A" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#1F242D" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#1F242D" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#EFE9DA" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#244C7A" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#EFE9DA" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#244C7A" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#EFE9DA" stroke="#244C7A" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#B68938" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#EFE9DA" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#244C7A" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#244C7A"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#EFE9DA" stroke="#1F242D" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#1F242D">Renaissance</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#12151C" stroke="#5B8FB9" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#1C212C"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#EDE8DC" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#EDE8DC" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#D4A853" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#EDE8DC" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#EDE8DC" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#1C212C" stroke="#5B8FB9" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#D4A853" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#1C212C" stroke="#5B8FB9" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#D4A853" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#1C212C" stroke="#D4A853" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#5B8FB9" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#1C212C" stroke="#5B8FB9" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#D4A853" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#D4A853"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#1C212C" stroke="#EDE8DC" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#EDE8DC">Nocturne</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#FFFFFF" stroke="#555555" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#F2F2F2"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#000000" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#000000" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#000000" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#000000" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#000000" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#F2F2F2" stroke="#555555" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#000000" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#F2F2F2" stroke="#555555" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#000000" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#F2F2F2" stroke="#000000" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#555555" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#F2F2F2" stroke="#555555" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#000000" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#000000"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#F2F2F2" stroke="#000000" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#000000">Monochrome</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#0F2744" stroke="#E6F1FF" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#16355C"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#E6F1FF" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#E6F1FF" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#7CC4FF" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#E6F1FF" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#E6F1FF" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#16355C" stroke="#E6F1FF" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#7CC4FF" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#16355C" stroke="#E6F1FF" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#7CC4FF" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#16355C" stroke="#7CC4FF" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#E6F1FF" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#16355C" stroke="#E6F1FF" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#7CC4FF" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#7CC4FF"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#16355C" stroke="#E6F1FF" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#E6F1FF">Blueprint</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#FAF5EB" stroke="#B68938" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#F0E6D6"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#2B181A" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#2B181A" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#7A1C24" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#2B181A" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#2B181A" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#F0E6D6" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#7A1C24" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#F0E6D6" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#7A1C24" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#F0E6D6" stroke="#7A1C24" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#B68938" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#F0E6D6" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#7A1C24" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#7A1C24"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#F0E6D6" stroke="#2B181A" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#2B181A">Imperium</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#F2F7F4" stroke="#8FA89B" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#E2EDE7"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#142B22" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#142B22" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#1E5641" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#142B22" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#142B22" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#E2EDE7" stroke="#8FA89B" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#1E5641" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#E2EDE7" stroke="#8FA89B" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#1E5641" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#E2EDE7" stroke="#1E5641" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#8FA89B" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#E2EDE7" stroke="#8FA89B" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#1E5641" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#1E5641"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#E2EDE7" stroke="#142B22" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#142B22">Jade</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#1B1626" stroke="#8F76B8" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#261F36"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#F0EBF8" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#F0EBF8" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#B892FF" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#F0EBF8" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#F0EBF8" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#261F36" stroke="#8F76B8" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#B892FF" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#261F36" stroke="#8F76B8" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#B892FF" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#261F36" stroke="#B892FF" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#8F76B8" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#261F36" stroke="#8F76B8" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#B892FF" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#B892FF"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#261F36" stroke="#F0EBF8" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#F0EBF8">Amethyst</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#0B0B0D" stroke="#888888" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#17171C"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#E5E5E5" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#E5E5E5" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#FFFFFF" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#E5E5E5" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#E5E5E5" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#17171C" stroke="#888888" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#17171C" stroke="#888888" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#17171C" stroke="#FFFFFF" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#888888" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#17171C" stroke="#888888" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#FFFFFF"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#17171C" stroke="#E5E5E5" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#E5E5E5">Obsidian</text>
+</svg>
+</div></div>
+<div class="card" style="padding:12px;"><div><svg xmlns="http://www.w3.org/2000/svg" width="140" height="192" viewBox="0 0 160 220">
+  <!-- Phone Frame -->
+  <rect width="160" height="220" rx="10" fill="#18140E" stroke="#B68938" stroke-width="1.6"/>
+  <!-- Mini Top Bar -->
+  <rect x="10" y="10" width="140" height="22" rx="3" fill="#241E15"/>
+  <circle cx="20" cy="21" r="4" fill="none" stroke="#F5EBD6" stroke-width="1.1"/>
+  <rect x="48" y="18" width="64" height="5" rx="2" fill="#F5EBD6" opacity="0.75"/>
+  <rect x="124" y="16" width="20" height="10" rx="2" fill="#E6B84D" opacity="0.25"/>
+
+  <!-- Mini Prompt Text Lines -->
+  <rect x="26" y="42" width="108" height="5" rx="2" fill="#F5EBD6" opacity="0.85"/>
+  <rect x="42" y="51" width="76" height="4" rx="2" fill="#F5EBD6" opacity="0.5"/>
+
+  <!-- Mini 2x2 Experiment Canvas -->
+  <rect x="14" y="64" width="62" height="46" rx="4" fill="#241E15" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="45,74 57,96 33,96" fill="none" stroke="#E6B84D" stroke-width="1.5"/>
+
+  <rect x="84" y="64" width="62" height="46" rx="4" fill="#241E15" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,74 127,96 103,96" fill="none" stroke="#E6B84D" stroke-width="1.5"/>
+
+  <rect x="14" y="116" width="62" height="46" rx="4" fill="#241E15" stroke="#E6B84D" stroke-width="1.6"/>
+  <rect x="34" y="128" width="22" height="22" fill="none" stroke="#B68938" stroke-width="1.6"/>
+
+  <rect x="84" y="116" width="62" height="46" rx="4" fill="#241E15" stroke="#B68938" stroke-width="0.9"/>
+  <polygon points="115,128 127,150 103,150" fill="none" stroke="#E6B84D" stroke-width="1.5"/>
+
+  <!-- Mini Action Bar -->
+  <rect x="14" y="170" width="60" height="14" rx="3" fill="#E6B84D"/>
+  <rect x="86" y="170" width="60" height="14" rx="3" fill="#241E15" stroke="#F5EBD6" stroke-width="0.8"/>
+
+  <!-- Theme Name Label -->
+  <text x="80" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#F5EBD6">Aureum</text>
+</svg>
+</div></div></div>
+
+  <h2>5. Share Card &amp; Lost Manuscript Templates (2)</h2>
+  <div class="branding-row elevated-svg">
+    <div class="brand-card"><div><svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 320 400">
+  <defs>
+    <radialGradient id="lux_vellum_sc" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#FCF8EE"/>
+      <stop offset="100%" stop-color="#E6D2AB"/>
+    </radialGradient>
+    <linearGradient id="lux_gold_sc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="400" rx="8" fill="url(#lux_vellum_sc)" stroke="url(#lux_gold_sc)" stroke-width="2.4"/>
+  <rect x="12" y="12" width="296" height="376" rx="4" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.1"/>
+  <rect x="18" y="18" width="284" height="364" rx="2" fill="none" stroke="#2C2218" stroke-width="0.6"/>
+
+  <path d="M 12 40 L 12 12 L 40 12" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.8"/>
+  <path d="M 17 32 Q 17 17 32 17" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.0"/>
+  <circle cx="18" cy="18" r="2.0" fill="url(#lux_gold_sc)" stroke="none"/>
+  <path d="M 308 40 L 308 12 L 280 12" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.8"/>
+  <path d="M 303 32 Q 303 17 288 17" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.0"/>
+  <circle cx="302" cy="18" r="2.0" fill="url(#lux_gold_sc)" stroke="none"/>
+  <path d="M 12 360 L 12 388 L 40 388" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.8"/>
+  <path d="M 17 368 Q 17 383 32 383" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.0"/>
+  <circle cx="18" cy="382" r="2.0" fill="url(#lux_gold_sc)" stroke="none"/>
+  <path d="M 308 360 L 308 388 L 280 388" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.8"/>
+  <path d="M 303 368 Q 303 383 288 383" fill="none" stroke="url(#lux_gold_sc)" stroke-width="1.0"/>
+  <circle cx="302" cy="382" r="2.0" fill="url(#lux_gold_sc)" stroke="none"/>
+
+  <text x="160" y="46" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="600" fill="#6B5B47" letter-spacing="3">GEOMETRIA MENTIS · D22</text>
+  <line x1="92" y1="56" x2="228" y2="56" stroke="url(#lux_gold_sc)" stroke-width="0.9"/>
+
+  <circle cx="160" cy="148" r="68" fill="#FAF3E3" stroke="url(#lux_gold_sc)" stroke-width="2.0"/>
+  <circle cx="160" cy="148" r="60" fill="none" stroke="#1E4540" stroke-width="1.0" stroke-dasharray="2 4"/>
+  <polygon points="160,96 205,122 205,174 160,200 115,174 115,122" fill="none" stroke="#1E4540" stroke-width="1.5"/>
+  <line x1="160" y1="148" x2="160" y2="96" stroke="#1E4540" stroke-width="1.3"/>
+  <line x1="160" y1="148" x2="205" y2="174" stroke="#1E4540" stroke-width="1.3"/>
+  <line x1="160" y1="148" x2="115" y2="174" stroke="#1E4540" stroke-width="1.3"/>
+  <circle cx="160" cy="148" r="4" fill="url(#lux_gold_sc)"/>
+
+  <text x="160" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="25" font-weight="bold" fill="#2C2218">The Architect</text>
+  <text x="160" y="274" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="600" fill="#22446B" letter-spacing="2.5">SPATIAL · ANALYTICAL</text>
+
+  <line x1="56" y1="296" x2="146" y2="296" stroke="url(#lux_gold_sc)" stroke-width="1.1"/>
+  <polygon points="160,290 166,296 160,302 154,296" fill="#FCF7EB" stroke="url(#lux_gold_sc)" stroke-width="1.2"/>
+  <line x1="174" y1="296" x2="264" y2="296" stroke="url(#lux_gold_sc)" stroke-width="1.1"/>
+
+  <text x="160" y="328" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#5A4B38">"See structure where others see chaos."</text>
+  <text x="160" y="368" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#6B5B47" letter-spacing="1.4">DA VINCI SENSE · OBSERVE · THINK · DISCOVER</text>
+</svg>
+</div><div class="code">Spoiler-Free Mind Share Card (4:5)</div></div>
+    <div class="brand-card"><div><svg xmlns="http://www.w3.org/2000/svg" width="300" height="169" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="lux_scroll_bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCF8EE"/>
+      <stop offset="50%" stop-color="#F5E9D0"/>
+      <stop offset="100%" stop-color="#DFC9A3"/>
+    </linearGradient>
+    <linearGradient id="lux_gold_ms" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C67E"/>
+      <stop offset="50%" stop-color="#B08232"/>
+      <stop offset="100%" stop-color="#8A611C"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="22" width="264" height="136" fill="url(#lux_scroll_bg)" stroke="url(#lux_gold_ms)" stroke-width="1.8"/>
+  <rect x="34" y="28" width="252" height="124" fill="none" stroke="#523820" stroke-width="0.6"/>
+  <rect x="14" y="12" width="16" height="156" rx="6" fill="#5E3D20" stroke="#2C2218" stroke-width="1.2"/>
+  <rect x="14" y="10" width="16" height="10" rx="3" fill="url(#lux_gold_ms)" stroke="#2C2218" stroke-width="1"/>
+  <rect x="14" y="160" width="16" height="10" rx="3" fill="url(#lux_gold_ms)" stroke="#2C2218" stroke-width="1"/>
+
+  <rect x="290" y="12" width="16" height="156" rx="6" fill="#5E3D20" stroke="#2C2218" stroke-width="1.2"/>
+  <rect x="290" y="10" width="16" height="10" rx="3" fill="url(#lux_gold_ms)" stroke="#2C2218" stroke-width="1"/>
+  <rect x="290" y="160" width="16" height="10" rx="3" fill="url(#lux_gold_ms)" stroke="#2C2218" stroke-width="1"/>
+
+  <text x="160" y="54" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="600" fill="#8A611C" letter-spacing="3">FRAGMENT M01 · CURIOSITAS</text>
+  <line x1="68" y1="64" x2="252" y2="64" stroke="url(#lux_gold_ms)" stroke-width="0.9"/>
+  <text x="160" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#2C2218">"Every discovery begins with a question."</text>
+  <circle cx="160" cy="130" r="12" fill="#FAF3E3" stroke="url(#lux_gold_ms)" stroke-width="1.4"/>
+  <circle cx="160" cy="130" r="4.5" fill="#22446B"/>
+</svg>
+</div><div class="code">The Lost Manuscript Fragment Scroll</div></div>
+    </div>
+
+  <h2>6. Act Seals &amp; Final Enigma (4)</h2>
+  <div class="grid"><div class="card"><div class="svg-box"><svg style="color:#947b50" data-seal-color="#947b50" xmlns="http://www.w3.org/2000/svg" aria-label="act 1" class="sigil" role="img" viewBox="-50 -50 100 100"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 34.40,-27.43 42.90,9.79 19.09,39.64 -19.09,39.64 -42.90,9.79 -34.40,-27.43"></polygon><polygon points="0.00,-37.00 28.93,-23.07 36.07,8.23 16.05,33.34 -16.05,33.34 -36.07,8.23 -28.93,-23.07"></polygon><circle r="27"></circle><circle cx="30.00" cy="0.00" r="4"></circle><circle cx="18.70" cy="23.45" r="4"></circle><circle cx="-6.68" cy="29.25" r="4"></circle><circle cx="-27.03" cy="13.02" r="4"></circle><circle cx="-27.03" cy="-13.02" r="4"></circle><circle cx="-6.68" cy="-29.25" r="4"></circle><circle cx="18.70" cy="-23.45" r="4"></circle><polygon points="0.00,-22.00 19.05,11.00 -19.05,11.00"></polygon><circle fill="currentColor" r="2.6"></circle></g></svg>
+</div><div class="code">Act I</div><div class="title">The Awakening</div></div>
+<div class="card"><div class="svg-box"><svg style="color:#597d70" data-seal-color="#597d70" xmlns="http://www.w3.org/2000/svg" aria-label="act 2" class="sigil" role="img" viewBox="-50 -50 100 100"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 34.40,-27.43 42.90,9.79 19.09,39.64 -19.09,39.64 -42.90,9.79 -34.40,-27.43"></polygon><polygon points="0.00,-37.00 28.93,-23.07 36.07,8.23 16.05,33.34 -16.05,33.34 -36.07,8.23 -28.93,-23.07"></polygon><circle r="27"></circle><circle cx="30.00" cy="0.00" r="4"></circle><circle cx="18.70" cy="23.45" r="4"></circle><circle cx="-6.68" cy="29.25" r="4"></circle><circle cx="-27.03" cy="13.02" r="4"></circle><circle cx="-27.03" cy="-13.02" r="4"></circle><circle cx="-6.68" cy="-29.25" r="4"></circle><circle cx="18.70" cy="-23.45" r="4"></circle><rect height="30" transform="rotate(45)" width="30" x="-15" y="-15"></rect><circle fill="currentColor" r="2.6"></circle></g></svg>
+</div><div class="code">Act II</div><div class="title">The Enlightenment</div></div>
+<div class="card"><div class="svg-box"><svg style="color:#995d4c" data-seal-color="#995d4c" xmlns="http://www.w3.org/2000/svg" aria-label="act 3" class="sigil" role="img" viewBox="-50 -50 100 100"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 34.40,-27.43 42.90,9.79 19.09,39.64 -19.09,39.64 -42.90,9.79 -34.40,-27.43"></polygon><polygon points="0.00,-37.00 28.93,-23.07 36.07,8.23 16.05,33.34 -16.05,33.34 -36.07,8.23 -28.93,-23.07"></polygon><circle r="27"></circle><circle cx="30.00" cy="0.00" r="4"></circle><circle cx="18.70" cy="23.45" r="4"></circle><circle cx="-6.68" cy="29.25" r="4"></circle><circle cx="-27.03" cy="13.02" r="4"></circle><circle cx="-27.03" cy="-13.02" r="4"></circle><circle cx="-6.68" cy="-29.25" r="4"></circle><circle cx="18.70" cy="-23.45" r="4"></circle><polygon points="0.00,-23.00 19.92,-11.50 19.92,11.50 0.00,23.00 -19.92,11.50 -19.92,-11.50"></polygon><polygon points="0.00,-23.00 19.92,11.50 -19.92,11.50"></polygon><circle fill="currentColor" r="2.6"></circle></g></svg>
+</div><div class="code">Act III</div><div class="title">The Transcendence</div></div>
+<div class="card"><div class="svg-box"><svg style="color:#947b50" data-seal-color="#947b50" xmlns="http://www.w3.org/2000/svg" aria-label="The Da Vinci Enigma: 24 circles, 21 marks, eight axes" class="enigma-seal" role="img" viewBox="-155 -155 310 310"><g fill="none" stroke="currentColor"><circle r="148"></circle><circle r="140" stroke-width="1.4"></circle><circle r="115"></circle><circle r="85"></circle><circle cx="128.00" cy="0.00" r="3"></circle><circle cx="123.64" cy="33.13" r="3"></circle><circle cx="110.85" cy="64.00" r="3"></circle><circle cx="90.51" cy="90.51" r="3"></circle><circle cx="64.00" cy="110.85" r="3"></circle><circle cx="33.13" cy="123.64" r="3"></circle><circle cx="0.00" cy="128.00" r="3"></circle><circle cx="-33.13" cy="123.64" r="3"></circle><circle cx="-64.00" cy="110.85" r="3"></circle><circle cx="-90.51" cy="90.51" r="3"></circle><circle cx="-110.85" cy="64.00" r="3"></circle><circle cx="-123.64" cy="33.13" r="3"></circle><circle cx="-128.00" cy="0.00" r="3"></circle><circle cx="-123.64" cy="-33.13" r="3"></circle><circle cx="-110.85" cy="-64.00" r="3"></circle><circle cx="-90.51" cy="-90.51" r="3"></circle><circle cx="-64.00" cy="-110.85" r="3"></circle><circle cx="-33.13" cy="-123.64" r="3"></circle><circle cx="-0.00" cy="-128.00" r="3"></circle><circle cx="33.13" cy="-123.64" r="3"></circle><circle cx="64.00" cy="-110.85" r="3"></circle><circle cx="90.51" cy="-90.51" r="3"></circle><circle cx="110.85" cy="-64.00" r="3"></circle><circle cx="123.64" cy="-33.13" r="3"></circle><path d="M104.00 0.00L112.00 0.00" stroke-width="1.4"></path><path d="M99.38 30.65L107.02 33.01" stroke-width="1.4"></path><path d="M85.93 58.59L92.54 63.09" stroke-width="1.4"></path><path d="M64.84 81.31L69.83 87.57" stroke-width="1.4"></path><path d="M38.00 96.81L40.92 104.26" stroke-width="1.4"></path><path d="M7.77 103.71L8.37 111.69" stroke-width="1.4"></path><path d="M-23.14 101.39L-24.92 109.19" stroke-width="1.4"></path><path d="M-52.00 90.07L-56.00 96.99" stroke-width="1.4"></path><path d="M-76.24 70.74L-82.10 76.18" stroke-width="1.4"></path><path d="M-93.70 45.12L-100.91 48.59" stroke-width="1.4"></path><path d="M-102.84 15.50L-110.75 16.69" stroke-width="1.4"></path><path d="M-102.84 -15.50L-110.75 -16.69" stroke-width="1.4"></path><path d="M-93.70 -45.12L-100.91 -48.59" stroke-width="1.4"></path><path d="M-76.24 -70.74L-82.10 -76.18" stroke-width="1.4"></path><path d="M-52.00 -90.07L-56.00 -96.99" stroke-width="1.4"></path><path d="M-23.14 -101.39L-24.92 -109.19" stroke-width="1.4"></path><path d="M7.77 -103.71L8.37 -111.69" stroke-width="1.4"></path><path d="M38.00 -96.81L40.92 -104.26" stroke-width="1.4"></path><path d="M64.84 -81.31L69.83 -87.57" stroke-width="1.4"></path><path d="M85.93 -58.59L92.54 -63.09" stroke-width="1.4"></path><path d="M99.38 -30.65L107.02 -33.01" stroke-width="1.4"></path><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(0)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(45)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(90)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(135)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(180)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(225)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(270)"></ellipse><ellipse rx="24" ry="80" stroke-width="1.4" transform="rotate(315)"></ellipse><circle fill="#f1e7d1" r="34"></circle><text fill="currentColor" font-family="Georgia" font-size="13" stroke="none" text-anchor="middle" y="4">21 · 24 · 8</text></g></svg>
+</div><div class="code">Final</div><div class="title">The Da Vinci Enigma</div></div></div>
+
+  <h2>7. Knowledge Seals — 21 Codices</h2>
+  <div class="grid"><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex I seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M 22 0 A 22 22 0 1 1 15.5 -15.5"></path><line x1="0" y1="0" x2="18" y2="-18"></line><circle cx="0" cy="0" r="7"></circle><circle fill="currentColor" r="2.5"></circle></g></svg>
+</div><div class="code">K01</div><div class="title">Curiositas</div></div><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex II seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 0H26M0 -26V26 M-18 -18L18 18M18 -18L-18 18"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K02</div><div class="title">Observatio</div></div><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex III seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M0 -29L25 14H-25Z M-15 -15H15V15H-15Z"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K03</div><div class="title">Forma</div></div><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex IV seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-27 22H27M-25 22V-4H-9V22M-7 22V-15H9V22M11 22V-27H25V22"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K04</div><div class="title">Numerus</div></div><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex V seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 24L0 -26L26 24M-14 4H14 M-6 -10V22"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K05</div><div class="title">Littera</div></div><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex VI seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-22 0A15 15 0 1 0 8 0A15 15 0 1 0 -22 0 M-8 0A15 15 0 1 0 22 0A15 15 0 1 0 -8 0 M0 -26V26"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K06</div><div class="title">Chroma</div></div><div class="card"><div class="svg-box"><svg style="color:#817653" data-seal-color="#817653" xmlns="http://www.w3.org/2000/svg" aria-label="Codex VII seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 -18H26M-22 -6H22M-18 6H18M-14 18H14 M0 -27V27"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K07</div><div class="title">Memoria</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex VIII seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-24 -21H0V0H24V21M-24 21V0H0V-21H24"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K08</div><div class="title">Logica</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex IX seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-25 -20L-5 0L-25 20Z M25 -20L5 0L25 20Z M0 -28V28"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K09</div><div class="title">Symmetria</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex X seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 24L0 -24L26 24Z M-26 24L0 8L26 24M0 8V-24"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K10</div><div class="title">Perspectiva</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XI seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 -16H26V16H-26Z M-6 -16V16M14 -16V16"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K11</div><div class="title">Proportio</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XII seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-24 -24H24V24H-24Z M-24 0H24M0 -24V24 M-12 -12H12V12H-12Z"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K12</div><div class="title">Occultatio</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XIII seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-24 -20L24 -20L0 23Z M-24 -20L0 -3L24 -20M0 -3V23"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K13</div><div class="title">Illusio</div></div><div class="card"><div class="svg-box"><svg style="color:#657d70" data-seal-color="#657d70" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XIV seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 -20H-9V-3H-26Z M9 -20H26V-3H9Z M-9 3H9V20H-9Z M-17 -3L0 3L17 -3"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K14</div><div class="title">Aenigma</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XV seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 0L0 -25L26 0L0 25Z M-26 0H26M0 -25V25 M-12 -12L12 12"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K15</div><div class="title">Paradoxum</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XVI seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-25 17Q-25 -25 0 -25T25 17 M-18 17Q0 -12 18 17"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K16</div><div class="title">Intuitio</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XVII seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-26 -20L0 -9L26 -20L12 7L0 25L-12 7Z M-12 7L12 7"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K17</div><div class="title">Abstractio</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XVIII seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-27 0L-13 -24L13 -24L27 0L13 24L-13 24Z M-13 -24L13 24M13 -24L-13 24"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K18</div><div class="title">Ingenium</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XIX seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-27 -12L5 -25L25 0L-5 26L-27 -12M5 -25L-5 26M-27 -12L25 0"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K19</div><div class="title">Chaos</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XX seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M-24 -24L24 -24L24 24L-24 24Z M0 -24L24 0L0 24L-24 0Z M-12 -12L12 12M12 -12L-12 12"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K20</div><div class="title">Mysterium</div></div><div class="card"><div class="svg-box"><svg style="color:#98654c" data-seal-color="#98654c" xmlns="http://www.w3.org/2000/svg" aria-label="Codex XXI seal" class="sigil codseal" role="img" viewBox="-49 -49 98 98"><g fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="0.00,-44.00 38.11,-22.00 38.11,22.00 0.00,44.00 -38.11,22.00 -38.11,-22.00"></polygon><polygon points="0.00,-39.00 33.77,-19.50 33.77,19.50 0.00,39.00 -33.77,19.50 -33.77,-19.50" stroke-width="0.75"></polygon><path d="M0 0C-35 -32 -35 32 0 0S35 32 0 0 M0 -27V27"></path><circle fill="currentColor" r="2"></circle></g></svg>
+</div><div class="code">K21</div><div class="title">Infinitum</div></div></div>
+
+  <h2>8. Mind Personality Seals — 24 Identities</h2>
+  <div class="grid"><div class="card"><div class="svg-box"><svg style="color:#1F3F52" data-seal-color="#1F3F52" xmlns="http://www.w3.org/2000/svg" aria-label="D01 The Logician geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-24 -24H24V24H-24Z M-24 -24L24 24M24 -24L-24 24M0 -32V32M-32 0H32"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D01</div><div class="title">The Logician</div></div><div class="card"><div class="svg-box"><svg style="color:#285269" data-seal-color="#285269" xmlns="http://www.w3.org/2000/svg" aria-label="D02 The Philosopher geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-26 -13L0 -30L26 -13L15 24H-15Z M-26 -13L15 24L0 -30L-15 24L26 -13Z M-31 0H31"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D02</div><div class="title">The Philosopher</div></div><div class="card"><div class="svg-box"><svg style="color:#35667D" data-seal-color="#35667D" xmlns="http://www.w3.org/2000/svg" aria-label="D03 The Strategist geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-28 -27H0V0H28V27H0V0H-28Z M-28 0V27H0M0 -27H28V0"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D03</div><div class="title">The Strategist</div></div><div class="card"><div class="svg-box"><svg style="color:#523820" data-seal-color="#523820" xmlns="http://www.w3.org/2000/svg" aria-label="D04 The Historian geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -31A31 31 0 1 0 0 31A31 31 0 1 0 0 -31 M0 -22A22 22 0 1 0 0 22A22 22 0 1 0 0 -22 M0 -13A13 13 0 1 0 0 13A13 13 0 1 0 0 -13 M0 -31V31M-31 0H31"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D04</div><div class="title">The Historian</div></div><div class="card"><div class="svg-box"><svg style="color:#6B4928" data-seal-color="#6B4928" xmlns="http://www.w3.org/2000/svg" aria-label="D05 The Storyteller geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 0A16 16 0 0 1 0 -32A16 16 0 0 1 0 0A16 16 0 0 0 0 32A16 16 0 0 0 0 0 M0 0A16 16 0 0 1 -32 0A16 16 0 0 1 0 0A16 16 0 0 0 32 0A16 16 0 0 0 0 0"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D05</div><div class="title">The Storyteller</div></div><div class="card"><div class="svg-box"><svg style="color:#7D592B" data-seal-color="#7D592B" xmlns="http://www.w3.org/2000/svg" aria-label="D06 The Archivist geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-24 -24H24V-12H-24Z M-24 -6H24V6H-24Z M-24 12H24V24H-24Z M-12 -30V30M12 -30V30"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D06</div><div class="title">The Archivist</div></div><div class="card"><div class="svg-box"><svg style="color:#3B2D59" data-seal-color="#3B2D59" xmlns="http://www.w3.org/2000/svg" aria-label="D07 The Oracle geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-31 0Q0 -48 31 0Q0 48 -31 0Z M0 -31Q-30 0 0 31Q30 0 0 -31Z M-21 0H21M0 -21V21"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D07</div><div class="title">The Oracle</div></div><div class="card"><div class="svg-box"><svg style="color:#523D78" data-seal-color="#523D78" xmlns="http://www.w3.org/2000/svg" aria-label="D08 The Visionary geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -34L8 -11L32 -11L13 4L20 29L0 14L-20 29L-13 4L-32 -11L-8 -11Z M0 -23L13 20L-21 -7H21L-13 20Z"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D08</div><div class="title">The Visionary</div></div><div class="card"><div class="svg-box"><svg style="color:#684E91" data-seal-color="#684E91" xmlns="http://www.w3.org/2000/svg" aria-label="D09 The Seeker geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -33L33 0L0 33L-33 0Z M0 -22L22 0L0 22L-22 0Z M-33 0L0 -12L33 0L0 12Z"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D09</div><div class="title">The Seeker</div></div><div class="card"><div class="svg-box"><svg style="color:#632B23" data-seal-color="#632B23" xmlns="http://www.w3.org/2000/svg" aria-label="D10 The Engineer geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-24 -24H24V24H-24Z M0 -34L34 0L0 34L-34 0Z M-13 -13H13V13H-13Z M0 -34V34M-34 0H34"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D10</div><div class="title">The Engineer</div></div><div class="card"><div class="svg-box"><svg style="color:#7D392E" data-seal-color="#7D392E" xmlns="http://www.w3.org/2000/svg" aria-label="D11 The Artisan geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-30 0L0 -30L30 0L0 30Z M-30 0L0 -15L30 0L0 15Z M0 -30L-15 0L0 30L15 0Z"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D11</div><div class="title">The Artisan</div></div><div class="card"><div class="svg-box"><svg style="color:#914536" data-seal-color="#914536" xmlns="http://www.w3.org/2000/svg" aria-label="D12 The Perfectionist geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-23 -23H23V23H-23Z M-16 -16H16V16H-16Z M-9 -9H9V9H-9Z M-32 -16H-23M23 -16H32M-32 16H-23M23 16H32M-16 -32V-23M16 -32V-23M-16 23V32M16 23V32"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D12</div><div class="title">The Perfectionist</div></div><div class="card"><div class="svg-box"><svg style="color:#5E2E46" data-seal-color="#5E2E46" xmlns="http://www.w3.org/2000/svg" aria-label="D13 The Inventor geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -32L28 16H-28Z M0 32L-28 -16H28Z M0 -17A17 17 0 1 0 0 17A17 17 0 1 0 0 -17 M0 -32V32"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D13</div><div class="title">The Inventor</div></div><div class="card"><div class="svg-box"><svg style="color:#783D5B" data-seal-color="#783D5B" xmlns="http://www.w3.org/2000/svg" aria-label="D14 The Artist geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -30C33 -30 33 0 0 0C-33 0 -33 30 0 30C33 30 33 0 0 0C-33 0 -33 -30 0 -30Z M-28 -28L28 28M28 -28L-28 28"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D14</div><div class="title">The Artist</div></div><div class="card"><div class="svg-box"><svg style="color:#8C4A6B" data-seal-color="#8C4A6B" xmlns="http://www.w3.org/2000/svg" aria-label="D15 The Composer geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-31 -22Q-16 -42 0 -22T31 -22 M-31 0Q-16 -20 0 0T31 0 M-31 22Q-16 2 0 22T31 22 M-16 -30V30M16 -30V30"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D15</div><div class="title">The Composer</div></div><div class="card"><div class="svg-box"><svg style="color:#2C4531" data-seal-color="#2C4531" xmlns="http://www.w3.org/2000/svg" aria-label="D16 The Analyst geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-12 -20A20 20 0 1 0 -12 20A20 20 0 1 0 -12 -20 M12 -20A20 20 0 1 0 12 20A20 20 0 1 0 12 -20 M0 -32V32M-32 0H32"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D16</div><div class="title">The Analyst</div></div><div class="card"><div class="svg-box"><svg style="color:#3B5940" data-seal-color="#3B5940" xmlns="http://www.w3.org/2000/svg" aria-label="D17 The Illusionist geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -33L29 18H-29Z M0 -16L15 11H-15L-8 -1H8 M0 -33V-16M29 18L15 11M-29 18L-15 11 M-29 18L0 29L29 18"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D17</div><div class="title">The Illusionist</div></div><div class="card"><div class="svg-box"><svg style="color:#496B4E" data-seal-color="#496B4E" xmlns="http://www.w3.org/2000/svg" aria-label="D18 The Observer geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -30A30 30 0 1 0 0 30A30 30 0 1 0 0 -30 M-21 -21H21V21H-21Z M0 -18A18 18 0 1 0 0 18A18 18 0 1 0 0 -18 M-36 0H-18M18 0H36M0 -36V-18M0 18V36"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D18</div><div class="title">The Observer</div></div><div class="card"><div class="svg-box"><svg style="color:#59481A" data-seal-color="#59481A" xmlns="http://www.w3.org/2000/svg" aria-label="D19 The Mathematician geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -32L28 16H-28Z M0 -32V16M-14 -8H14M-28 16L14 -8M28 16L-14 -8 M-28 23H28M-14 29H14"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D19</div><div class="title">The Mathematician</div></div><div class="card"><div class="svg-box"><svg style="color:#735D20" data-seal-color="#735D20" xmlns="http://www.w3.org/2000/svg" aria-label="D20 The Alchemist geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-25 -25H25V25H-25Z M-25 -25L0 -12L25 -25L12 0L25 25L0 12L-25 25L-12 0Z M0 -12L12 0L0 12L-12 0Z"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D20</div><div class="title">The Alchemist</div></div><div class="card"><div class="svg-box"><svg style="color:#876E24" data-seal-color="#876E24" xmlns="http://www.w3.org/2000/svg" aria-label="D21 The Calculator geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M-25 -25H25V25H-25Z M-25 -8.3H25M-25 8.3H25M-8.3 -25V25M8.3 -25V25 M-25 -25L25 25"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D21</div><div class="title">The Calculator</div></div><div class="card"><div class="svg-box"><svg style="color:#1E4540" data-seal-color="#1E4540" xmlns="http://www.w3.org/2000/svg" aria-label="D22 The Architect geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -33L29 -16V16L0 33L-29 16V-16Z M0 0V33M0 0L29 -16M0 0L-29 -16 M-29 16L0 -1L29 16M0 -33V-1"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D22</div><div class="title">The Architect</div></div><div class="card"><div class="svg-box"><svg style="color:#295C55" data-seal-color="#295C55" xmlns="http://www.w3.org/2000/svg" aria-label="D23 The Cartographer geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -32L28 -16L28 16L0 32L-28 16L-28 -16Z M0 -32L28 16L-28 16Z M0 32L-28 -16L28 -16Z M-28 -16L28 16M28 -16L-28 16"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D23</div><div class="title">The Cartographer</div></div><div class="card"><div class="svg-box"><svg style="color:#357068" data-seal-color="#357068" xmlns="http://www.w3.org/2000/svg" aria-label="D24 The Sculptor geometric seal" class="sigil mindseal" role="img" viewBox="-51 -51 102 102"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45"><circle r="45"></circle><circle r="40" stroke-width="1.45"></circle><path d="M42.00 0.00L45.00 0.00" stroke-width="1.45"></path><path d="M36.37 21.00L38.97 22.50" stroke-width="1.45"></path><path d="M21.00 36.37L22.50 38.97" stroke-width="1.45"></path><path d="M0.00 42.00L0.00 45.00" stroke-width="1.45"></path><path d="M-21.00 36.37L-22.50 38.97" stroke-width="1.45"></path><path d="M-36.37 21.00L-38.97 22.50" stroke-width="1.45"></path><path d="M-42.00 0.00L-45.00 0.00" stroke-width="1.45"></path><path d="M-36.37 -21.00L-38.97 -22.50" stroke-width="1.45"></path><path d="M-21.00 -36.37L-22.50 -38.97" stroke-width="1.45"></path><path d="M-0.00 -42.00L-0.00 -45.00" stroke-width="1.45"></path><path d="M21.00 -36.37L22.50 -38.97" stroke-width="1.45"></path><path d="M36.37 -21.00L38.97 -22.50" stroke-width="1.45"></path><path d="M0 -32L26 -22L34 4L16 29L-16 29L-34 4L-26 -22Z M0 -32L-10 -8L26 -22M-10 -8L34 4L16 29L-10 -8L-16 29L-34 4L-10 -8Z M-26 -22L-10 -8"></path><circle fill="currentColor" r="2.8" stroke="none"></circle></g></svg>
+</div><div class="code">D24</div><div class="title">The Sculptor</div></div></div>
+
+  <script>
+    function setTheme(theme, btn) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelectorAll('.themes button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const bgmFiles = [
+      'audio/bgm/phrase_01_atelier_lute.ogg',
+      'audio/bgm/phrase_02_chamber_strings.ogg',
+      'audio/bgm/phrase_03_golden_ratio_harp.ogg',
+      'audio/bgm/phrase_04_nocturne_cello.ogg',
+      'audio/bgm/phrase_05_harpsichord_canon.ogg',
+      'audio/bgm/phrase_06_quiet_contemplation.ogg',
+      'audio/bgm/phrase_07_enigma_tension.ogg',
+      'audio/bgm/phrase_08_madness_cadence.ogg'
+    ];
+    let bgmPlayer = null, bgmPlaying = false, lastIdx = -1;
+    function togglePlaylist() {
+      const btn = document.getElementById('bgmPlayBtn');
+      const status = document.getElementById('bgmStatus');
+      if (bgmPlaying) {
+        bgmPlaying = false;
+        if (bgmPlayer) { bgmPlayer.pause(); bgmPlayer = null; }
+        btn.textContent = 'Play Continuous Chamber Shuffle';
+        btn.classList.remove('active');
+        status.textContent = 'Stopped';
+        return;
+      }
+      bgmPlaying = true;
+      btn.textContent = 'Stop Continuous Shuffle';
+      btn.classList.add('active');
+      playNextPhrase();
+    }
+    function playNextPhrase() {
+      if (!bgmPlaying) return;
+      let idx;
+      do { idx = Math.floor(Math.random() * bgmFiles.length); } while (idx === lastIdx && bgmFiles.length > 1);
+      lastIdx = idx;
+      const file = bgmFiles[idx];
+      document.getElementById('bgmStatus').textContent = 'Playing: ' + file.split('/').pop();
+      bgmPlayer = new Audio(file);
+      bgmPlayer.volume = 0.65;
+      bgmPlayer.onended = () => {
+        if (!bgmPlaying) return;
+        document.getElementById('bgmStatus').textContent = 'Breathing pause (1.5s)...';
+        setTimeout(playNextPhrase, 1500);
+      };
+      bgmPlayer.play();
+    }
+  </script>
+</body>
+</html>

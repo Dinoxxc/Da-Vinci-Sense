@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "progression_rule": "F-07",
+  "initial_unlocked_per_act": 3,
+  "solves_per_codex_unlock": 25,
+  "acts": [
+    { "act": 1, "id": "act_1", "title": { "en": "The Awakening", "id": "Kebangkitan" }, "act_seal": "seal_act_01" },
+    { "act": 2, "id": "act_2", "title": { "en": "The Enlightenment", "id": "Pencerahan" }, "act_seal": "seal_act_02" },
+    { "act": 3, "id": "act_3", "title": { "en": "The Transcendence", "id": "Transendensi" }, "act_seal": "seal_act_03" }
+  ],
+  "codices": [
+    { "codex_id": "codex_01", "act": 1, "order": 1, "experiments": 50, "seal_id": "seal_k01", "fragment_id": "frag_01", "title": { "en": "Codex I: First Measures", "id": "Kodeks I: Ukuran Pertama" } },
+    { "codex_id": "codex_02", "act": 1, "order": 2, "experiments": 50, "seal_id": "seal_k02", "fragment_id": "frag_02", "title": { "en": "Codex II: Script of Florence", "id": "Kodeks II: Aksara Firenze" } },
+    { "codex_id": "codex_03", "act": 1, "order": 3, "experiments": 50, "seal_id": "seal_k03", "fragment_id": "frag_03", "title": { "en": "Codex III: Golden Ratios", "id": "Kodeks III: Rasio Emas" } },
+    { "codex_id": "codex_04", "act": 1, "order": 4, "experiments": 50, "seal_id": "seal_k04", "fragment_id": "frag_04", "title": { "en": "Codex IV: Pigment & Light", "id": "Kodeks IV: Pigmen & Cahaya" } },
+    { "codex_id": "codex_05", "act": 1, "order": 5, "experiments": 50, "seal_id": "seal_k05", "fragment_id": "frag_05", "title": { "en": "Codex V: Ink & Proportion", "id": "Kodeks V: Tinta & Proporsi" } },
+    { "codex_id": "codex_06", "act": 1, "order": 6, "experiments": 50, "seal_id": "seal_k06", "fragment_id": "frag_06", "title": { "en": "Codex VI: Mirror Notebooks", "id": "Kodeks VI: Catatan Cermin" } },
+    { "codex_id": "codex_07", "act": 1, "order": 7, "experiments": 50, "seal_id": "seal_k07", "fragment_id": "frag_07", "title": { "en": "Codex VII: Astrolabe Dial", "id": "Kodeks VII: Cakram Astrolab" } },
+    { "codex_id": "codex_08", "act": 2, "order": 1, "experiments": 50, "seal_id": "seal_k08", "fragment_id": "frag_08", "title": { "en": "Codex VIII: Polyhedral Laws", "id": "Kodeks VIII: Hukum Polihedron" } },
+    { "codex_id": "codex_09", "act": 2, "order": 2, "experiments": 50, "seal_id": "seal_k09", "fragment_id": "frag_09", "title": { "en": "Codex IX: Hidden Ciphers", "id": "Kodeks IX: Sandi Tersembunyi" } },
+    { "codex_id": "codex_10", "act": 2, "order": 3, "experiments": 50, "seal_id": "seal_k10", "fragment_id": "frag_10", "title": { "en": "Codex X: Harmonic Series", "id": "Kodeks X: Deret Harmonik" } },
+    { "codex_id": "codex_11", "act": 2, "order": 4, "experiments": 50, "seal_id": "seal_k11", "fragment_id": "frag_11", "title": { "en": "Codex XI: Chiaroscuro Logic", "id": "Kodeks XI: Logika Chiaroscuro" } },
+    { "codex_id": "codex_12", "act": 2, "order": 5, "experiments": 50, "seal_id": "seal_k12", "fragment_id": "frag_12", "title": { "en": "Codex XII: Engraved Seals", "id": "Kodeks XII: Segel Terukir" } },
+    { "codex_id": "codex_13", "act": 2, "order": 6, "experiments": 50, "seal_id": "seal_k13", "fragment_id": "frag_13", "title": { "en": "Codex XIII: Clockwork Gears", "id": "Kodeks XIII: Roda Jam Mekanis" } },
+    { "codex_id": "codex_14", "act": 2, "order": 7, "experiments": 50, "seal_id": "seal_k14", "fragment_id": "frag_14", "title": { "en": "Codex XIV: Twin Balances", "id": "Kodeks XIV: Neraca Kembar" } },
+    { "codex_id": "codex_15", "act": 3, "order": 1, "experiments": 50, "seal_id": "seal_k15", "fragment_id": "frag_15", "title": { "en": "Codex XV: Celestial Symmetry", "id": "Kodeks XV: Simetri Langit" } },
+    { "codex_id": "codex_16", "act": 3, "order": 2, "experiments": 50, "seal_id": "seal_k16", "fragment_id": "frag_16", "title": { "en": "Codex XVI: Polyglot Lexicon", "id": "Kodeks XVI: Leksikon Poliglot" } },
+    { "codex_id": "codex_17", "act": 3, "order": 3, "experiments": 50, "seal_id": "seal_k17", "fragment_id": "frag_17", "title": { "en": "Codex XVII: Prime Spirals", "id": "Kodeks XVII: Spiral Prima" } },
+    { "codex_id": "codex_18", "act": 3, "order": 4, "experiments": 50, "seal_id": "seal_k18", "fragment_id": "frag_18", "title": { "en": "Codex XVIII: Alchemy of Form", "id": "Kodeks XVIII: Alkimia Bentuk" } },
+    { "codex_id": "codex_19", "act": 3, "order": 5, "experiments": 50, "seal_id": "seal_k19", "fragment_id": "frag_19", "title": { "en": "Codex XIX: Vitruvian Grid", "id": "Kodeks XIX: Kisi Vitruvian" } },
+    { "codex_id": "codex_20", "act": 3, "order": 6, "experiments": 50, "seal_id": "seal_k20", "fragment_id": "frag_20", "title": { "en": "Codex XX: The Silent Theorem", "id": "Kodeks XX: Teorema Sunyi" } },
+    { "codex_id": "codex_21", "act": 3, "order": 7, "experiments": 50, "seal_id": "seal_k21", "fragment_id": "frag_21", "title": { "en": "Codex XXI: Threshold of Enigma", "id": "Kodeks XXI: Ambang Enigma" } }
+  ],
+  "final_enigma": {
+    "id": "final_enigma",
+    "stages": 3,
+    "seal_id": "seal_enigma"
+  }
+}
