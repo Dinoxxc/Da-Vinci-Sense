@@ -1,0 +1,54 @@
+name: da_vinci_sense
+description: "Da Vinci Sense - Offline-first Hybrid Casual Mystery Puzzle."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  crypto: ^3.0.7
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  test: ^1.32.0
+
+flutter:
+  generate: true
+  uses-material-design: false
+
+  assets:
+    - assets/audio/
+    - assets/audio/bgm/
+    - assets/cards/
+    - assets/covers/
+    - assets/puzzles/localization/
+    - assets/puzzles/registries/
+    - assets/puzzles/samples/
+    - assets/puzzles/schema/
+    - assets/symbols/
+    - assets/textures/
+    - assets/themes/
+    - assets/ui/
+
+  fonts:
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+        - asset: assets/fonts/CormorantGaramond-Italic-Variable.ttf
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
