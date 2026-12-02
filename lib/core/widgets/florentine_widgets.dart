@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../assets/dvs_assets.dart';
 import '../theme/app_theme.dart';
 
 /// Renaissance Minimalism folio card with double-hairline inset frame and corner flourishes.
@@ -402,7 +403,6 @@ class AtelierSwatchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final swatch = DvsPalette.of(mode);
     final label = mode.name[0].toUpperCase() + mode.name.substring(1);
     return InkWell(
       onTap: onTap,
@@ -423,37 +423,17 @@ class AtelierSwatchCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: swatch.bgCanvas,
-                      borderRadius: const BorderRadius.horizontal(
-                        left: Radius.circular(6),
-                      ),
-                      border: Border.all(
-                        color: swatch.borderHairline,
-                        width: 0.7,
-                      ),
-                    ),
-                  ),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: SvgPicture.asset(
+                  DvsAssets.atelierThemes[mode]!,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
                 ),
-                Container(width: 14, height: 22, color: swatch.accentPrimary),
-                Container(
-                  width: 14,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: swatch.accentSecondary,
-                    borderRadius: const BorderRadius.horizontal(
-                      right: Radius.circular(6),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -478,6 +458,196 @@ class AtelierSwatchCard extends StatelessWidget {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Circular double-hairline medallion CTA with slow-rotating dashed outer orbit.
+class SealTrigger extends StatefulWidget {
+  final DvsPalette palette;
+  final Widget child;
+  final VoidCallback? onTap;
+  final double size;
+
+  const SealTrigger({
+    super.key,
+    required this.palette,
+    required this.child,
+    required this.onTap,
+    this.size = 82,
+  });
+
+  @override
+  State<SealTrigger> createState() => _SealTriggerState();
+}
+
+class _SealTriggerState extends State<SealTrigger>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _orbitController;
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _orbitController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 45),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _orbitController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.palette;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.94 : 1.0,
+        duration: const Duration(milliseconds: 130),
+        child: SizedBox(
+          width: widget.size + 14,
+          height: widget.size + 14,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              RotationTransition(
+                turns: _orbitController,
+                child: CustomPaint(
+                  size: Size(widget.size + 12, widget.size + 12),
+                  painter: _DashedOrbitPainter(
+                    color: p.inkPrimary.withValues(alpha: 0.42),
+                  ),
+                ),
+              ),
+              Container(
+                width: widget.size,
+                height: widget.size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: p.inkPrimary.withValues(alpha: 0.55),
+                    width: 1.0,
+                  ),
+                  gradient: RadialGradient(
+                    colors: [
+                      p.bgCanvas.withValues(alpha: 0.45),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: widget.child,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedOrbitPainter extends CustomPainter {
+  final Color color;
+
+  const _DashedOrbitPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+    const segments = 36;
+    const sweep = (math.pi * 2) / segments;
+    for (var i = 0; i < segments; i += 2) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        i * sweep,
+        sweep * 0.9,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedOrbitPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Soft top & bottom edge fade for scrollable manuscript areas (hides hard cutoffs).
+class FadeScrollEdge extends StatelessWidget {
+  final Widget child;
+  final double topStop;
+  final double bottomStop;
+
+  const FadeScrollEdge({
+    super.key,
+    required this.child,
+    this.topStop = 0.05,
+    this.bottomStop = 0.93,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      shaderCallback: (bounds) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [
+          Colors.transparent,
+          Colors.white,
+          Colors.white,
+          Colors.transparent,
+        ],
+        stops: [0.0, topStop, bottomStop, 1.0],
+      ).createShader(bounds),
+      blendMode: BlendMode.dstIn,
+      child: child,
+    );
+  }
+}
+
+/// Poised sepia-ink interactive link with >= 48dp accessible hit area.
+class TouchLink extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+
+  const TouchLink({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.padding = const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: padding,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1.0,
+            child: child,
+          ),
         ),
       ),
     );

@@ -13,246 +13,338 @@ import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 
-class QuickPlayScreen extends ConsumerWidget {
+/// Hub 1 — Asymmetric Vitruvian Atelier (Hub-and-Spoke without bottom navbar).
+class QuickPlayScreen extends ConsumerStatefulWidget {
   const QuickPlayScreen({super.key});
 
-  String _atelierGreeting(String localeCode) {
-    final hour = DateTime.now().hour;
-    if (localeCode == 'id') {
-      if (hour < 11) return 'PAGI DI ATELIER · OBSERVE';
-      if (hour < 17) return 'SIANG DI ATELIER · THINK';
-      return 'MALAM DI ATELIER · DISCOVER';
-    }
-    if (hour < 12) return 'MORNING IN THE ATELIER';
-    if (hour < 18) return 'AFTERNOON IN THE ATELIER';
-    return 'QUIET EVENING IN THE ATELIER';
+  @override
+  ConsumerState<QuickPlayScreen> createState() => _QuickPlayScreenState();
+}
+
+class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _orbitController;
+
+  @override
+  void initState() {
+    super.initState();
+    _orbitController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 130),
+    )..repeat();
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _orbitController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _startMixedDiscovery() async {
+    final repo = await ref.read(packRepositoryProvider.future);
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
+    final loader = SessionPuzzleLoader(
+      engine: ref.read(senseEngineProvider),
+      db: ref.read(databaseProvider),
+      repo: repo,
+    );
+    final payload = await loader.loadNextQuickPlay(episodeCounter: 1);
+    if (mounted) {
+      context.push(
+        '/play',
+        extra: {'sessionKind': PlaySessionKind.quickPlay, 'payload': payload},
+      );
+    }
+  }
+
+  Future<void> _startDailySun() async {
+    final repo = await ref.read(packRepositoryProvider.future);
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
+    final loader = SessionPuzzleLoader(
+      engine: ref.read(senseEngineProvider),
+      db: ref.read(databaseProvider),
+      repo: repo,
+    );
+    final payload = loader.loadDailyOrWeekly(isWeekly: false);
+    if (mounted) {
+      context.push(
+        '/play',
+        extra: {'sessionKind': PlaySessionKind.infinitum, 'payload': payload},
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
     final p = DvsPalette.of(settings.themeMode);
     final l10n = AppLocalizations.of(context)!;
-    final packAsync = ref.watch(packRepositoryProvider);
     final balanceAsync = ref.watch(walletBalanceProvider);
+    final isId = settings.localeCode == 'id';
 
-    return ParchmentBackdrop(
-      mode: settings.themeMode,
-      child: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: FlorentineSectionHeader(
-                        palette: p,
-                        eyebrow: _atelierGreeting(settings.localeCode),
-                        title: l10n.hubQuickPlay,
-                        subtitle: l10n.tagline,
+    return Scaffold(
+      body: ParchmentBackdrop(
+        mode: settings.themeMode,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              // Monumental Astrolabe bleeding gently from upper-right
+              Positioned(
+                right: -76,
+                top: 32,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: 0.86,
+                    child: RotationTransition(
+                      turns: _orbitController,
+                      child: SvgPicture.asset(
+                        'assets/branding/hero_sacred_geometry.svg',
+                        width: 280,
+                        height: 280,
+                        colorFilter:
+                            settings.themeMode == AppThemeMode.renaissance
+                            ? null
+                            : ColorFilter.mode(p.inkPrimary, BlendMode.srcIn),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    InsightPill(
-                      palette: p,
-                      balance: balanceAsync.value ?? 0,
-                      currencyLabel: l10n.currencyInsight,
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
-                child: packAsync.when(
-                  data: (repo) => ManuscriptCard(
-                    palette: p,
-                    highlighted: true,
-                    showFlourish: true,
-                    padding: const EdgeInsets.all(20),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          right: -12,
-                          bottom: -8,
-                          child: IgnorePointer(
-                            child: Opacity(
-                              opacity: 0.07,
-                              child: SvgPicture.asset(
-                                'assets/branding/logo_sigil.svg',
-                                width: 112,
-                                height: 112,
+              LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(26, 20, 26, 22),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (constraints.maxHeight - 42).clamp(
+                        0.0,
+                        2000.0,
+                      ),
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'ATELIER · f. 120',
+                                style: Theme.of(context).textTheme.labelSmall,
                               ),
+                              Text(
+                                '${balanceAsync.value ?? 0} ${l10n.currencyInsight}',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      fontFamily: 'CormorantGaramond',
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 15,
+                                      color: p.inkPrimary,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(
+                            height: constraints.maxHeight < 650 ? 48 : 118,
+                          ),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 235),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isId ? 'Studi Hari Ini' : 'Today\'s Study',
+                                  style: TextStyle(
+                                    fontFamily: 'CormorantGaramond',
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: 16,
+                                    color: p.accentSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  isId
+                                      ? 'Penemuan\nCampuran'
+                                      : 'Mixed\nDiscovery',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .displayLarge
+                                      ?.copyWith(fontSize: 38, height: 1.04),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  isId
+                                      ? 'Sembilan hukum visual, menanti dalam urutan tenang.'
+                                      : 'Nine visual laws, waiting in quiet sequence.',
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontStyle: FontStyle.italic,
+                                        fontSize: 15.5,
+                                      ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              settings.localeCode == 'id'
-                                  ? 'SESI PENEMUAN UTAMA'
-                                  : 'PRIMARY DISCOVERY SESSION',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              settings.localeCode == 'id'
-                                  ? 'Sesi Penemuan Berkelanjutan'
-                                  : 'Continuous Discovery Session',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              settings.localeCode == 'id'
-                                  ? 'Pemilihan dinamis lintas 9 primitif visual dengan anti-ulang 15 episode.'
-                                  : 'Dynamic selection across 9 visual primitives with 15-episode anti-repeat.',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 18),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FlorentineButton(
+                          const SizedBox(height: 24),
+                          Row(
+                            children: [
+                              SealTrigger(
                                 palette: p,
-                                icon: Icons.explore_outlined,
-                                label: settings.localeCode == 'id'
-                                    ? 'Mulai Eksperimen'
-                                    : 'Begin Experiment',
-                                onPressed: () async {
-                                  unawaited(
-                                    ref
-                                        .read(audioControllerProvider)
-                                        .playSfx('sfx_page_turn.wav'),
-                                  );
-                                  final loader = SessionPuzzleLoader(
-                                    engine: ref.read(senseEngineProvider),
-                                    db: ref.read(databaseProvider),
-                                    repo: repo,
-                                  );
-                                  final payload = await loader
-                                      .loadNextQuickPlay(episodeCounter: 1);
-                                  if (context.mounted) {
-                                    context.push(
-                                      '/play',
-                                      extra: {
-                                        'sessionKind':
-                                            PlaySessionKind.quickPlay,
-                                        'payload': payload,
-                                      },
-                                    );
-                                  }
-                                },
+                                onTap: _startMixedDiscovery,
+                                child: Text(
+                                  isId ? 'Mulai' : 'Begin',
+                                  style: TextStyle(
+                                    fontFamily: 'CormorantGaramond',
+                                    fontStyle: FontStyle.italic,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 17,
+                                    color: p.inkPrimary,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  loading: () => const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(),
-                    ),
-                  ),
-                  error: (err, _) => Text('Error: $err'),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                child: Text(
-                  settings.localeCode == 'id'
-                      ? '9 Primitif Visual (v1.1.0)'
-                      : '9 Visual Primitives (v1.1.0)',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ),
-            packAsync.when(
-              data: (repo) => SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                sliver: SliverList.separated(
-                  itemCount: repo.puzzlePack.puzzles.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, idx) {
-                    final puzzle = repo.puzzlePack.puzzles[idx];
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () {
-                        unawaited(
-                          ref
-                              .read(audioControllerProvider)
-                              .playSfx('sfx_tap.wav'),
-                        );
-                        context.push(
-                          '/play',
-                          extra: {
-                            'sessionKind': PlaySessionKind.quickPlay,
-                            'payload': ActiveExperimentPayload(
-                              puzzle: puzzle,
-                              entryPath: 'manual',
-                              mode: 'chronicle',
-                            ),
-                          },
-                        );
-                      },
-                      child: ManuscriptCard(
-                        palette: p,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${puzzle.primitive.name.toUpperCase()} · ${puzzle.tier.name.toUpperCase()}',
-                                    style: TextStyle(
-                                      fontFamily: 'JetBrainsMono',
-                                      fontSize: 11.5,
-                                      color: p.accentSecondary,
-                                      fontWeight: FontWeight.w500,
+                              const SizedBox(width: 18),
+                              Text(
+                                isId
+                                    ? 'Ketuk untuk masuk\nke ruang studi'
+                                    : 'Tap to enter\nthe study',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      fontFamily: 'CormorantGaramond',
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 14.5,
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    puzzle.prompt.resolve(settings.localeCode),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge,
-                                  ),
-                                ],
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(Icons.chevron_right, color: p.inkSecondary),
-                          ],
-                        ),
+                            ],
+                          ),
+                          const Spacer(),
+                          Divider(
+                            height: 1,
+                            thickness: 0.7,
+                            color: p.borderHairline.withValues(alpha: 0.65),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TouchLink(
+                                onTap: () => context.push('/chronicle'),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'CHRONICLE',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(fontSize: 8.5),
+                                    ),
+                                    Text(
+                                      'I. Chronicle',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
+                                        color: p.inkPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TouchLink(
+                                onTap: _startDailySun,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'DAILY SUN',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(fontSize: 8.5),
+                                    ),
+                                    Text(
+                                      isId
+                                          ? 'Benih Harian ->'
+                                          : 'The Sun Seed ->',
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontStyle: FontStyle.italic,
+                                        fontSize: 16.5,
+                                        color: p.inkPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TouchLink(
+                                onTap: () => context.push('/infinitum'),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'ENDLESS & TRIALS',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(fontSize: 8.5),
+                                    ),
+                                    Text(
+                                      'II. Infinitum',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
+                                        color: p.inkPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TouchLink(
+                                onTap: () => context.push('/my-mind'),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'SANCTUARY',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(fontSize: 8.5),
+                                    ),
+                                    Text(
+                                      'III. My Mind',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
+                                        color: p.inkPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
-              loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-              error: (_, _) =>
-                  const SliverToBoxAdapter(child: SizedBox.shrink()),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

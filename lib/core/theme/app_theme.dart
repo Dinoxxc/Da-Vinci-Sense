@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../assets/dvs_assets.dart';
 
 enum AppThemeMode {
   renaissance,
@@ -40,15 +43,15 @@ class DvsPalette {
   });
 
   static const renaissance = DvsPalette(
-    bgCanvas: Color(0xFFF7F4EC),
-    bgSurface: Color(0xFFEFE9DA),
-    inkPrimary: Color(0xFF1F242D),
-    inkSecondary: Color(0xFF5A564C),
-    accentPrimary: Color(0xFF244C7A),
-    accentSecondary: Color(0xFF9E7B3B),
-    borderHairline: Color(0xFFD8D0BE),
-    stateCorrect: Color(0xFF2D6A4F),
-    stateWrong: Color(0xFF9B2C2C),
+    bgCanvas: Color(0xFFEFE4CA),
+    bgSurface: Color(0xFFE5D4B0),
+    inkPrimary: Color(0xFF382615),
+    inkSecondary: Color(0xFF6A5036),
+    accentPrimary: Color(0xFF382615),
+    accentSecondary: Color(0xFF8E6528),
+    borderHairline: Color(0xFFB89F73),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
@@ -340,6 +343,37 @@ class ParchmentBackdrop extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (!isMono)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 360,
+                      child: Opacity(
+                        opacity: 0.085,
+                        child: ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.white,
+                              Colors.white,
+                            ],
+                            stops: [0.0, 0.45, 1.0],
+                          ).createShader(bounds),
+                          blendMode: BlendMode.dstIn,
+                          child: SvgPicture.asset(
+                            DvsAssets.florentineEngravingBg,
+                            fit: BoxFit.cover,
+                            colorFilter: ColorFilter.mode(
+                              p.inkPrimary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

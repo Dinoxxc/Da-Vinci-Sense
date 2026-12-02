@@ -365,86 +365,82 @@ class _ExperimentPlayerScreenState
     };
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: p.bgCanvas,
-        foregroundColor: p.inkPrimary,
-        elevation: 0,
-        title: Text(
-          '${puzzle.primitive.name.toUpperCase()} · ${puzzle.tier.name.toUpperCase()}',
-          style: const TextStyle(fontFamily: 'JetBrainsMono', fontSize: 13),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: p.bgSurface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: p.accentSecondary, width: 1),
-                ),
-                child: Text(
-                  progressLabel,
-                  style: TextStyle(
-                    fontFamily: 'JetBrainsMono',
-                    fontSize: 12,
-                    color: p.inkPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
       body: ParchmentBackdrop(
         mode: settings.themeMode,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  puzzle.prompt.resolve(settings.localeCode),
-                  style: Theme.of(context).textTheme.titleLarge,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TouchLink(
+                      onTap: () => context.pop(),
+                      child: Text(
+                        settings.localeCode == 'id' ? '<- Kembali' : '<- Leave',
+                        style: TextStyle(
+                          fontFamily: 'CormorantGaramond',
+                          fontStyle: FontStyle.italic,
+                          fontSize: 16,
+                          color: p.inkSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      progressLabel,
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(fontSize: 11.5, color: p.inkPrimary),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Text(
+                  puzzle.prompt.resolve(settings.localeCode),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontSize: 24),
+                ),
+                const SizedBox(height: 4),
+                Text(
                   interactionHint,
                   style: TextStyle(
-                    fontFamily: 'JetBrainsMono',
-                    fontSize: 11.5,
+                    fontFamily: 'CormorantGaramond',
+                    fontStyle: FontStyle.italic,
+                    fontSize: 14.5,
                     color: p.accentSecondary,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Semantics(
                   label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
-                  child: ManuscriptCard(
-                    palette: p,
-                    showFlourish: true,
-                    padding: const EdgeInsets.all(10),
-                    child: SizedBox(
-                      height: 154,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        child: RepaintBoundary(
-                          key: ValueKey(puzzle.id),
-                          child: CustomPaint(
-                            size: Size.infinite,
-                            painter: PrimitiveCanvasPainter(
-                              puzzle: puzzle,
-                              palette: p,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 148,
+                        width: double.infinity,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: RepaintBoundary(
+                            key: ValueKey(puzzle.id),
+                            child: CustomPaint(
+                              size: Size.infinite,
+                              painter: PrimitiveCanvasPainter(
+                                puzzle: puzzle,
+                                palette: p,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 6),
+                      CustomPaint(
+                        size: const Size(double.infinity, 10),
+                        painter: _VitruvianScaleBarPainter(
+                          inkColor: p.inkPrimary.withValues(alpha: 0.45),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -663,4 +659,28 @@ class _ExperimentPlayerScreenState
       ),
     );
   }
+}
+
+class _VitruvianScaleBarPainter extends CustomPainter {
+  final Color inkColor;
+
+  const _VitruvianScaleBarPainter({required this.inkColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = inkColor
+      ..strokeWidth = 0.75;
+    final y = size.height / 2;
+    canvas.drawLine(Offset(12, y), Offset(size.width - 12, y), paint);
+    for (var i = 0; i <= 4; i++) {
+      final x = 12 + (size.width - 24) * (i / 4);
+      final tickHalf = i == 2 ? 4.0 : 2.5;
+      canvas.drawLine(Offset(x, y - tickHalf), Offset(x, y + tickHalf), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _VitruvianScaleBarPainter oldDelegate) =>
+      oldDelegate.inkColor != inkColor;
 }

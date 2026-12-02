@@ -20,32 +20,34 @@ void main() {
     SharedPreferences.setMockInitialValues({'dvs_ftue': false});
     final db = AppDatabase(NativeDatabase.memory());
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
-        child: const DaVinciSenseApp(),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const DaVinciSenseApp(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Da Vinci Sense'), findsOneWidget);
-    expect(find.text('Enter the Atelier'), findsOneWidget);
+      expect(find.text('Da Vinci Sense'), findsOneWidget);
+      expect(find.byKey(const Key('ftue_enter_seal')), findsOneWidget);
 
-    await tester.tap(find.text('Enter the Atelier'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const Key('ftue_enter_seal')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Quick Play'), findsWidgets);
-    expect(find.text('Chronicle'), findsOneWidget);
-    expect(find.text('Infinitum'), findsOneWidget);
-    expect(find.text('My Mind'), findsOneWidget);
-
-    // Unmount widget tree and flush Drift StreamQueryStore zero-duration timers
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    await db.close();
+      expect(find.text('Mixed\nDiscovery'), findsOneWidget);
+      expect(find.text('I. Chronicle'), findsOneWidget);
+      expect(find.text('II. Infinitum'), findsOneWidget);
+      expect(find.text('III. My Mind'), findsOneWidget);
+    } finally {
+      // Unmount widget tree and flush Drift StreamQueryStore zero-duration timers
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await db.close();
+    }
   });
 
   testWidgets('PrimitiveCanvasPainter paints all 9 visual primitives cleanly', (

@@ -47,6 +47,11 @@ flutter:
     - assets/puzzles/samples/
     - assets/puzzles/schema/
     - assets/symbols/
+    - assets/symbols/act_and_enigma/
+    - assets/symbols/knowledge_seals/
+    - assets/symbols/mind_personalities/
+    - assets/symbols/modes/
+    - assets/symbols/trials/
     - assets/textures/
     - assets/themes/
     - assets/ui/

@@ -214,14 +214,15 @@ Calculated as template count `T` multiplied by configurations per template/tier 
 
 This synthetic model is used strictly for rule review and does not execute the production engine or persist live gameplay state. It evaluates non-overlapping batches of `10` unique comparable outcomes: step up one tier if `>= 8` are first-attempt independent solves, step down one tier if independent solves are `< 5`, and remain unchanged otherwise. Assisted or unsolved outcomes may enter the denominator if comparable; duplicates, replays, paid retries, and non-comparable evidence are excluded. The new tier applies only after the active puzzle closes and is strictly clamped to `T1`–`T10`.
 
-### 5.5 Timed and Failure Modes
+### 5.5 Infinitum Dial Modes (`Zen`, `Endless`, `Madness`, `Trials`)
 
 | Mode | Rule |
 | :--- | :--- |
-| Brain Madness | `60` active seconds, `+1` second per valid solve, fixed tier per run; free retry/skip while timer continues; no hints in standard runs; automatic advance with post-run explanations; pausing hides the puzzle; new runs are free; assisted practice is separate |
-| Zen Mind | Manual tier selection before the next puzzle, no game over, no forced interstitials during a session |
-| Hardcore | Fixed player-selected tier; first wrong answer, skip, or reveal ends the run; no hints or paid revives; zero loss of earned assets; new runs are free |
-| All | Zero ads during active timed or hardcore runs; unique eligible reward events only; separate comparable personal records |
+| Zen Contemplation | Manual depth selection (`Novice T1–T3`, `Scholar T4–T6`, `Master T7–T10`), untimed, no game over, zero forced interstitials, contributes to *Geometria Mentis* |
+| Endless Ascent | Starts at `T1–T2` and adapts upward automatically per `F-19` across all `9` visual primitives with `15`-episode anti-repeat; `100` Insight/UTC day cap |
+| Brain Madness | High-focus `T7+` streak challenge with `3` mistakes maximum (or optional `60s` timed variant), zero free skip, tracks personal *Best Streak*; excluded from *Geometria Mentis*; zero ads during active runs |
+| Mastery Trials | `9` primitive discipline gauntlets (`50` sequential puzzles per Trial from `1,000+` procedural variants, auto-saved frontier; *Geometry, Letters, Numbers, Color, Typography, Symbols, Graphs, Scales, Rhythm*); milestone-only Insight & `Laurel` rewards upon full completion |
+| All | Zero ads during active madness/hardcore runs; unique eligible reward events only; separate comparable personal records |
 
 ### 5.6 Acceptance Intent
 

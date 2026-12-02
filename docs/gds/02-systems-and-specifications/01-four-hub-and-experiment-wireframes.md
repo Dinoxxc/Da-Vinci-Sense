@@ -3,33 +3,31 @@
 | Attribute | Formal Specification |
 | :--- | :--- |
 | **Section** | `02-wireframes-and-navigation` |
-| **Document Version** | `v1.0.0` |
-| **References** | `PRD §10–11`, `GDD Ch. 06–11, 16` |
+| **Document Version** | `v1.2.0` |
+| **References** | `PRD §10–11`, `GDD Ch. 06–11, 16`, `docs/wireframes/lofi_ui_wireframe.html` |
 
 ---
 
-## 1. Hub 1 — Home / Quick Play (`360 × 800 dp`)
+## 1. Hub 1 — Atelier / Quick Play (`360 × 800 dp`, Zero Bottom Navbar)
+
+The primary landing hub adopts an **asymmetric Vitruvian Atelier** composition on aged rag paper (`#EFE4CA` to `#C6AD7E`) with iron-gall sepia ink (`#382615`), faint mirror-script marginalia, floating warm dust motes, and a translucent Florentine Renaissance city woodcut engraving (`opacity ~0.085`).
 
 ```
 ┌────────────────────────────────────────┐
-│ [Settings]   DA VINCI SENSE   [+125]   │  <- Top Bar (Insight Balance -> Store/Earn)
-├────────────────────────────────────────┤
+│ Atelier · f. 120          120 Insight  │  <- Quiet ink marginalia header
+│                                 ╭────╮ │
+│   [Mirror-script whisper]      │Astro│ │  <- Monumental Astrolabe bleeding
+│                                 │labe │ │     from upper-right
+│   Today's Study                 ╰────╯ │
+│   Mixed Discovery                      │
+│   Nine visual laws, untimed.           │
 │                                        │
-│   "Observe. Think. Discover."          │
+│   ( Begin )   Tap to enter the study   │  <- Circular ink seal CTA
 │                                        │
-│  ┌──────────────────────────────────┐  │
-│  │  QUICK PLAY · MIXED DISCOVERY    │  │  <- Primary CTA (Auto-select F-01)
-│  │  Continue Act I · Codex Frontier │  │
-│  │         [ Start Experiment ]     │  │
-│  └──────────────────────────────────┘  │
 │                                        │
-│  ┌────────────────┐ ┌───────────────┐  │
-│  │ Daily Mystery  │ │ Mind Status   │  │  <- Contextual Cards
-│  │ [Play Today]   │ │ Awakening...  │  │
-│  └────────────────┘ └───────────────┘  │
-│                                        │
-├────────────────────────────────────────┤
-│ [Home]  [Chronicle]  [Infinitum] [Mind]│  <- Bottom Nav (4 Hubs)
+│  I. Chronicle (Act I·II)  Daily Sun -> │  <- Hub-and-Spoke doors
+│  ──────────────────────────            │     (Zero bottom navbar)
+│  II. Infinitum (Zen/Trials)  III. Mind │
 └────────────────────────────────────────┘
 ```
 

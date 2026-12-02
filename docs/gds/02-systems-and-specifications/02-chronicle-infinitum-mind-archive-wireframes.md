@@ -3,37 +3,19 @@
 | Attribute | Formal Specification |
 | :--- | :--- |
 | **Section** | `02-wireframes-and-navigation` |
-| **Document Version** | `v1.0.0` |
-| **References** | `PRD §10–11`, `GDD Ch. 11, 14–16, 19, 24, 26–29` |
+| **Document Version** | `v1.2.0` |
+| **References** | `PRD §10–11`, `GDD Ch. 11, 14–16, 19, 24, 26–29`, `docs/wireframes/lofi_ui_wireframe.html` |
 
 ---
 
-## 1. Hub 2 — Chronicle (3 Acts & 7 Codices per Act)
+## 1. Hub 2 — Chronicle (Continuous Bottom-to-Top 21-Codex Path & Codex Folio)
 
-```
-┌────────────────────────────────────────┐
-│ [Back]      CHRONICLE         [+125]   │
-├────────────────────────────────────────┤
-│ [Act I: Active] [Act II: Lock] [III]   │
-├────────────────────────────────────────┤
-│  Act Progress: 32 / 350 solved         │
-│  ┌──────────────────────────────────┐  │
-│  │ I · Curiositas        [In Prog]  │  │  <- 27/50 · [Resume #28]
-│  ├──────────────────────────────────┤  │
-│  │ II · Observatio       [Eligible] │  │  <- 0/50  · [Enter Codex]
-│  ├──────────────────────────────────┤  │
-│  │ III · Forma           [Eligible] │  │  <- 5/50  · [Resume #6]
-│  ├──────────────────────────────────┤  │
-│  │ IV · Numerus          [Locked]   │  │  <- Unlocks at 25 solves
-│  └──────────────────────────────────┘  │
-├────────────────────────────────────────┤
-│ [Home]  [Chronicle]  [Infinitum] [Mind]│
-└────────────────────────────────────────┘
-```
+- **Continuous Ascension Map (Zero Act Tabs):** All `21` Codices are arranged sequentially from bottom (`1. Curiositas`) to top (`21. Infinitum`) along an asymmetric winding cartographic Bezier path (`ShaderMask` top/bottom edge fade, zero visible scrollbar). Each node displays its bespoke Knowledge Seal SVG (`62 × 62 dp` medallion, `36 × 36 dp` seal) with a radial progress ring (`x / 50`), separated by *Act I–III* milestone dividers.
+- **Codex Folio Detail (Tap Codex):** Displays the enlarged Codex Seal (`98 × 98 dp`) surrounded by **`50` Astrolabe degree ticks** (`208 × 208 dp` ring highlighting solved, current frontier, and remaining studies), poetic Codex lore, a circular `Observe` / `Begin` seal CTA (`Study XXVI of L`), and a `Revisit Archive` link opening a 16th-century **Table of Studies** grouped by decades (`Folio I · I–X`, etc., zero calendar grids).
 
-## 2. Hub 3 — Infinitum & Trials & Hub 4 — My Mind / Archive / Compendium / Atelier
-- **Hub 3 (*Infinitum*):** Displays *Infinite Mixed* (P0), *Daily Mystery* (P0), *Weekly Enigma* (P1), *Zen / Brain Madness / 8 Dimension Presets* (P1), *Mastery Trial* (P1), and *Challenge Code* (P1).
-- **Hub 4 (*My Mind*):** Displays active qualitative seal (`D01`–`D24`), title, orientation, philosophy quote, `[Share Mind Card]` (`RenderRepaintBoundary`), and `[Mind Journey]` (P1)—with **zero raw scores**.
+## 2. Hub 3 — Infinitum (Rotatable Astrolabe Dial) & Hub 4 — My Mind (Portrait Sanctuary)
+- **Hub 3 (*Infinitum*):** Features a tactile, rotatable **Astrolabe Mode Dial** (supports clockwise/counter-clockwise pointer rotation with magnetic `90°` snap detents plus `1-tap` mode labels) with `4` bespoke mode seals (`mode_zen.svg`, `mode_endless.svg`, `mode_madness.svg`, `mode_trials.svg`) switching between **`Zen`** (`Novice · Scholar · Master`), **`Endless`** (adaptive ascent), **`Madness`** (`3-Mistake / Best Streak`), and **`Trials`** (`9` Primitive Mastery Trials overlay), anchored above the `Final Enigma` (`Gate I–III`).
+- **Hub 4 (*My Mind*):** Serene Portrait Sanctuary displaying the active qualitative seal (`D01`–`D24`, zero raw scores), with three marginalia doors opening edge-faded overlays for **Archive** (`21` Knowledge Seals, *Lost Manuscript*, `3x2` *Collector's Folio* covers), **Keepsake `4:5` Share Card**, and **The Atelier** (`9` paper & ink themes).
 
 ## 3. Recovery Bottom Sheet & Settings Overlay
 - **Recovery Sheet (`AC-008`–`AC-012`):** Surfaces *Free Hint* (after 3 wrong), *Basic/Advanced Hint* (`-20`/`-30` Insight or Ad), *Emergency Skip* (free after 5 wrong, 0 credit), *Guided Recovery* (free assisted solve), and *Reveal Answer* (`-75`, 0 credit).

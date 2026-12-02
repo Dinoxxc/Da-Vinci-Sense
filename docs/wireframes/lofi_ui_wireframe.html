@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Da Vinci Sense — Asymmetric Vitruvian Atelier (360x800)</title>
+  <style>
+    @font-face {
+      font-family: 'CormorantGaramond';
+      src: url('../../assets/fonts/CormorantGaramond-Variable.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'CormorantGaramond';
+      src: url('../../assets/fonts/CormorantGaramond-Italic-Variable.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('../../assets/fonts/Inter-Regular.ttf') format('truetype');
+      font-weight: 400 600;
+    }
+    @font-face {
+      font-family: 'JetBrainsMono';
+      src: url('../../assets/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+      font-weight: 400 500;
+    }
+
+    :root {
+      --paper-center: #EFE4CA;
+      --paper-mid: #E5D4B0;
+      --paper-edge: #C6AD7E;
+      --ink-primary: #382615;
+      --ink-secondary: #6A5036;
+      --accent-gold: #8E6528;
+      --hairline: rgba(56, 38, 21, 0.22);
+      --icon-filter: sepia(1) saturate(1.2) brightness(0.42) contrast(1.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #14110E;
+      color: var(--ink-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .tool-btn {
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 14.5px;
+      font-style: italic;
+      padding: 4px 12px;
+      border: none;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: #9e8d76;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tool-btn:hover { color: #EFE4CA; }
+    .tool-btn.active {
+      color: #E5D4B0;
+      border-bottom-color: #C6AD7E;
+    }
+
+    /* 360 x 800 Aged Vitruvian Rag-Paper Canvas */
+    .phone-frame {
+      width: 360px;
+      height: 800px;
+      background: radial-gradient(ellipse at 50% 42%, var(--paper-center) 0%, var(--paper-mid) 58%, var(--paper-edge) 100%);
+      border-radius: 30px;
+      box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.8),
+        inset 0 0 65px rgba(92, 62, 28, 0.34);
+      overflow: hidden;
+      position: relative;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    /* Organic Aged Paper Patina + Edge Stains */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 12% 88%, rgba(112, 74, 34, 0.26) 0%, transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(112, 74, 34, 0.20) 0%, transparent 25%),
+        radial-gradient(circle at 75% 92%, rgba(102, 66, 28, 0.22) 0%, transparent 22%),
+        url('../../assets/textures/parchment_grain_256.png');
+      background-blend-mode: multiply;
+      opacity: 0.72;
+    }
+
+    .foxing-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.42;
+    }
+
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 360px;
+      height: 800px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .arch-rings {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.14;
+      color: var(--ink-primary);
+    }
+
+    @keyframes slowOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.88; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: none;
+      flex-direction: column;
+      padding: 34px 28px 32px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active {
+      display: flex;
+      animation: sceneFade 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sceneFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .whisper {
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .mirror-whisper {
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-style: italic;
+      font-size: 10px;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      opacity: 0.19;
+      transform: scaleX(-1);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .monument-title {
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.5px;
+      color: var(--ink-primary);
+    }
+
+    .scene-title {
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .micro-label {
+      font-family: 'JetBrainsMono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .svg-tint { filter: var(--icon-filter); transition: filter 0.35s ease; }
+
+    /* Interactive Medallion Trigger */
+    .seal-trigger {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 38, 21, 0.55);
+      background: radial-gradient(circle, rgba(255,248,232,0.35) 0%, transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-primary);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .seal-trigger::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 0.6px dashed rgba(56, 38, 21, 0.42);
+      animation: slowOrbit 45s linear infinite;
+    }
+    .seal-trigger:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 24px rgba(142, 101, 40, 0.22);
+    }
+    .seal-trigger:active { transform: scale(0.96); }
+
+    .touch-link {
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .touch-link:hover { opacity: 0.68; transform: translateX(3px); }
+
+    /* Soft Top & Bottom Edge Fade for Scrollable Areas */
+    .fade-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 0 28px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 26px, black calc(100% - 34px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 26px, black calc(100% - 34px), transparent 100%);
+    }
+
+    /* Winding Cartographic Path for Chronicle (Bottom-to-Top 21 Codices) */
+    .chronicle-scroll {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding: 20px 0 24px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 26px, black calc(100% - 34px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 26px, black calc(100% - 34px), transparent 100%);
+    }
+    .map-canvas {
+      position: relative;
+      width: 100%;
+      height: 2760px;
+    }
+    .act-banner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 0.6px solid var(--hairline);
+      padding-bottom: 6px;
+    }
+    .map-node {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .map-node:hover:not(.locked) { transform: scale(1.03); }
+    .map-node.locked { opacity: 0.42; cursor: default; }
+    .map-node.right-aligned { flex-direction: row-reverse; text-align: right; }
+    .map-medallion {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--paper-center);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+    .map-medallion svg {
+      position: absolute;
+      inset: 0;
+      width: 62px;
+      height: 62px;
+      transform: rotate(-90deg);
+    }
+
+    /* Infinitum Astrolabe Mode Dial */
+    .dial-stage {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      margin: 6px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .dial-stage.dragging { cursor: grabbing; }
+    .dial-ring {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .dial-stage.dragging .dial-ring {
+      transition: none;
+    }
+    .dial-center-btn {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 38, 21, 0.52);
+      background: radial-gradient(circle, rgba(255,248,232,0.45) 0%, rgba(229,212,176,0.2) 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--ink-primary);
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .dial-center-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 26px rgba(142, 101, 40, 0.24);
+    }
+    .mode-selector-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+    .mode-pill-btn {
+      background: none;
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 4px 4px;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-style: italic;
+      font-size: 15.5px;
+      color: var(--ink-secondary);
+      opacity: 0.6;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-pill-btn.active {
+      opacity: 1;
+      color: var(--ink-primary);
+      font-style: normal;
+      font-weight: 600;
+      border-bottom-color: var(--ink-primary);
+    }
+
+    .act-markers { display: flex; gap: 22px; margin: 14px 0 18px; }
+    .act-marker {
+      background: none;
+      border: none;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 18px;
+      font-style: italic;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      opacity: 0.55;
+      transition: all 0.2s ease;
+    }
+    .act-marker.active {
+      opacity: 1;
+      color: var(--ink-primary);
+      font-style: normal;
+      font-weight: 600;
+      border-bottom: 1px solid var(--ink-primary);
+    }
+
+    /* Infinitum Portals */
+    .portal-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 0;
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+    .portal-item:hover { transform: translateX(5px); }
+    .portal-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 0.8px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Study Answer Plates */
+    .sculpture-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+    .sculpture-tile {
+      border: 0.8px solid var(--hairline);
+      border-radius: 2px;
+      background: rgba(239, 228, 202, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sculpture-tile:hover {
+      border-color: var(--ink-primary);
+      background: rgba(56, 38, 21, 0.06);
+      transform: translateY(-2px);
+    }
+
+    /* Overlays */
+    .sanctuary-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: radial-gradient(ellipse at 50% 42%, var(--paper-center) 0%, var(--paper-mid) 58%, var(--paper-edge) 100%);
+      display: none;
+      flex-direction: column;
+      padding: 36px 28px 28px;
+      overflow-y: auto;
+      animation: sceneFade 0.3s ease;
+    }
+    .sanctuary-overlay.open { display: flex; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+
+    .theme-tile {
+      border: 0.75px solid var(--hairline);
+      border-radius: 2px;
+      padding: 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .theme-tile.active { border-color: var(--ink-primary); border-width: 1.5px; }
+    .theme-tile img { width: 100%; height: 44px; object-fit: cover; display: block; }
+    .theme-tile span {
+      display: block;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 12px;
+      margin-top: 3px;
+      color: var(--ink-primary);
+    }
+
+    /* Codex Detail 50-Experiment Index Grid */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px 2px;
+      margin-top: 8px;
+    }
+    .slot-cell {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      cursor: pointer;
+      border-radius: 50%;
+    }
+    .slot-cell.solved { font-weight: 700; }
+    .slot-cell.frontier {
+      border: 1px solid var(--ink-primary);
+      font-weight: 700;
+      background: rgba(56, 38, 21, 0.08);
+    }
+    .slot-cell.locked { opacity: 0.3; cursor: default; }
+
+    .spacer { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button class="tool-btn" onclick="openScreen('ftue')">Prologue</button>
+    <button class="tool-btn active" onclick="openScreen('quick-play')">Atelier</button>
+    <button class="tool-btn" onclick="openScreen('chronicle')">Chronicle</button>
+    <button class="tool-btn" onclick="openScreen('infinitum')">Infinitum</button>
+    <button class="tool-btn" onclick="openScreen('my-mind')">My Mind</button>
+    <button class="tool-btn" onclick="openScreen('player')">Study</button>
+  </div>
+
+  <div class="phone-frame">
+    <div class="paper-grain"></div>
+
+    <!-- Foxing Specks -->
+    <svg class="foxing-svg" viewBox="0 0 360 800" fill="#5C3D1E">
+      <circle cx="42" cy="78" r="1.4" opacity="0.25"/><circle cx="318" cy="48" r="2.2" opacity="0.2"/>
+      <circle cx="28" cy="410" r="1.1" opacity="0.22"/><circle cx="332" cy="520" r="1.8" opacity="0.18"/>
+      <circle cx="94" cy="742" r="2.5" opacity="0.22"/><circle cx="270" cy="765" r="1.5" opacity="0.24"/>
+    </svg>
+
+    <!-- Vitruvian Proportion Hairlines -->
+    <svg class="arch-rings" viewBox="0 0 360 800" fill="none">
+      <circle cx="290" cy="180" r="210" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 6" />
+      <circle cx="70" cy="640" r="170" stroke="currentColor" stroke-width="0.6" />
+      <line x1="290" y1="0" x2="290" y2="800" stroke="currentColor" stroke-width="0.4" />
+    </svg>
+
+    <!-- Translucent Renaissance City Woodcut Engraving Watermark -->
+    <svg style="position: absolute; left: 0; right: 0; bottom: 0; width: 360px; height: 420px; pointer-events: none; z-index: 1; opacity: 0.085; mix-blend-mode: multiply;" viewBox="0 0 360 420" fill="none" stroke="#382615" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <linearGradient id="woodcutFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+          <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+          <stop offset="52%" stop-color="#FFFFFF" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+        </linearGradient>
+        <mask id="engravingMask">
+          <rect width="360" height="420" fill="url(#woodcutFade)"/>
+        </mask>
+      </defs>
+      <g mask="url(#engravingMask)">
+        <!-- Tuscan Hills & Cypresses -->
+        <path d="M0 150 Q65 118 135 140 T265 128 T360 148" stroke-width="1.2"/>
+        <path d="M0 168 Q95 148 190 162 T360 158" stroke-width="0.9"/>
+        <path d="M12 146 Q16 122 20 146 M24 148 Q27 128 30 148 M335 144 Q339 118 343 144" stroke-width="1.0"/>
+
+        <!-- Left Palazzo Vecchio / Bell Tower & Stone Archway -->
+        <rect x="14" y="128" width="36" height="162" fill="rgba(56,38,21,0.06)" stroke-width="1.3"/>
+        <path d="M10 128 H54 V120 H46 V124 H38 V120 H30 V124 H22 V120 H10 Z" stroke-width="1.1"/>
+        <rect x="23" y="96" width="18" height="24" stroke-width="1.1"/>
+        <polygon points="20,96 32,56 44,96" stroke-width="1.2"/>
+        <line x1="32" y1="56" x2="32" y2="38" stroke-width="1.0"/>
+        <path d="M32 40 Q42 36 50 42 Q42 46 32 44" stroke-width="0.9"/>
+        <path d="M22 152 A4 4 0 0 1 30 152 V170 H22 Z M34 152 A4 4 0 0 1 42 152 V170 H34 Z" stroke-width="1.0"/>
+        <path d="M16 190 H48 M16 200 H48 M16 210 H48 M16 220 H48 M16 230 H48 M16 240 H48" stroke-width="0.65"/>
+
+        <!-- Secondary Watchtower -->
+        <rect x="56" y="158" width="24" height="126" fill="rgba(56,38,21,0.05)" stroke-width="1.1"/>
+        <polygon points="53,158 68,118 83,158" stroke-width="1.1"/>
+        <path d="M63 176 A3.5 3.5 0 0 1 73 176 V192 H63 Z" stroke-width="0.9"/>
+
+        <!-- Central Duomo / Renaissance Basilica -->
+        <rect x="122" y="172" width="112" height="106" fill="rgba(56,38,21,0.05)" stroke-width="1.2"/>
+        <path d="M142 172 C142 124 214 124 214 172" fill="rgba(56,38,21,0.06)" stroke-width="1.3"/>
+        <path d="M158 172 C158 134 198 134 198 172 M178 136 V172" stroke-width="0.8"/>
+        <rect x="169" y="114" width="18" height="18" stroke-width="1.0"/>
+        <line x1="178" y1="96" x2="178" y2="114" stroke-width="1.1"/>
+        <path d="M134 278 V224 A9 9 0 0 1 152 224 V278 M168 278 V218 A10 10 0 0 1 188 218 V278 M204 278 V224 A9 9 0 0 1 222 224 V278" stroke-width="1.0"/>
+
+        <!-- City Fortified Wall -->
+        <line x1="80" y1="278" x2="274" y2="278" stroke-width="1.2"/>
+        <path d="M84 278 V268 H94 V278 M102 278 V268 H112 V278 M242 278 V268 H252 V278 M260 278 V268 H270 V278" stroke-width="0.9"/>
+
+        <!-- Right Florentine Rotunda & Domed Baptistery -->
+        <path d="M276 206 C276 164 344 164 344 206 Z" fill="rgba(56,38,21,0.06)" stroke-width="1.2"/>
+        <rect x="304" y="154" width="12" height="16" stroke-width="1.0"/>
+        <rect x="278" y="206" width="64" height="72" fill="rgba(56,38,21,0.05)" stroke-width="1.1"/>
+        <path d="M286 218 V272 M298 218 V272 M310 218 V272 M322 218 V272 M334 218 V272" stroke-width="0.9"/>
+
+        <!-- Ponte Vecchio / Arno Stone Bridge & Caravel -->
+        <path d="M0 318 H360" stroke-width="1.1"/>
+        <path d="M22 318 A28 24 0 0 1 78 318 M102 318 A28 24 0 0 1 158 318 M182 318 A28 24 0 0 1 238 318 M262 318 A28 24 0 0 1 318 318" stroke-width="1.1"/>
+        <path d="M160 338 L220 338 L210 356 L170 356 Z" fill="rgba(56,38,21,0.06)" stroke-width="1.0"/>
+        <line x1="190" y1="302" x2="190" y2="338" stroke-width="1.0"/>
+        <path d="M190 304 Q212 316 190 332" stroke-width="0.9"/>
+
+        <!-- Engraved River Waves -->
+        <path d="M0 362 Q18 354 36 362 T72 362 T108 362 T144 362 T180 362 T216 362 T252 362 T288 362 T324 362 T360 362" stroke-width="1.0"/>
+        <path d="M-12 380 Q12 372 36 380 T84 380 T132 380 T180 380 T228 380 T276 380 T324 380 T372 380" stroke-width="0.9"/>
+        <path d="M8 398 Q28 390 48 398 T88 398 T128 398 T168 398 T208 398 T248 398 T288 398 T328 398 T368 398" stroke-width="0.8"/>
+      </g>
+    </svg>
+
+    <canvas id="particles-canvas" width="360" height="800"></canvas>
+
+    <!-- 1. PROLOGUE (FTUE) -->
+    <section id="screen-ftue" class="screen">
+      <div style="display: flex; justify-content: space-between;">
+        <div class="micro-label" style="opacity: 0.8;">Notebook I · Florence</div>
+        <div class="whisper" style="font-size: 13px;">f. 120</div>
+      </div>
+
+      <div class="mirror-whisper" style="margin-top: 6px;">
+        Vetruvio architetto mette nella sua opera d'architettura che le misure...
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+        <img src="../../assets/branding/hero_sacred_geometry.svg" class="svg-tint" width="210" height="210"
+             style="animation: slowOrbit 140s linear infinite; margin-bottom: 18px;" alt="" />
+        <div class="monument-title" style="font-size: 40px;">Da Vinci Sense</div>
+        <div class="whisper" style="font-size: 19px; color: var(--accent-gold); margin-top: 6px;">
+          Observe. Think. Discover.
+        </div>
+        <p class="whisper" style="font-size: 14.5px; max-width: 230px; margin-top: 16px;">
+          Silent studies in geometry, number, and form — unhurried by any clock.
+        </p>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <button class="seal-trigger" onclick="openScreen('quick-play')" aria-label="Enter">
+          <img src="../../assets/ui/ui_chronicle.svg" class="svg-tint" width="24" height="24" alt="" />
+        </button>
+        <div class="micro-label" style="font-size: 9px;">Touch the seal to begin</div>
+      </div>
+    </section>
+
+    <!-- 2. ATELIER / QUICK PLAY (ASYMMETRIC LAYOUT + VITRUVIAN RAG PAPER) -->
+    <section id="screen-quick-play" class="screen active">
+      <!-- Monumental Astrolabe Bleeding from Upper-Right -->
+      <img src="../../assets/branding/hero_sacred_geometry.svg" class="svg-tint"
+           style="position: absolute; right: -78px; top: 38px; width: 290px; height: 290px; opacity: 0.88; pointer-events: none; animation: slowOrbit 130s linear infinite;" alt="" />
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="micro-label">Atelier · f. 120</div>
+        <div class="whisper" style="font-size: 14px;">120 Insight</div>
+      </div>
+
+      <div class="mirror-whisper" style="max-width: 190px; margin-top: 6px;">
+        quattro dita fanno un palmo, e quattro palmi fanno un piede...
+      </div>
+
+      <div style="margin-top: 122px; max-width: 235px;">
+        <div class="whisper" style="color: var(--accent-gold);">Today's Study</div>
+        <div class="monument-title" style="margin-top: 4px;">Mixed<br/>Discovery</div>
+        <p class="whisper" style="margin-top: 12px; font-size: 15.5px;">
+          Nine visual laws, waiting in quiet sequence.
+        </p>
+      </div>
+
+      <div style="margin-top: 28px; display: flex; align-items: center; gap: 18px;">
+        <button class="seal-trigger" onclick="openScreen('player')">
+          <span style="font-family: 'CormorantGaramond', serif; font-size: 17px; font-style: italic; font-weight: 600;">Begin</span>
+        </button>
+        <div class="whisper" style="font-size: 14px;">Tap to enter<br/>the study</div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- Hub-and-Spoke Doors (Zero Bottom Navbar) -->
+      <div style="display: flex; flex-direction: column; gap: 18px; padding-bottom: 4px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <button class="touch-link" onclick="openScreen('chronicle')">
+            <div class="micro-label" style="font-size: 8.5px;">Chronicle</div>
+            <div class="whisper" style="font-size: 17px; color: var(--ink-primary);">Act I · Codex II &rarr;</div>
+          </button>
+
+          <button class="touch-link" style="text-align: right;" onclick="openScreen('player')">
+            <div class="micro-label" style="font-size: 8.5px;">Daily Sun</div>
+            <div class="whisper" style="font-size: 17px; color: var(--ink-primary);">The Sun Seed &rarr;</div>
+          </button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 0.6px solid var(--hairline); padding-top: 14px;">
+          <button class="touch-link" onclick="openScreen('infinitum')">
+            <div class="micro-label" style="font-size: 8.5px;">Endless</div>
+            <div class="whisper" style="font-size: 17px; color: var(--ink-primary);">Infinitum &amp; Zen</div>
+          </button>
+
+          <button class="touch-link" style="text-align: right;" onclick="openScreen('my-mind')">
+            <div class="micro-label" style="font-size: 8.5px;">Sanctuary</div>
+            <div class="whisper" style="font-size: 17px; color: var(--ink-primary);">My Mind &amp; Atelier</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CHRONICLE — CONTINUOUS BOTTOM-TO-TOP 21-CODEX PATH -->
+    <section id="screen-chronicle" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <button class="touch-link whisper" style="font-size: 15.5px;" onclick="openScreen('quick-play')">&larr; Atelier</button>
+        <div class="whisper" style="font-size: 14px;">25 / 1,050</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <div class="scene-title">Chronicle</div>
+        <div class="whisper" style="color: var(--accent-gold); font-size: 13.5px;">Ascend I &rarr; XXI</div>
+      </div>
+
+      <div id="chronicle-scroll" class="chronicle-scroll">
+        <div id="chronicle-map" class="map-canvas">
+          <!-- Populated dynamically bottom-to-top (Codex I at bottom -> Codex XXI at top) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B. CODEX FOLIO DETAIL (50 ASTROLABE DEGREE TICKS, ZERO NUMBER GRID CLUTTER) -->
+    <section id="screen-codex-detail" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="touch-link whisper" style="font-size: 15.5px;" onclick="openScreen('chronicle')">&larr; Chronicle</button>
+        <div id="codex-detail-progress" class="whisper" style="font-size: 14px;">25 / 50</div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <!-- 50 Astrolabe Degree Ticks Ring surrounding the Codex Seal -->
+        <div style="position: relative; width: 208px; height: 208px; display: flex; align-items: center; justify-content: center;">
+          <svg id="codex-astrolabe-ticks" viewBox="0 0 208 208" width="208" height="208" style="position: absolute; inset: 0;"></svg>
+          <img id="codex-detail-seal" src="../../assets/symbols/knowledge_seals/seal_k01_curiositas.svg" class="svg-tint" width="98" height="98" alt="" />
+        </div>
+
+        <div id="codex-detail-title" class="monument-title" style="font-size: 32px; margin-top: 14px;">I. Curiositas</div>
+        <p id="codex-detail-lore" class="whisper" style="font-size: 15px; max-width: 245px; margin-top: 8px;">
+          The first spark of inquiry — observing order within simple forms.
+        </p>
+
+        <div style="margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+          <button id="codex-detail-cta" class="seal-trigger" onclick="openCodexSlot()">
+            <span id="codex-detail-cta-label" style="font-family: 'CormorantGaramond', serif; font-size: 17px; font-style: italic; font-weight: 600;">Observe</span>
+          </button>
+          <div id="codex-detail-study-note" class="whisper" style="font-size: 13.5px;">Study XXVI of L</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="text-align: center;">
+        <button id="codex-revisit-btn" class="touch-link whisper" style="font-size: 14.5px;" onclick="openOverlay('overlay-codex-archive')">
+          Revisit Archive (25)
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. INFINITUM — ASTROLABE MODE DIAL -->
+    <section id="screen-infinitum" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <button class="touch-link whisper" style="font-size: 15.5px;" onclick="openScreen('quick-play')">&larr; Atelier</button>
+        <div class="micro-label">Game Modes</div>
+      </div>
+
+      <div class="scene-title" style="text-align: center;">Infinitum</div>
+
+      <!-- Mode Selector Tabs -->
+      <div class="mode-selector-row">
+        <button class="mode-pill-btn active" onclick="selectInfMode(this, 0)">Zen</button>
+        <button class="mode-pill-btn" onclick="selectInfMode(this, 1)">Endless</button>
+        <button class="mode-pill-btn" onclick="selectInfMode(this, 2)">Madness</button>
+        <button class="mode-pill-btn" onclick="selectInfMode(this, 3)">Trials</button>
+      </div>
+
+      <!-- Interactive Rotatable Astrolabe Dial (Drag Left/Right or Tap Mode) -->
+      <div id="infinitum-dial-stage" class="dial-stage">
+        <!-- Fixed 12 o'clock Pointer -->
+        <svg viewBox="0 0 224 224" width="224" height="224" style="position: absolute; inset: 0; pointer-events: none;">
+          <polygon points="112,2 107,11 117,11" fill="#382615" opacity="0.85"/>
+        </svg>
+        <svg id="infinitum-dial-ring" class="dial-ring" viewBox="0 0 224 224" fill="none" stroke="#382615">
+          <circle cx="112" cy="112" r="98" stroke-width="1.1" opacity="0.58"/>
+          <circle cx="112" cy="112" r="84" stroke-width="0.7" stroke-dasharray="3 5" opacity="0.45"/>
+          <!-- 4 Cardinal Mode Detents -->
+          <circle cx="112" cy="14" r="4.5" fill="#382615"/>
+          <circle cx="210" cy="112" r="3.5" fill="#EFE4CA" stroke-width="1.2"/>
+          <circle cx="112" cy="210" r="3.5" fill="#EFE4CA" stroke-width="1.2"/>
+          <circle cx="14" cy="112" r="3.5" fill="#EFE4CA" stroke-width="1.2"/>
+          <line x1="112" y1="14" x2="112" y2="30" stroke-width="1.1"/>
+          <line x1="194" y1="112" x2="210" y2="112" stroke-width="0.8" opacity="0.5"/>
+          <line x1="112" y1="194" x2="112" y2="210" stroke-width="0.8" opacity="0.5"/>
+          <line x1="14" y1="112" x2="30" y2="112" stroke-width="0.8" opacity="0.5"/>
+        </svg>
+        <button id="infinitum-center-btn" class="dial-center-btn" onpointerdown="event.stopPropagation()" onclick="launchInfMode()">
+          <img id="infinitum-mode-icon" src="../../assets/symbols/modes/mode_zen.svg" width="38" height="38" alt="" />
+          <span id="infinitum-center-label" style="font-family: 'CormorantGaramond', serif; font-style: italic; font-size: 16px; font-weight: 600;">Begin</span>
+        </button>
+      </div>
+
+      <div style="text-align: center; min-height: 70px;">
+        <div id="infinitum-mode-title" style="font-family: 'CormorantGaramond', serif; font-size: 24px; font-weight: 600;">Zen Contemplation</div>
+        <p id="infinitum-mode-desc" class="whisper" style="font-size: 14.5px; max-width: 245px; margin: 4px auto 0;">
+          No clock, no penalties, zero interruptions. Just quiet observation.
+        </p>
+      </div>
+
+      <!-- Focus & Depth / Mode Rule Note -->
+      <div id="infinitum-depth-row" style="display: flex; justify-content: center; gap: 22px; margin-top: 10px;">
+        <button class="act-marker active" style="font-size: 15px;" onclick="selectDepth(this)">Novice</button>
+        <button class="act-marker" style="font-size: 15px;" onclick="selectDepth(this)">Scholar</button>
+        <button class="act-marker" style="font-size: 15px;" onclick="selectDepth(this)">Master</button>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="text-align: center; border-top: 0.6px solid var(--hairline); padding-top: 12px;">
+        <img src="../../assets/symbols/act_and_enigma/seal_enigma_final.svg" class="svg-tint" width="28" height="28" style="margin-bottom: 4px;" alt="" />
+        <div class="whisper" style="font-size: 15px; color: var(--ink-primary);">Final Enigma</div>
+        <div style="display: flex; justify-content: center; gap: 24px; margin-top: 8px;">
+          <button class="act-marker" style="opacity: 0.9; font-size: 16px;" onclick="openScreen('player')">Gate I</button>
+          <button class="act-marker" style="opacity: 0.9; font-size: 16px;" onclick="openScreen('player')">Gate II</button>
+          <button class="act-marker" style="opacity: 0.9; font-size: 16px;" onclick="openScreen('player')">Gate III</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MY MIND -->
+    <section id="screen-my-mind" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="touch-link whisper" style="font-size: 15.5px;" onclick="openScreen('quick-play')">&larr; Atelier</button>
+        <div class="micro-label">Geometria Mentis</div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <div style="position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">
+          <div style="position: absolute; inset: 0; border-radius: 50%; border: 0.8px solid var(--ink-primary); opacity: 0.55; animation: breathe 6s ease-in-out infinite;"></div>
+          <img src="../../assets/symbols/mind_personalities/mind_d22_the_architect.svg" class="svg-tint" width="66" height="66" alt="" />
+        </div>
+        <div class="monument-title" style="font-size: 34px;">The Architect</div>
+        <p class="whisper" style="max-width: 240px; margin-top: 10px;">
+          One of twenty-four equal temperaments — never measured, never ranked.
+        </p>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 10px;">
+        <button class="touch-link" onclick="openOverlay('overlay-collection')">
+          <div class="micro-label" style="font-size: 8.5px;">Archive</div>
+          <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">21 Seals &amp; Folio</div>
+        </button>
+
+        <button class="touch-link" style="text-align: center;" onclick="openOverlay('overlay-share')">
+          <div class="micro-label" style="font-size: 8.5px;">Keepsake</div>
+          <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">4:5 Card</div>
+        </button>
+
+        <button class="touch-link" style="text-align: right;" onclick="openOverlay('overlay-atelier')">
+          <div class="micro-label" style="font-size: 8.5px;">Studio</div>
+          <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">9 Themes</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. STUDY / EXPERIMENT PLAYER -->
+    <section id="screen-player" class="screen">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <button class="touch-link whisper" style="font-size: 16px;" onclick="openScreen('quick-play')">&larr; Leave</button>
+        <div class="micro-label" id="player-progress">CODEX I · 1 / 50</div>
+      </div>
+
+      <div class="scene-title" style="font-size: 25px; margin-bottom: 4px;">Complete the harmonic ratio.</div>
+      <div class="whisper" style="font-size: 14.5px; margin-bottom: 14px;">Touch one plate below</div>
+
+      <div style="padding: 6px 0 18px; display: flex; justify-content: center;">
+        <svg viewBox="0 0 280 148" width="100%" height="148">
+          <g fill="none" stroke="var(--ink-primary)">
+            <circle cx="58" cy="70" r="32" stroke-width="1.2" />
+            <polygon points="140,34 176,102 104,102" stroke="var(--accent-gold)" stroke-width="1.2" />
+            <rect x="200" y="42" width="52" height="52" stroke-width="1.0" stroke-dasharray="4 4" />
+            <!-- Vitruvian Scale Ticks -->
+            <line x1="26" y1="130" x2="254" y2="130" stroke-width="0.7" opacity="0.55" />
+            <line x1="26" y1="127" x2="26" y2="133" stroke-width="0.7" opacity="0.55" />
+            <line x1="140" y1="125" x2="140" y2="135" stroke-width="0.8" opacity="0.7" />
+            <line x1="254" y1="127" x2="254" y2="133" stroke-width="0.7" opacity="0.55" />
+          </g>
+          <text x="226" y="76" text-anchor="middle" font-family="CormorantGaramond, serif" font-size="24" font-style="italic" fill="var(--accent-gold)">?</text>
+        </svg>
+      </div>
+
+      <div class="sculpture-grid">
+        <div class="sculpture-tile" onclick="checkAnswer(this, true)">1 : 1.618</div>
+        <div class="sculpture-tile" onclick="checkAnswer(this, false)">1 : 1.414</div>
+        <div class="sculpture-tile" onclick="checkAnswer(this, false)">2 : 3.000</div>
+        <div class="sculpture-tile" onclick="checkAnswer(this, false)">3 : 4.000</div>
+      </div>
+
+      <div id="player-hint-note" class="whisper" style="display: none; margin-top: 12px; font-size: 14px; color: var(--accent-gold);">
+        "Look to the divine proportion found in spirals and shells."
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 18px;">
+        <button class="touch-link whisper" style="font-size: 15px;" onclick="toggleHint()">Seek a hint</button>
+        <button class="touch-link whisper" style="font-size: 15px;" onclick="nextPuzzle()">Set aside</button>
+      </div>
+    </section>
+
+    <!-- OVERLAYS -->
+    <div id="overlay-solution" class="sanctuary-overlay" style="justify-content: center; text-align: center; gap: 18px;">
+      <img src="../../assets/ui/ui_check.svg" class="svg-tint" width="28" height="28" style="margin: 0 auto;" alt="" />
+      <div class="micro-label">Margin Note</div>
+      <div class="monument-title" style="font-size: 32px;">Discovery Complete</div>
+      <p class="whisper" style="max-width: 250px; margin: 0 auto;">
+        Each proportion follows the golden ratio (1 : 1.618) across the drafting plate.
+      </p>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+        <button class="seal-trigger" onclick="nextPuzzle()">
+          <span style="font-family: 'CormorantGaramond', serif; font-size: 16px; font-style: italic; font-weight: 600;">Next</span>
+        </button>
+        <button class="touch-link whisper" onclick="closeOverlays(); openScreen('quick-play')">Return to Atelier</button>
+      </div>
+    </div>
+
+    <!-- OVERLAY: CODEX ARCHIVE (16TH-CENTURY BOOK TABLE OF CONTENTS) -->
+    <div id="overlay-codex-archive" class="sanctuary-overlay" style="overflow: hidden; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="touch-link whisper" onclick="closeOverlays()">&larr; Codex</button>
+        <div class="micro-label" style="font-size: 9px;">Table of Studies</div>
+      </div>
+      <div id="codex-archive-heading" class="scene-title" style="font-size: 26px;">I. Curiositas</div>
+      <div id="codex-archive-list" class="fade-scroll" style="display: flex; flex-direction: column;"></div>
+    </div>
+
+    <!-- OVERLAY: MASTERY TRIALS (9-STAR ASYMMETRIC CONSTELLATION) -->
+    <div id="overlay-trials" class="sanctuary-overlay" style="overflow: hidden; gap: 6px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="touch-link whisper" onclick="closeOverlays()">&larr; Infinitum</button>
+        <div class="micro-label" style="font-size: 9px;">0 / 9 Laurels</div>
+      </div>
+      <div class="scene-title" style="font-size: 26px;">Mastery Trials</div>
+      <div class="whisper" style="font-size: 13.5px; margin-bottom: 4px;">Nine constellations of visual law</div>
+
+      <div style="position: relative; flex: 1; width: 100%; min-height: 580px;">
+        <!-- Astronomical Constellation Sightlines -->
+        <svg viewBox="0 0 304 590" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none;">
+          <path d="M 62 56 L 218 88 L 116 172 L 244 218 L 60 282 L 182 346 L 252 426 L 74 446 L 166 534"
+                fill="none" stroke="rgba(56, 38, 21, 0.24)" stroke-width="0.85" stroke-dasharray="3 4" />
+          <line x1="62" y1="56" x2="116" y2="172" stroke="rgba(56, 38, 21, 0.14)" stroke-width="0.6" />
+          <line x1="182" y1="346" x2="74" y2="446" stroke="rgba(56, 38, 21, 0.14)" stroke-width="0.6" />
+          <circle cx="152" cy="295" r="118" fill="none" stroke="rgba(56, 38, 21, 0.11)" stroke-width="0.6" stroke-dasharray="2 5" />
+        </svg>
+
+        <!-- 9 Asymmetric Constellation Trial Stars -->
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 28px; top: 24px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_01_geometry.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>I.</i> Geometry</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 188px; top: 58px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_02_letters.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>II.</i> Letters</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 86px; top: 142px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_03_numbers.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>III.</i> Numbers</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 214px; top: 188px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_04_color.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>IV.</i> Color</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 24px; top: 252px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_05_typography.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>V.</i> Typography</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 152px; top: 316px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_06_symbols.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>VI.</i> Symbols</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 222px; top: 396px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_07_graphs.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>VII.</i> Graphs</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 44px; top: 416px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_08_scales.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>VIII.</i> Scales</div>
+        </button>
+
+        <button class="touch-link" onclick="openScreen('player')" style="position: absolute; left: 136px; top: 504px; text-align: center;">
+          <img src="../../assets/symbols/trials/trial_09_rhythm.svg" width="52" height="52" alt="" />
+          <div class="whisper" style="font-size: 13px; color: var(--ink-primary);"><i>IX.</i> Rhythm</div>
+        </button>
+      </div>
+    </div>
+
+    <div id="overlay-collection" class="sanctuary-overlay" style="overflow: hidden; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="scene-title">Archive</div>
+        <button class="touch-link whisper" onclick="closeOverlays()">Close &times;</button>
+      </div>
+      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 20px;">
+        <div>
+          <div class="micro-label" style="margin-bottom: 10px;">21 Knowledge Seals</div>
+          <div class="grid-7">
+            <img src="../../assets/symbols/knowledge_seals/seal_k01_curiositas.svg" class="svg-tint" width="30" height="30" alt="" />
+            <img src="../../assets/symbols/knowledge_seals/seal_k02_observatio.svg" class="svg-tint" width="30" height="30" alt="" />
+            <img src="../../assets/symbols/knowledge_seals/seal_k03_forma.svg" class="svg-tint" width="30" height="30" alt="" />
+            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
+            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
+            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
+            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <img src="../../assets/cards/manuscript_scroll_open.svg" width="46" height="38" alt="" />
+          <div>
+            <div style="font-family: 'CormorantGaramond', serif; font-size: 18px; font-weight: 600;">The Lost Manuscript</div>
+            <div class="whisper" style="font-size: 14px;">3 of 21 fragments recovered</div>
+          </div>
+        </div>
+        <div>
+          <div class="micro-label" style="margin-bottom: 10px;">Collector's Folio</div>
+          <div class="grid-3">
+            <img src="../../assets/covers/cover_01_the_mirror_manuscript.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
+            <img src="../../assets/covers/cover_02_the_forbidden_numbers.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
+            <img src="../../assets/covers/cover_03_the_chamber_of_paradox.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
+            <img src="../../assets/covers/cover_04_the_geometry_of_chaos.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
+            <img src="../../assets/covers/cover_05_the_silent_alphabet.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
+            <img src="../../assets/covers/cover_06_the_infinite_mind.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-atelier" class="sanctuary-overlay" style="overflow: hidden; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="scene-title">The Atelier</div>
+        <button class="touch-link whisper" onclick="closeOverlays()">Close &times;</button>
+      </div>
+      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="micro-label">9 Paper &amp; Ink Palettes</div>
+        <div class="grid-3">
+          <div class="theme-tile active" onclick="selectTheme(this)"><img src="../../assets/themes/theme_01_renaissance.svg" alt="" /><span>Renaissance</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_02_nocturne.svg" alt="" /><span>Nocturne</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_03_monochrome.svg" alt="" /><span>Mono</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_04_blueprint.svg" alt="" /><span>Blueprint</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_05_imperium.svg" alt="" /><span>Imperium</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_06_jade.svg" alt="" /><span>Jade</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_07_amethyst.svg" alt="" /><span>Amethyst</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_08_obsidian.svg" alt="" /><span>Obsidian</span></div>
+          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_09_aureum.svg" alt="" /><span>Aureum</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-share" class="sanctuary-overlay" style="justify-content: center; align-items: center; gap: 20px;">
+      <div class="micro-label">Keepsake Portrait · 4:5</div>
+      <div style="position: relative; aspect-ratio: 4/5; width: 240px; border-radius: 4px; overflow: hidden;">
+        <img src="../../assets/cards/share_card_mind_4x5.svg" style="width: 100%; height: 100%; object-fit: cover;" alt="" />
+        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;">
+          <img src="../../assets/symbols/mind_personalities/mind_d22_the_architect.svg" width="54" height="54" alt="" />
+          <div class="micro-label" style="margin-top: 12px;">Geometria Mentis</div>
+          <div class="scene-title" style="font-size: 24px;">The Architect</div>
+          <div class="whisper" style="margin-top: 6px;">Observe. Think. Discover.</div>
+        </div>
+      </div>
+      <button class="touch-link whisper" onclick="closeOverlays()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let slot = 1;
+
+    function openScreen(name) {
+      closeOverlays();
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      if (name === 'chronicle') {
+        const scroller = document.getElementById('chronicle-scroll');
+        requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
+      }
+      document.querySelectorAll('.toolbar .tool-btn').forEach(btn => {
+        const target = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
+        btn.classList.toggle('active', target === name);
+      });
+    }
+
+    // Build 21-Codex Bottom-to-Top Cartographic Path with Real Knowledge Seal SVGs
+    (function buildChronicleMap() {
+      const codices = [
+        ['Curiositas', 'seal_k01_curiositas.svg', 25],
+        ['Observatio', 'seal_k02_observatio.svg', 6],
+        ['Forma', 'seal_k03_forma.svg', 0],
+        ['Numerus', 'seal_k04_numerus.svg', -1],
+        ['Littera', 'seal_k05_littera.svg', -1],
+        ['Chroma', 'seal_k06_chroma.svg', -1],
+        ['Memoria', 'seal_k07_memoria.svg', -1],
+        ['Logica', 'seal_k08_logica.svg', -1],
+        ['Symmetria', 'seal_k09_symmetria.svg', -1],
+        ['Perspectiva', 'seal_k10_perspectiva.svg', -1],
+        ['Proportio', 'seal_k11_proportio.svg', -1],
+        ['Occultatio', 'seal_k12_occultatio.svg', -1],
+        ['Illusio', 'seal_k13_illusio.svg', -1],
+        ['Aenigma', 'seal_k14_aenigma.svg', -1],
+        ['Paradoxum', 'seal_k15_paradoxum.svg', -1],
+        ['Intuitio', 'seal_k16_intuitio.svg', -1],
+        ['Abstractio', 'seal_k17_abstractio.svg', -1],
+        ['Ingenium', 'seal_k18_ingenium.svg', -1],
+        ['Chaos', 'seal_k19_chaos.svg', -1],
+        ['Mysterium', 'seal_k20_mysterium.svg', -1],
+        ['Infinitum', 'seal_k21_infinitum.svg', -1],
+      ];
+      const mapEl = document.getElementById('chronicle-map');
+      const totalH = 2760;
+      const stepY = 124;
+      // Organic asymmetric horizontal path (never a rigid symmetric zig-zag)
+      const xPositions = [
+        46, 242, 120, 260, 42, 198, 254,
+        68, 246, 98, 258, 46, 222, 146,
+        258, 56, 210, 74, 252, 110, 152
+      ];
+      const points = [];
+      let html = '';
+
+      for (let i = 0; i < codices.length; i++) {
+        const [name, sealFile, solved] = codices[i];
+        const y = totalH - 84 - i * stepY;
+        const cx = xPositions[i];
+        const isRight = cx > 152;
+        points.push([cx, y + 31]);
+
+        // Act dividers at summit of Act I (i=6), Act II (i=13), Act III (i=20)
+        if (i === 6 || i === 13 || i === 20) {
+          const actNum = i === 6 ? 1 : (i === 13 ? 2 : 3);
+          const actTitles = {
+            1: ['Act I · The Awakening', 'seal_act1_awakening.svg'],
+            2: ['Act II · The Enlightenment', 'seal_act2_enlightenment.svg'],
+            3: ['Act III · The Transcendence', 'seal_act3_transcendence.svg'],
+          };
+          const [actLabel, actSeal] = actTitles[actNum];
+          const bannerTop = y - 54;
+          html += `<div class="act-banner" style="top: ${bannerTop}px;">
+            <img src="../../assets/symbols/act_and_enigma/${actSeal}" class="svg-tint" width="22" height="22" alt=""/>
+            <span class="whisper" style="font-size: 14.5px; color: var(--accent-gold);">${actLabel}</span>
+          </div>`;
+        }
+
+        const locked = solved < 0;
+        const circ = 175.9;
+        const offset = solved > 0 ? (circ * (1 - solved / 50)).toFixed(1) : circ;
+        const labelOnLeft = isRight;
+        const nodeLeft = labelOnLeft ? (cx - 134) : (cx - 31);
+        const alignClass = labelOnLeft ? 'right-aligned' : '';
+        const clickAttr = locked ? '' : `onclick="openCodexDetail(${i})"`;
+        const statusText = locked ? 'Locked' : (solved > 0 ? `${solved} / 50` : 'Ready');
+
+        html += `
+          <div class="map-node ${alignClass} ${locked ? 'locked' : ''}" style="left: ${Math.max(2, Math.min(164, nodeLeft))}px; top: ${y}px;" ${clickAttr}>
+            <div class="map-medallion">
+              <svg viewBox="0 0 62 62">
+                <circle cx="31" cy="31" r="28" fill="none" stroke="rgba(56,38,21,${locked ? 0.25 : 0.22})" stroke-width="1.2" ${locked ? 'stroke-dasharray="3 3"' : ''}/>
+                ${solved > 0 ? `<circle cx="31" cy="31" r="28" fill="none" stroke="#382615" stroke-width="2.0" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>` : ''}
+              </svg>
+              <img src="../../assets/symbols/knowledge_seals/${sealFile}" class="svg-tint" width="36" height="36" alt="${name}"/>
+            </div>
+            <div>
+              <div style="font-family: 'CormorantGaramond', serif; font-size: 18px; font-weight: 600;">${i + 1}. ${name}</div>
+              <div class="whisper" style="font-size: 12.5px;">${statusText}</div>
+            </div>
+          </div>`;
+      }
+
+      // Build sweeping, asymmetric Bezier S-curves from bottom (i=0) to top (i=20)
+      let pathD = `M ${points[0][0]} ${points[0][1]}`;
+      for (let i = 1; i < points.length; i++) {
+        const [x0, y0] = points[i - 1];
+        const [x1, y1] = points[i];
+        const dy = y0 - y1;
+        const skew = (i % 3 === 0 ? 34 : -26);
+        const cp1x = Math.max(18, Math.min(286, x0 + skew));
+        const cp1y = y0 - dy * 0.62;
+        const cp2x = Math.max(18, Math.min(286, x1 - skew * 0.7));
+        const cp2y = y1 + dy * 0.58;
+        pathD += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x1} ${y1}`;
+      }
+
+      const svgPath = `<svg viewBox="0 0 304 ${totalH}" width="100%" height="${totalH}" style="position: absolute; inset: 0; pointer-events: none;">
+        <path d="${pathD}" fill="none" stroke="rgba(56, 38, 21, 0.34)" stroke-width="1.2" stroke-dasharray="4 4"/>
+      </svg>`;
+
+      mapEl.innerHTML = svgPath + html;
+    })();
+
+    function selectAct(btn, actNum, label) {
+      btn.parentElement.querySelectorAll('.act-marker').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('chronicle-act-title').textContent = label;
+      const seals = {
+        1: '../../assets/symbols/act_and_enigma/seal_act1_awakening.svg',
+        2: '../../assets/symbols/act_and_enigma/seal_act2_enlightenment.svg',
+        3: '../../assets/symbols/act_and_enigma/seal_act3_transcendence.svg',
+      };
+      document.getElementById('act-watermark').src = seals[actNum];
+    }
+
+    function selectTheme(tile) {
+      document.querySelectorAll('.theme-tile').forEach(t => t.classList.remove('active'));
+      tile.classList.add('active');
+    }
+
+    const infModes = [
+      { title: 'Zen Contemplation', desc: 'No clock, no penalties, zero interruptions. Just quiet observation.', icon: '../../assets/symbols/modes/mode_zen.svg', cta: 'Begin', sub: 'depth' },
+      { title: 'Endless Ascent', desc: 'Difficulty rises naturally as you solve — how far can your logic reach?', icon: '../../assets/symbols/modes/mode_endless.svg', cta: 'Begin', sub: 'rule:Starts at Tier I · Adapts upward' },
+      { title: 'Brain Madness', desc: 'Three mistakes end the run. Pure focus for the highest streak.', icon: '../../assets/symbols/modes/mode_madness.svg', cta: 'Challenge', sub: 'rule:Best Streak: 14 · 3 Lives' },
+      { title: 'Mastery Trials', desc: 'Nine primitive gauntlets to claim the Mastery Laurels.', icon: '../../assets/symbols/modes/mode_trials.svg', cta: 'Enter', sub: 'trials' },
+    ];
+
+    let activeCodexIndex = 0;
+    let activeCodexFrontier = 26;
+
+    const codexMeta = [
+      { roman: 'I', name: 'Curiositas', seal: 'seal_k01_curiositas.svg', solved: 25, lore: 'The first spark of inquiry — observing order within simple forms.' },
+      { roman: 'II', name: 'Observatio', seal: 'seal_k02_observatio.svg', solved: 6, lore: 'Training the eye to notice what others overlook in silence.' },
+      { roman: 'III', name: 'Forma', seal: 'seal_k03_forma.svg', solved: 0, lore: 'Harmony of proportion, edge, and sacred geometry.' },
+    ];
+
+    function toRomanNumeral(num) {
+      const vals = [[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+      let n = num, out = '';
+      for (const [v, s] of vals) { while (n >= v) { out += s; n -= v; } }
+      return out;
+    }
+
+    const sampleStudyTitles = [
+      'Proportion of Circles', 'Harmonic Ratio', 'Mirror Symmetry', 'Golden Spiral',
+      'Prime Cadence', 'Shadow Angle', 'Balanced Scales', 'Typographic Measure', 'Chromatic Triad'
+    ];
+
+    function openCodexDetail(idx) {
+      const c = codexMeta[idx] || codexMeta[0];
+      activeCodexIndex = idx;
+      activeCodexFrontier = Math.min(50, c.solved + 1);
+      document.getElementById('codex-detail-seal').src = '../../assets/symbols/knowledge_seals/' + c.seal;
+      document.getElementById('codex-detail-title').textContent = c.roman + '. ' + c.name;
+      document.getElementById('codex-detail-lore').textContent = c.lore;
+      document.getElementById('codex-detail-progress').textContent = c.solved + ' / 50';
+      document.getElementById('codex-detail-cta-label').textContent = c.solved > 0 ? 'Observe' : 'Begin';
+      document.getElementById('codex-detail-study-note').textContent = 'Study ' + toRomanNumeral(activeCodexFrontier) + ' of L';
+      document.getElementById('codex-archive-heading').textContent = c.roman + '. ' + c.name;
+      const revisitBtn = document.getElementById('codex-revisit-btn');
+      revisitBtn.style.display = c.solved > 0 ? 'inline-block' : 'none';
+      revisitBtn.textContent = 'Revisit Archive (' + c.solved + ')';
+
+      // Render 50 Astrolabe Degree Ticks around the Codex Seal (208x208)
+      const svgTicks = document.getElementById('codex-astrolabe-ticks');
+      let ticksHtml = '<circle cx="104" cy="104" r="76" fill="none" stroke="rgba(56,38,21,0.22)" stroke-width="0.7"/>';
+      for (let t = 0; t < 50; t++) {
+        const angle = (t / 50) * Math.PI * 2 - Math.PI / 2;
+        const isSolved = t < c.solved;
+        const isCurrent = t === c.solved;
+        const r1 = isCurrent ? 79 : 82;
+        const r2 = isCurrent ? 99 : (isSolved ? 95 : 90);
+        const x1 = (104 + Math.cos(angle) * r1).toFixed(1);
+        const y1 = (104 + Math.sin(angle) * r1).toFixed(1);
+        const x2 = (104 + Math.cos(angle) * r2).toFixed(1);
+        const y2 = (104 + Math.sin(angle) * r2).toFixed(1);
+        const strokeW = isCurrent ? '2.2' : (isSolved ? '1.5' : '0.8');
+        const op = isCurrent ? '1' : (isSolved ? '0.82' : '0.28');
+        ticksHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#382615" stroke-width="${strokeW}" stroke-linecap="round" opacity="${op}"/>`;
+      }
+      svgTicks.innerHTML = ticksHtml;
+
+      // Render 16th-century Printed Folio Table of Contents (grouped by decades, zero repetitive labels)
+      const archiveList = document.getElementById('codex-archive-list');
+      let rows = '';
+      for (let s = 1; s <= c.solved; s++) {
+        if ((s - 1) % 10 === 0) {
+          const end = Math.min(c.solved, s + 9);
+          rows += `<div class="micro-label" style="margin: 16px 0 6px; font-size: 8.5px;">Folio ${toRomanNumeral(Math.floor((s - 1) / 10) + 1)} · ${toRomanNumeral(s)}–${toRomanNumeral(end)}</div>`;
+        }
+        const title = sampleStudyTitles[(s - 1) % sampleStudyTitles.length];
+        rows += `
+          <div class="touch-link" onclick="openCodexSlot(${s})" style="display: flex; justify-content: space-between; align-items: baseline; padding: 9px 2px; border-bottom: 0.6px solid var(--hairline);">
+            <div style="display: flex; align-items: baseline; gap: 12px;">
+              <span class="whisper" style="font-size: 13.5px; color: var(--accent-gold); width: 26px;">${toRomanNumeral(s)}.</span>
+              <span style="font-family: 'CormorantGaramond', serif; font-size: 17px; font-weight: 600;">${title}</span>
+            </div>
+            <span style="font-size: 10px; color: var(--ink-secondary); opacity: 0.55;">&#9670;</span>
+          </div>`;
+      }
+      archiveList.innerHTML = rows;
+      openScreen('codex-detail');
+    }
+
+    function openCodexSlot(customSlot) {
+      const c = codexMeta[activeCodexIndex] || codexMeta[0];
+      slot = customSlot || activeCodexFrontier;
+      document.getElementById('player-progress').textContent = 'CODEX ' + c.roman + ' · ' + slot + ' / 50';
+      openScreen('player');
+    }
+
+    let dialAngle = 0;
+    let currentInfIdx = 0;
+
+    function updateInfModeUI(idx) {
+      currentInfIdx = ((idx % 4) + 4) % 4;
+      const m = infModes[currentInfIdx];
+      document.querySelectorAll('.mode-pill-btn').forEach((b, i) => b.classList.toggle('active', i === currentInfIdx));
+      document.getElementById('infinitum-mode-icon').src = m.icon;
+      document.getElementById('infinitum-center-label').textContent = m.cta;
+      document.getElementById('infinitum-mode-title').textContent = m.title;
+      document.getElementById('infinitum-mode-desc').textContent = m.desc;
+      const depthRow = document.getElementById('infinitum-depth-row');
+      if (m.sub === 'depth') {
+        depthRow.innerHTML = `
+          <button class="act-marker active" style="font-size: 15px;" onclick="selectDepth(this)">Novice</button>
+          <button class="act-marker" style="font-size: 15px;" onclick="selectDepth(this)">Scholar</button>
+          <button class="act-marker" style="font-size: 15px;" onclick="selectDepth(this)">Master</button>`;
+      } else if (m.sub === 'trials') {
+        depthRow.innerHTML = `<button class="touch-link whisper" style="font-size: 14.5px;" onclick="openOverlay('overlay-trials')">0 / 9 Laurels Claimed &rarr;</button>`;
+      } else {
+        depthRow.innerHTML = `<span class="whisper" style="font-size: 13.5px; color: var(--accent-gold);">${m.sub.replace('rule:', '')}</span>`;
+      }
+    }
+
+    function launchInfMode() {
+      if (currentInfIdx === 3) {
+        openOverlay('overlay-trials');
+      } else {
+        openScreen('player');
+      }
+    }
+
+    function selectDepth(btn) {
+      btn.parentElement.querySelectorAll('.act-marker').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function selectInfMode(btn, idx) {
+      const targetMod = (-idx * 90);
+      const diff = ((((targetMod - dialAngle) % 360) + 540) % 360) - 180;
+      dialAngle += diff;
+      document.getElementById('infinitum-dial-ring').style.transform = 'rotate(' + dialAngle + 'deg)';
+      updateInfModeUI(idx);
+    }
+
+    // Direct Clockwise & Counter-Clockwise Drag Rotation with Magnetic Snap
+    (function initInfinitumDial() {
+      const stage = document.getElementById('infinitum-dial-stage');
+      const ring = document.getElementById('infinitum-dial-ring');
+      let dragging = false;
+      let startPointerAngle = 0;
+      let startDialAngle = 0;
+
+      function getPointerAngle(e) {
+        const rect = stage.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        stage.classList.add('dragging');
+        stage.setPointerCapture(e.pointerId);
+        startPointerAngle = getPointerAngle(e);
+        startDialAngle = dialAngle;
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const cur = getPointerAngle(e);
+        let delta = cur - startPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        dialAngle = startDialAngle + delta;
+        ring.style.transform = 'rotate(' + dialAngle + 'deg)';
+        const nearestIdx = Math.round(-dialAngle / 90);
+        if (((nearestIdx % 4) + 4) % 4 !== currentInfIdx) {
+          updateInfModeUI(nearestIdx);
+        }
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove('dragging');
+        const snappedStep = Math.round(dialAngle / 90);
+        dialAngle = snappedStep * 90;
+        ring.style.transform = 'rotate(' + dialAngle + 'deg)';
+        updateInfModeUI(-snappedStep);
+      }
+
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+    })();
+
+    function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+    function closeOverlays() { document.querySelectorAll('.sanctuary-overlay').forEach(s => s.classList.remove('open')); }
+
+    function nextPuzzle() {
+      slot = slot >= 50 ? 1 : slot + 1;
+      document.getElementById('player-progress').textContent = 'CODEX I · ' + slot + ' / 50';
+      document.getElementById('player-hint-note').style.display = 'none';
+      document.querySelectorAll('.sculpture-tile').forEach(t => {
+        t.style.borderColor = '';
+        t.style.color = '';
+      });
+      closeOverlays();
+    }
+
+    function checkAnswer(tile, isCorrect) {
+      if (isCorrect) {
+        tile.style.borderColor = '#2E6F56';
+        openOverlay('overlay-solution');
+      } else {
+        tile.style.borderColor = '#8E3228';
+        tile.style.color = '#8E3228';
+      }
+    }
+
+    function toggleHint() {
+      const el = document.getElementById('player-hint-note');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    const motes = Array.from({ length: 20 }, () => ({
+      x: Math.random() * 360,
+      y: Math.random() * 800,
+      r: 0.9 + Math.random() * 1.4,
+      speed: 0.12 + Math.random() * 0.22,
+      sway: 0.28 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    function animateParticles(t) {
+      ctx.clearRect(0, 0, 360, 800);
+      for (const m of motes) {
+        m.y -= m.speed;
+        if (m.y < -10) { m.y = 810; m.x = Math.random() * 360; }
+        const x = m.x + Math.sin(t * 0.001 + m.phase) * 7 * m.sway;
+        const life = 1 - Math.abs((m.y / 800) - 0.5) * 2;
+        ctx.globalAlpha = Math.max(0.02, life * 0.38);
+        ctx.fillStyle = '#9E7334';
+        ctx.beginPath();
+        ctx.arc(x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    requestAnimationFrame(animateParticles);
+  </script>
+</body>
+</html>
