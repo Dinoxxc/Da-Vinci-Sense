@@ -42,6 +42,7 @@ flutter:
     - assets/cards/
     - assets/covers/
     - assets/puzzles/localization/
+    - assets/puzzles/packs/
     - assets/puzzles/registries/
     - assets/puzzles/samples/
     - assets/puzzles/schema/

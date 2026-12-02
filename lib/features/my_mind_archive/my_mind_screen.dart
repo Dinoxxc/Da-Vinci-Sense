@@ -95,6 +95,24 @@ class MyMindScreen extends ConsumerWidget {
                                   : '24 equal qualitative identities with zero numerical scores.',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
+                            const SizedBox(height: 10),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                onPressed: () => _showShareCardDialog(
+                                  context,
+                                  p: p,
+                                  identityTitle: title,
+                                  isIndonesian: settings.localeCode == 'id',
+                                ),
+                                icon: const Icon(Icons.ios_share, size: 16),
+                                label: Text(
+                                  settings.localeCode == 'id'
+                                      ? 'Pratinjau Kartu Bagikan'
+                                      : 'Share Card Preview',
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -146,11 +164,52 @@ class MyMindScreen extends ConsumerWidget {
                 },
               ),
             ),
+            const SizedBox(height: 16),
+            ManuscriptCard(
+              palette: p,
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  SvgPicture.asset(
+                    'assets/ui/ui_archive_scroll.svg',
+                    width: 26,
+                    height: 26,
+                    colorFilter: ColorFilter.mode(
+                      p.accentPrimary,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          settings.localeCode == 'id'
+                              ? 'Manuskrip Hilang (21 Fragmen)'
+                              : 'The Lost Manuscript (21 Fragments)',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${grantedSeals.where((s) => s.startsWith('symbol_knowledge_')).length} / 21',
+                          style: TextStyle(
+                            fontFamily: 'JetBrainsMono',
+                            fontSize: 13,
+                            color: p.accentSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 20),
             Text(
               settings.localeCode == 'id'
-                  ? 'Tema & Pengaturan'
-                  : 'Theme & Preferences',
+                  ? 'The Atelier (9 Tema) & Pengaturan'
+                  : 'The Atelier (9 Themes) & Preferences',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 10),
@@ -167,41 +226,26 @@ class MyMindScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 10),
-                  SegmentedButton<AppThemeMode>(
-                    segments: const [
-                      ButtonSegment(
-                        value: AppThemeMode.renaissance,
-                        label: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('Renaissance'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final mode in AppThemeMode.values)
+                        ChoiceChip(
+                          label: Text(_themeLabel(mode)),
+                          selected: settings.themeMode == mode,
+                          onSelected: (_) {
+                            unawaited(
+                              ref
+                                  .read(audioControllerProvider)
+                                  .playSfx('sfx_switch_toggle.wav'),
+                            );
+                            ref
+                                .read(appSettingsProvider.notifier)
+                                .setTheme(mode);
+                          },
                         ),
-                      ),
-                      ButtonSegment(
-                        value: AppThemeMode.nocturne,
-                        label: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('Nocturne'),
-                        ),
-                      ),
-                      ButtonSegment(
-                        value: AppThemeMode.monochrome,
-                        label: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('Mono'),
-                        ),
-                      ),
                     ],
-                    selected: {settings.themeMode},
-                    onSelectionChanged: (sel) {
-                      unawaited(
-                        ref
-                            .read(audioControllerProvider)
-                            .playSfx('sfx_switch_toggle.wav'),
-                      );
-                      ref
-                          .read(appSettingsProvider.notifier)
-                          .setTheme(sel.first);
-                    },
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -261,6 +305,68 @@ class MyMindScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  String _themeLabel(AppThemeMode mode) {
+    final name = mode.name;
+    return name[0].toUpperCase() + name.substring(1);
+  }
+
+  void _showShareCardDialog(
+    BuildContext context, {
+    required DvsPalette p,
+    required String identityTitle,
+    required bool isIndonesian,
+  }) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: p.bgSurface,
+        title: Text(
+          isIndonesian
+              ? 'Kartu Identitas (Bebas Spoiler)'
+              : 'Spoiler-Free Share Card',
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(
+              'assets/ui/ui_my_mind.svg',
+              width: 56,
+              height: 56,
+              colorFilter: ColorFilter.mode(p.accentSecondary, BlendMode.srcIn),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'GEOMETRIA MENTIS',
+              style: TextStyle(
+                fontFamily: 'JetBrainsMono',
+                fontSize: 11,
+                color: p.accentSecondary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              identityTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Observe. Think. Discover.',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(isIndonesian ? 'Tutup' : 'Close'),
+          ),
+        ],
       ),
     );
   }

@@ -18,9 +18,16 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 final packRepositoryProvider = FutureProvider<BundledPackRepository>((
   ref,
 ) async {
-  final packJson = await rootBundle.loadString(
-    'assets/puzzles/samples/sample_pack_01.json',
-  );
+  String packJson;
+  try {
+    packJson = await rootBundle.loadString(
+      'assets/puzzles/packs/story_campaign_1050.json',
+    );
+  } catch (_) {
+    packJson = await rootBundle.loadString(
+      'assets/puzzles/samples/sample_pack_01.json',
+    );
+  }
   final codexJson = await rootBundle.loadString(
     'assets/puzzles/registries/codex_registry.json',
   );

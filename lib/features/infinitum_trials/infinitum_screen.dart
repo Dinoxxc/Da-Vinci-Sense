@@ -24,22 +24,10 @@ class InfinitumScreen extends ConsumerStatefulWidget {
 class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
   int _episodeCounter = 1;
 
-  Future<void> _launchProcedural({
-    required String mode,
-    required BgmMood mood,
-    required DifficultyTier tier,
-  }) async {
-    final repo = await ref.read(packRepositoryProvider.future);
-    final loader = SessionPuzzleLoader(
-      engine: ref.read(senseEngineProvider),
-      db: ref.read(databaseProvider),
-      repo: repo,
-    );
-    final payload = loader.loadNextInfinitum(
-      mode: mode,
-      episodeCounter: _episodeCounter++,
-      tier: tier,
-    );
+  Future<void> _launchPayload(
+    ActiveExperimentPayload payload,
+    BgmMood mood,
+  ) async {
     unawaited(ref.read(audioControllerProvider).playBgm(mood));
     unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
 
@@ -49,6 +37,41 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
         extra: {'sessionKind': PlaySessionKind.infinitum, 'payload': payload},
       );
     }
+  }
+
+  Future<SessionPuzzleLoader> _loader() async {
+    final repo = await ref.read(packRepositoryProvider.future);
+    return SessionPuzzleLoader(
+      engine: ref.read(senseEngineProvider),
+      db: ref.read(databaseProvider),
+      repo: repo,
+    );
+  }
+
+  Future<void> _launchProcedural({
+    required String mode,
+    required BgmMood mood,
+    required DifficultyTier tier,
+  }) async {
+    final loader = await _loader();
+    final payload = loader.loadNextInfinitum(
+      mode: mode,
+      episodeCounter: _episodeCounter++,
+      tier: tier,
+    );
+    await _launchPayload(payload, mood);
+  }
+
+  Future<void> _launchDailyOrWeekly({required bool isWeekly}) async {
+    final loader = await _loader();
+    final payload = loader.loadDailyOrWeekly(isWeekly: isWeekly);
+    await _launchPayload(payload, BgmMood.goldenRatio);
+  }
+
+  Future<void> _launchFinalEnigma(int stage) async {
+    final loader = await _loader();
+    final payload = loader.loadFinalEnigmaStage(stage);
+    await _launchPayload(payload, BgmMood.enigma);
   }
 
   @override
@@ -110,6 +133,53 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
                 mode: 'brain_madness',
                 mood: BgmMood.madness,
                 tier: DifficultyTier.t7,
+              ),
+            ),
+            const SizedBox(height: 12),
+            _ModeCard(
+              palette: p,
+              iconAsset: 'assets/ui/ui_daily_sun.svg',
+              title: 'Daily Mystery',
+              subtitle: settings.localeCode == 'id'
+                  ? 'Seed deterministik harian UTC (1x hadiah per hari).'
+                  : 'Deterministic UTC daily seed (1x reward per day).',
+              onTap: () => _launchDailyOrWeekly(isWeekly: false),
+            ),
+            const SizedBox(height: 12),
+            _ModeCard(
+              palette: p,
+              iconAsset: 'assets/ui/ui_compass.svg',
+              title: 'Weekly Enigma',
+              subtitle: settings.localeCode == 'id'
+                  ? 'Tantangan mingguan UTC dengan kompleksitas lebih tinggi.'
+                  : 'Weekly UTC challenge at elevated synthesis tier.',
+              onTap: () => _launchDailyOrWeekly(isWeekly: true),
+            ),
+            const SizedBox(height: 20),
+            FlorentineSectionHeader(
+              palette: p,
+              title: 'Final Enigma',
+              subtitle: settings.localeCode == 'id'
+                  ? 'Tiga tahap penutup agung, 100% bebas iklan.'
+                  : 'Three-stage grand finale, 100% ad-free.',
+            ),
+            const SizedBox(height: 10),
+            ManuscriptCard(
+              palette: p,
+              showFlourish: true,
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  for (final stage in [1, 2, 3]) ...[
+                    if (stage > 1) const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => _launchFinalEnigma(stage),
+                        child: Text('Stage $stage'),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],

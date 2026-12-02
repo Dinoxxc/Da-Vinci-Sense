@@ -172,4 +172,52 @@ class SessionPuzzleLoader {
       templateId: generated.templateId,
     );
   }
+
+  /// Deterministic global Daily Mystery or Weekly Enigma challenge via sha256.
+  ActiveExperimentPayload loadDailyOrWeekly({required bool isWeekly}) {
+    final now = DateTime.now().toUtc();
+    final utcPeriod = isWeekly
+        ? '${now.year}-W${((now.difference(DateTime.utc(now.year, 1, 1)).inDays) ~/ 7 + 1).toString().padLeft(2, '0')}'
+        : now.toIso8601String().substring(0, 10);
+    final mode = isWeekly ? 'weekly_enigma' : 'daily_mystery';
+    final seed = SplitMix64.derivePeriodSeed(
+      utcPeriod: utcPeriod,
+      packVersion: '1.0.0',
+      mode: mode,
+    );
+    final generated = engine.proceduralGenerator.generate(
+      seed: seed,
+      tier: isWeekly ? DifficultyTier.t7 : DifficultyTier.t5,
+    );
+    return ActiveExperimentPayload(
+      puzzle: generated.puzzle,
+      entryPath: 'manual',
+      mode: mode,
+      canonicalSignature: generated.canonicalSignature,
+      templateId: generated.templateId,
+    );
+  }
+
+  /// Final Enigma (3 high-tier stages, 100% ad-free).
+  ActiveExperimentPayload loadFinalEnigmaStage(int stage) {
+    final clampedStage = stage.clamp(1, 3);
+    final seed = SplitMix64.derivePeriodSeed(
+      utcPeriod: 'final_enigma_stage_$clampedStage',
+      packVersion: '1.0.0',
+      mode: 'final_enigma',
+    );
+    final tier = DifficultyTier.values[7 + (clampedStage - 1)]; // T8..T10
+    final generated = engine.proceduralGenerator.generate(
+      seed: seed,
+      tier: tier,
+    );
+    return ActiveExperimentPayload(
+      puzzle: generated.puzzle,
+      entryPath: 'manual',
+      mode: 'final_enigma',
+      canonicalSignature: generated.canonicalSignature,
+      templateId: generated.templateId,
+      codexSlot: clampedStage,
+    );
+  }
 }
