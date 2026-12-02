@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
-import '../../engine/sense_engine.dart';
+import '../../features/app_state/session_coordinator.dart';
 import '../../features/chronicle/chronicle_screen.dart';
 import '../../features/experiment_player/experiment_player_screen.dart';
 import '../../features/ftue/ftue_screen.dart';
@@ -25,11 +25,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) {
           final extra = state.extra as Map<String, dynamic>;
           return ExperimentPlayerScreen(
-            puzzle: extra['puzzle'] as PuzzleItem,
-            entryPath: extra['entryPath'] as String? ?? 'manual',
-            mode: extra['mode'] as String? ?? 'chronicle',
-            canonicalSignature: extra['canonicalSignature'] as String?,
-            templateId: extra['templateId'] as String?,
+            sessionKind:
+                extra['sessionKind'] as PlaySessionKind? ??
+                PlaySessionKind.quickPlay,
+            initialPayload: extra['payload'] as ActiveExperimentPayload,
           );
         },
       ),
@@ -74,6 +73,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
+/// Custom Florentine Minimalism bottom navigation bar.
 class _FourHubShell extends ConsumerWidget {
   final StatefulNavigationShell shell;
 
@@ -85,45 +85,78 @@ class _FourHubShell extends ConsumerWidget {
     final p = DvsPalette.of(settings.themeMode);
     final l10n = AppLocalizations.of(context)!;
 
-    Widget navIcon(String asset, bool active) => SvgPicture.asset(
-      asset,
-      width: 22,
-      height: 22,
-      colorFilter: ColorFilter.mode(
-        active ? p.accentPrimary : p.inkSecondary,
-        BlendMode.srcIn,
-      ),
-    );
+    final items = [
+      ('assets/ui/ui_home.svg', l10n.hubQuickPlay),
+      ('assets/ui/ui_chronicle.svg', l10n.hubChronicle),
+      ('assets/ui/ui_infinitum.svg', 'Infinitum'),
+      ('assets/ui/ui_my_mind.svg', 'My Mind'),
+    ];
 
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: p.bgSurface,
-        indicatorColor: p.accentPrimary.withValues(alpha: 0.14),
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (idx) => shell.goBranch(idx),
-        destinations: [
-          NavigationDestination(
-            icon: navIcon('assets/ui/ui_home.svg', false),
-            selectedIcon: navIcon('assets/ui/ui_home.svg', true),
-            label: l10n.hubQuickPlay,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: p.bgSurface,
+          border: Border(top: BorderSide(color: p.accentSecondary, width: 1.0)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 62,
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => shell.goBranch(i),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 2.5,
+                            margin: const EdgeInsets.only(bottom: 5),
+                            decoration: BoxDecoration(
+                              color: shell.currentIndex == i
+                                  ? p.accentSecondary
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          SvgPicture.asset(
+                            items[i].$1,
+                            width: 21,
+                            height: 21,
+                            colorFilter: ColorFilter.mode(
+                              shell.currentIndex == i
+                                  ? p.accentPrimary
+                                  : p.inkSecondary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            items[i].$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: shell.currentIndex == i
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: shell.currentIndex == i
+                                  ? p.inkPrimary
+                                  : p.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: navIcon('assets/ui/ui_chronicle.svg', false),
-            selectedIcon: navIcon('assets/ui/ui_chronicle.svg', true),
-            label: l10n.hubChronicle,
-          ),
-          NavigationDestination(
-            icon: navIcon('assets/ui/ui_infinitum.svg', false),
-            selectedIcon: navIcon('assets/ui/ui_infinitum.svg', true),
-            label: 'Infinitum',
-          ),
-          NavigationDestination(
-            icon: navIcon('assets/ui/ui_my_mind.svg', false),
-            selectedIcon: navIcon('assets/ui/ui_my_mind.svg', true),
-            label: 'My Mind',
-          ),
-        ],
+        ),
       ),
     );
   }

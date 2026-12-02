@@ -471,3 +471,226 @@ class PrimitiveCanvasPainter extends CustomPainter {
     return oldDelegate.puzzle.id != puzzle.id || oldDelegate.palette != palette;
   }
 }
+
+/// Renders an option tile's visual glyph directly inside a 2x2 card
+/// so answers are deduced visually rather than spoiled by descriptive text.
+class OptionTilePainter extends CustomPainter {
+  final PuzzleItem puzzle;
+  final PuzzleOption option;
+  final DvsPalette palette;
+  final String localeCode;
+
+  const OptionTilePainter({
+    required this.puzzle,
+    required this.option,
+    required this.palette,
+    required this.localeCode,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final token = option.shapeToken ?? '';
+
+    switch (puzzle.primitive) {
+      case VisualPrimitive.geometry:
+        final parts = token.split('_');
+        final deg = double.tryParse(parts.isNotEmpty ? parts.last : '0') ?? 0.0;
+        final shapeName = parts.isNotEmpty ? parts.first : 'hexagon';
+        final sides = shapeName == 'triangle'
+            ? 3
+            : (shapeName == 'square' || shapeName == 'diamond'
+                  ? 4
+                  : (shapeName == 'pentagon'
+                        ? 5
+                        : (shapeName == 'octagon' ? 8 : 6)));
+        final r = math.min(size.width, size.height) * 0.34;
+        final path = Path();
+        for (var i = 0; i < sides; i++) {
+          final a = (2 * math.pi * i) / sides - math.pi / 2;
+          final pt = Offset(cx + r * math.cos(a), cy + r * math.sin(a));
+          if (i == 0) {
+            path.moveTo(pt.dx, pt.dy);
+          } else {
+            path.lineTo(pt.dx, pt.dy);
+          }
+        }
+        path.close();
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = palette.inkPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.0,
+        );
+        final rad = (deg - 90) * math.pi / 180.0;
+        canvas.drawCircle(
+          Offset(cx + r * 0.68 * math.cos(rad), cy + r * 0.68 * math.sin(rad)),
+          5.0,
+          Paint()..color = palette.accentSecondary,
+        );
+        break;
+
+      case VisualPrimitive.color:
+        final rect = Rect.fromCenter(
+          center: Offset(cx, cy),
+          width: size.width * 0.68,
+          height: size.height * 0.66,
+        );
+        final color = _colorFromToken(option.colorToken ?? '');
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(8)),
+          Paint()..color = color.withValues(alpha: 0.30),
+        );
+        _drawPattern(canvas, rect, token, palette.inkPrimary);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(8)),
+          Paint()
+            ..color = palette.inkPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
+        );
+        break;
+
+      case VisualPrimitive.typography:
+        final glyph = token.isNotEmpty ? token.split('_').first : 'R';
+        canvas.drawLine(
+          Offset(cx - 24, cy + 12),
+          Offset(cx + 24, cy + 12),
+          Paint()
+            ..color = palette.accentSecondary.withValues(alpha: 0.6)
+            ..strokeWidth = 1.1,
+        );
+        canvas.save();
+        canvas.translate(cx, cy);
+        if (token.contains('mirror_x')) {
+          canvas.scale(-1, 1);
+        } else if (token.contains('mirror_y')) {
+          canvas.scale(1, -1);
+        } else if (token.contains('baseline_drop')) {
+          canvas.translate(0, 8);
+        }
+        _paintText(canvas, glyph, Offset.zero, 26, palette.inkPrimary, false);
+        canvas.restore();
+        break;
+
+      case VisualPrimitive.symbols:
+        final rays = int.tryParse(token.split('_').last) ?? 4;
+        final r = math.min(size.width, size.height) * 0.34;
+        canvas.drawCircle(
+          Offset(cx, cy),
+          r * 0.35,
+          Paint()
+            ..color = palette.inkPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.8,
+        );
+        final rayPaint = Paint()
+          ..color = palette.accentSecondary
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round;
+        for (var i = 0; i < rays; i++) {
+          final a = (2 * math.pi * i) / rays - math.pi / 2;
+          canvas.drawLine(
+            Offset(cx + r * 0.44 * math.cos(a), cy + r * 0.44 * math.sin(a)),
+            Offset(cx + r * math.cos(a), cy + r * math.sin(a)),
+            rayPaint,
+          );
+        }
+        break;
+
+      case VisualPrimitive.graphs:
+      case VisualPrimitive.scales:
+      case VisualPrimitive.letters:
+      case VisualPrimitive.numbers:
+      case VisualPrimitive.rhythm:
+        _paintText(
+          canvas,
+          option.label.resolve(localeCode),
+          Offset(cx, cy),
+          16,
+          palette.inkPrimary,
+          puzzle.primitive == VisualPrimitive.numbers ||
+              puzzle.primitive == VisualPrimitive.letters,
+        );
+        break;
+    }
+  }
+
+  Color _colorFromToken(String token) {
+    if (palette.accentPrimary == const Color(0xFF000000)) {
+      return const Color(0xFF888888);
+    }
+    switch (token) {
+      case 'crimson':
+        return const Color(0xFF9B2C2C);
+      case 'cobalt':
+        return const Color(0xFF244C7A);
+      case 'ochre':
+        return const Color(0xFFB68938);
+      case 'verdigris':
+        return const Color(0xFF2D6A4F);
+      default:
+        return palette.accentPrimary;
+    }
+  }
+
+  void _drawPattern(Canvas canvas, Rect rect, String pattern, Color color) {
+    final p = Paint()
+      ..color = color.withValues(alpha: 0.6)
+      ..strokeWidth = 1.2;
+    if (pattern == 'horizontal' || pattern == 'crosshatch') {
+      for (var y = rect.top + 8; y < rect.bottom - 4; y += 8) {
+        canvas.drawLine(Offset(rect.left + 6, y), Offset(rect.right - 6, y), p);
+      }
+    }
+    if (pattern == 'diagonal' || pattern == 'crosshatch') {
+      for (var x = rect.left + 8; x < rect.right - 4; x += 10) {
+        canvas.drawLine(
+          Offset(x, rect.top + 6),
+          Offset(x - 10, rect.bottom - 6),
+          p,
+        );
+      }
+    }
+    if (pattern == 'dotted') {
+      for (var x = rect.left + 10; x < rect.right - 6; x += 10) {
+        for (var y = rect.top + 10; y < rect.bottom - 6; y += 10) {
+          canvas.drawCircle(Offset(x, y), 1.4, p);
+        }
+      }
+    }
+  }
+
+  void _paintText(
+    Canvas canvas,
+    String text,
+    Offset center,
+    double size,
+    Color color,
+    bool mono,
+  ) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: size,
+          fontWeight: FontWeight.w600,
+          fontFamily: mono ? 'JetBrainsMono' : 'CormorantGaramond',
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: 140);
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  @override
+  bool shouldRepaint(covariant OptionTilePainter oldDelegate) {
+    return oldDelegate.option.optionId != option.optionId ||
+        oldDelegate.puzzle.id != puzzle.id ||
+        oldDelegate.palette != palette;
+  }
+}

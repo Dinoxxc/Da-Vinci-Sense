@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -6,9 +8,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
 import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
+import '../app_state/session_coordinator.dart';
 
 class InfinitumScreen extends ConsumerStatefulWidget {
   const InfinitumScreen({super.key});
@@ -20,36 +24,31 @@ class InfinitumScreen extends ConsumerStatefulWidget {
 class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
   int _episodeCounter = 1;
 
-  void _launchProcedural({
+  Future<void> _launchProcedural({
     required String mode,
     required BgmMood mood,
     required DifficultyTier tier,
-    String? forcedTemplateId,
-  }) {
-    final engine = ref.read(senseEngineProvider);
-    final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
-      installSalt: 'local_atelier_salt',
+  }) async {
+    final repo = await ref.read(packRepositoryProvider.future);
+    final loader = SessionPuzzleLoader(
+      engine: ref.read(senseEngineProvider),
+      db: ref.read(databaseProvider),
+      repo: repo,
+    );
+    final payload = loader.loadNextInfinitum(
       mode: mode,
-      episodeIndex: _episodeCounter++,
-    );
-    final generated = engine.proceduralGenerator.generate(
-      seed: seed,
+      episodeCounter: _episodeCounter++,
       tier: tier,
-      forcedTemplateId: forcedTemplateId,
     );
-    ref.read(audioControllerProvider).playBgm(mood);
-    ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav');
+    unawaited(ref.read(audioControllerProvider).playBgm(mood));
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
 
-    context.push(
-      '/play',
-      extra: {
-        'puzzle': generated.puzzle,
-        'entryPath': 'manual',
-        'mode': mode,
-        'canonicalSignature': generated.canonicalSignature,
-        'templateId': generated.templateId,
-      },
-    );
+    if (mounted) {
+      context.push(
+        '/play',
+        extra: {'sessionKind': PlaySessionKind.infinitum, 'payload': payload},
+      );
+    }
   }
 
   @override
@@ -64,16 +63,12 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text(
-              l10n.hubInfinitum,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              settings.localeCode == 'id'
-                  ? 'Generator prosedural 9 primitif visual dengan solusi unik terverifikasi.'
-                  : 'Procedural generator across all 9 visual primitives with verified unique solutions.',
-              style: Theme.of(context).textTheme.bodyMedium,
+            FlorentineSectionHeader(
+              palette: p,
+              title: l10n.hubInfinitum,
+              subtitle: settings.localeCode == 'id'
+                  ? 'Generator prosedural 9 primitif visual bersambung.'
+                  : 'Continuous procedural generator across all 9 visual primitives.',
             ),
             const SizedBox(height: 16),
             _ModeCard(
@@ -141,19 +136,38 @@ class _ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        minTileHeight: 68,
-        leading: SvgPicture.asset(
-          iconAsset,
-          width: 28,
-          height: 28,
-          colorFilter: ColorFilter.mode(palette.accentPrimary, BlendMode.srcIn),
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: ManuscriptCard(
+        palette: palette,
+        showFlourish: true,
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            SvgPicture.asset(
+              iconAsset,
+              width: 28,
+              height: 28,
+              colorFilter: ColorFilter.mode(
+                palette.accentPrimary,
+                BlendMode.srcIn,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: palette.inkSecondary),
+          ],
         ),
-        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
-        trailing: Icon(Icons.chevron_right, color: palette.inkSecondary),
-        onTap: onTap,
       ),
     );
   }

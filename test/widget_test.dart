@@ -2,7 +2,10 @@ import 'package:da_vinci_sense/core/theme/app_theme.dart';
 import 'package:da_vinci_sense/data/db/app_database.dart';
 import 'package:da_vinci_sense/engine/sense_engine.dart';
 import 'package:da_vinci_sense/features/app_state/app_providers.dart';
+import 'package:da_vinci_sense/features/app_state/session_coordinator.dart';
+import 'package:da_vinci_sense/features/experiment_player/experiment_player_screen.dart';
 import 'package:da_vinci_sense/features/experiment_player/primitive_painter.dart';
+import 'package:da_vinci_sense/l10n/app_localizations.dart';
 import 'package:da_vinci_sense/main.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -76,4 +79,63 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
     }
   });
+
+  testWidgets(
+    'ExperimentPlayerScreen solves and advances to Next Experiment without popping',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'dvs_ftue': true});
+      final db = AppDatabase(NativeDatabase.memory());
+      const gen = ProceduralPuzzleGenerator();
+      final initial = gen.generate(
+        seed: 777,
+        tier: DifficultyTier.t2,
+        forcedTemplateId: 'tpl_num_poly_seq',
+      );
+      final payload = ActiveExperimentPayload(
+        puzzle: initial.puzzle,
+        entryPath: 'manual',
+        mode: 'chronicle',
+        codexId: 'codex_01',
+        codexSlot: 1,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ExperimentPlayerScreen(
+              sessionKind: PlaySessionKind.chronicle,
+              initialPayload: payload,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('1 / 50'), findsOneWidget);
+
+      // Tap the expected option card via Semantics label
+      final expectedId = initial.puzzle.solution.expectedOptionIds.first;
+      final expectedOpt = initial.puzzle.options.firstWhere(
+        (o) => o.optionId == expectedId,
+      );
+      await tester.tap(find.bySemanticsLabel(expectedOpt.label.en));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('Next Experiment'), findsOneWidget);
+      await tester.tap(find.text('Next Experiment'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('2 / 50'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await db.close();
+    },
+  );
 }

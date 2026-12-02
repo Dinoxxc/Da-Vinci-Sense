@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -6,9 +8,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
-import '../../engine/sense_engine.dart';
+import '../../core/widgets/florentine_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
+import '../app_state/session_coordinator.dart';
 
 class QuickPlayScreen extends ConsumerWidget {
   const QuickPlayScreen({super.key});
@@ -31,19 +34,14 @@ class QuickPlayScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.hubQuickPlay,
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        Text(
-                          l10n.tagline,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ],
+                    Expanded(
+                      child: FlorentineSectionHeader(
+                        palette: p,
+                        title: l10n.hubQuickPlay,
+                        subtitle: l10n.tagline,
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -53,7 +51,10 @@ class QuickPlayScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: p.bgSurface,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: p.borderHairline),
+                        border: Border.all(
+                          color: p.accentSecondary,
+                          width: 1.1,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -90,88 +91,69 @@ class QuickPlayScreen extends ConsumerWidget {
                   vertical: 8,
                 ),
                 child: packAsync.when(
-                  data: (repo) => Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            settings.localeCode == 'id'
-                                ? 'Eksperimen Pilihan Dinamis'
-                                : 'Dynamic Discovery Session',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            settings.localeCode == 'id'
-                                ? 'Pemilihan otomatis lintas 9 primitif visual dengan anti-ulang 15 episode.'
-                                : 'Auto-selected across 9 visual primitives with 15-episode anti-repeat.',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: FilledButton(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: p.accentPrimary,
-                                foregroundColor: p.brightness == Brightness.dark
-                                    ? const Color(0xFF12151C)
-                                    : Colors.white,
-                              ),
-                              onPressed: () async {
-                                await ref
+                  data: (repo) => ManuscriptCard(
+                    palette: p,
+                    showFlourish: true,
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          settings.localeCode == 'id'
+                              ? 'Sesi Penemuan Berkelanjutan'
+                              : 'Continuous Discovery Session',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          settings.localeCode == 'id'
+                              ? 'Pemilihan dinamis lintas 9 primitif visual dengan anti-ulang 15 episode.'
+                              : 'Dynamic selection across 9 visual primitives with 15-episode anti-repeat.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: p.accentPrimary,
+                              foregroundColor: p.brightness == Brightness.dark
+                                  ? const Color(0xFF12151C)
+                                  : Colors.white,
+                            ),
+                            onPressed: () async {
+                              unawaited(
+                                ref
                                     .read(audioControllerProvider)
-                                    .playSfx('sfx_page_turn.wav');
-                                final db = ref.read(databaseProvider);
-                                final engine = ref.read(senseEngineProvider);
-                                final recentRows = await db
-                                    .getRecentSelectionEpisodes();
-                                final recent = recentRows
-                                    .map(
-                                      (r) => SelectionEpisode(
-                                        puzzleId: r.puzzleId,
-                                        codexId: r.codexId,
-                                        primitive: VisualPrimitive.values
-                                            .firstWhere(
-                                              (v) => v.name == r.category,
-                                              orElse: () =>
-                                                  VisualPrimitive.geometry,
-                                            ),
-                                        tier: DifficultyTier
-                                            .values[(r.tier - 1).clamp(0, 9)],
-                                      ),
-                                    )
-                                    .toList();
-                                final next = engine.dynamicSelector.selectNext(
-                                  candidates: repo.puzzlePack.puzzles,
-                                  recentHistory: recent,
-                                  preferredTier: DifficultyTier.t2,
-                                  prng: SplitMix64(
-                                    DateTime.now().millisecondsSinceEpoch,
-                                  ),
+                                    .playSfx('sfx_page_turn.wav'),
+                              );
+                              final loader = SessionPuzzleLoader(
+                                engine: ref.read(senseEngineProvider),
+                                db: ref.read(databaseProvider),
+                                repo: repo,
+                              );
+                              final payload = await loader.loadNextQuickPlay(
+                                episodeCounter: 1,
+                              );
+                              if (context.mounted) {
+                                context.push(
+                                  '/play',
+                                  extra: {
+                                    'sessionKind': PlaySessionKind.quickPlay,
+                                    'payload': payload,
+                                  },
                                 );
-                                if (next != null && context.mounted) {
-                                  context.push(
-                                    '/play',
-                                    extra: {
-                                      'puzzle': next,
-                                      'entryPath': 'quick',
-                                      'mode': 'quick_play',
-                                    },
-                                  );
-                                }
-                              },
-                              child: Text(
-                                settings.localeCode == 'id'
-                                    ? 'Mulai Eksperimen'
-                                    : 'Begin Experiment',
-                              ),
+                              }
+                            },
+                            child: Text(
+                              settings.localeCode == 'id'
+                                  ? 'Mulai Eksperimen'
+                                  : 'Begin Experiment',
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   loading: () => const Center(
@@ -189,8 +171,8 @@ class QuickPlayScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Text(
                   settings.localeCode == 'id'
-                      ? 'Sampel 9 Primitif Visual (v1.1.0)'
-                      : '9 Visual Primitives Showcase (v1.1.0)',
+                      ? '9 Primitif Visual (v1.1.0)'
+                      : '9 Visual Primitives (v1.1.0)',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -203,41 +185,63 @@ class QuickPlayScreen extends ConsumerWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, idx) {
                     final puzzle = repo.puzzlePack.puzzles[idx];
-                    return Card(
-                      child: ListTile(
-                        minTileHeight: 56,
-                        title: Text(
-                          '${puzzle.primitive.name.toUpperCase()} · ${puzzle.tier.name.toUpperCase()}',
-                          style: TextStyle(
-                            fontFamily: 'JetBrainsMono',
-                            fontSize: 12,
-                            color: p.accentSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        subtitle: Text(
-                          puzzle.prompt.resolve(settings.localeCode),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                        trailing: Icon(
-                          Icons.chevron_right,
-                          color: p.inkSecondary,
-                        ),
-                        onTap: () {
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        unawaited(
                           ref
                               .read(audioControllerProvider)
-                              .playSfx('sfx_tap.wav');
-                          context.push(
-                            '/play',
-                            extra: {
-                              'puzzle': puzzle,
-                              'entryPath': 'manual',
-                              'mode': 'chronicle',
-                            },
-                          );
-                        },
+                              .playSfx('sfx_tap.wav'),
+                        );
+                        context.push(
+                          '/play',
+                          extra: {
+                            'sessionKind': PlaySessionKind.quickPlay,
+                            'payload': ActiveExperimentPayload(
+                              puzzle: puzzle,
+                              entryPath: 'manual',
+                              mode: 'chronicle',
+                            ),
+                          },
+                        );
+                      },
+                      child: ManuscriptCard(
+                        palette: p,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${puzzle.primitive.name.toUpperCase()} · ${puzzle.tier.name.toUpperCase()}',
+                                    style: TextStyle(
+                                      fontFamily: 'JetBrainsMono',
+                                      fontSize: 11.5,
+                                      color: p.accentSecondary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    puzzle.prompt.resolve(settings.localeCode),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(Icons.chevron_right, color: p.inkSecondary),
+                          ],
+                        ),
                       ),
                     );
                   },

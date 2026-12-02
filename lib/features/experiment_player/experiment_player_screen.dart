@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,25 +9,21 @@ import 'package:go_router/go_router.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
 import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
+import '../app_state/session_coordinator.dart';
 import 'primitive_painter.dart';
 
 class ExperimentPlayerScreen extends ConsumerStatefulWidget {
-  final PuzzleItem puzzle;
-  final String entryPath;
-  final String mode;
-  final String? canonicalSignature;
-  final String? templateId;
+  final PlaySessionKind sessionKind;
+  final ActiveExperimentPayload initialPayload;
 
   const ExperimentPlayerScreen({
     super.key,
-    required this.puzzle,
-    required this.entryPath,
-    required this.mode,
-    this.canonicalSignature,
-    this.templateId,
+    required this.sessionKind,
+    required this.initialPayload,
   });
 
   @override
@@ -35,19 +33,70 @@ class ExperimentPlayerScreen extends ConsumerStatefulWidget {
 
 class _ExperimentPlayerScreenState
     extends ConsumerState<ExperimentPlayerScreen> {
+  late ActiveExperimentPayload _payload;
   late ExperimentSessionState _session;
   final List<String> _selectedIds = [];
   String? _pendingDoubleTapId;
   bool _hintVisible = false;
   String? _feedbackBanner;
   bool _isCorrectFeedback = false;
-  late final DateTime _startedAt;
+  late DateTime _startedAt;
+  int _sessionStreak = 0;
+  int _episodeCounter = 1;
 
   @override
   void initState() {
     super.initState();
-    _session = ExperimentSessionState(puzzleId: widget.puzzle.id);
+    _payload = widget.initialPayload;
+    _resetForPayload(_payload);
+  }
+
+  void _resetForPayload(ActiveExperimentPayload next) {
+    _payload = next;
+    _session = ExperimentSessionState(puzzleId: next.puzzle.id);
+    _selectedIds.clear();
+    _pendingDoubleTapId = null;
+    _hintVisible = false;
+    _feedbackBanner = null;
+    _isCorrectFeedback = false;
     _startedAt = DateTime.now();
+  }
+
+  Future<void> _loadNextExperiment() async {
+    final repo = await ref.read(packRepositoryProvider.future);
+    final loader = SessionPuzzleLoader(
+      engine: ref.read(senseEngineProvider),
+      db: ref.read(databaseProvider),
+      repo: repo,
+    );
+    _episodeCounter++;
+
+    late ActiveExperimentPayload next;
+    switch (widget.sessionKind) {
+      case PlaySessionKind.chronicle:
+        final currentSlot = _payload.codexSlot ?? 1;
+        final nextSlot = currentSlot >= 50 ? 1 : currentSlot + 1;
+        next = loader.loadChronicleSlot(
+          codexId: _payload.codexId ?? 'codex_01',
+          slotIndex: nextSlot,
+        );
+        break;
+      case PlaySessionKind.quickPlay:
+        next = await loader.loadNextQuickPlay(episodeCounter: _episodeCounter);
+        break;
+      case PlaySessionKind.infinitum:
+        next = loader.loadNextInfinitum(
+          mode: _payload.mode,
+          episodeCounter: _episodeCounter,
+          tier: _payload.puzzle.tier,
+        );
+        break;
+    }
+
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
+    if (mounted) {
+      setState(() => _resetForPayload(next));
+    }
   }
 
   Future<void> _onOptionTap(String optionId) async {
@@ -55,7 +104,7 @@ class _ExperimentPlayerScreenState
 
     final audio = ref.read(audioControllerProvider);
     final engine = ref.read(senseEngineProvider);
-    final interaction = widget.puzzle.interaction;
+    final interaction = _payload.puzzle.interaction;
 
     if (interaction == InteractionType.singleTap) {
       await _evaluateSelection(engine, [optionId]);
@@ -66,7 +115,7 @@ class _ExperimentPlayerScreenState
       if (_pendingDoubleTapId == optionId) {
         await _evaluateSelection(engine, [optionId], doubleTapConfirmed: true);
       } else {
-        await audio.playSfx('sfx_select_first.wav');
+        unawaited(audio.playSfx('sfx_select_first.wav'));
         setState(() {
           _pendingDoubleTapId = optionId;
           _feedbackBanner = null;
@@ -75,15 +124,14 @@ class _ExperimentPlayerScreenState
       return;
     }
 
-    // sequential_pair
     if (_selectedIds.contains(optionId)) {
-      await audio.playSfx('sfx_deselect.wav');
+      unawaited(audio.playSfx('sfx_deselect.wav'));
       setState(() => _selectedIds.remove(optionId));
       return;
     }
     _selectedIds.add(optionId);
     if (_selectedIds.length < 2) {
-      await audio.playSfx('sfx_select_first.wav');
+      unawaited(audio.playSfx('sfx_select_first.wav'));
       setState(() {});
     } else {
       final pair = List<String>.from(_selectedIds);
@@ -100,16 +148,17 @@ class _ExperimentPlayerScreenState
     final audio = ref.read(audioControllerProvider);
     final settings = ref.read(appSettingsProvider);
     final res = engine.puzzleValidator.validateAnswer(
-      puzzle: widget.puzzle,
+      puzzle: _payload.puzzle,
       selectedOptionIds: selected,
       isDoubleTapConfirmed: doubleTapConfirmed,
     );
 
     if (res.isCorrect) {
       if (settings.hapticsEnabled) HapticFeedback.mediumImpact();
-      await audio.playSfx('sfx_correct.wav', duckBgm: true);
+      unawaited(audio.playSfx('sfx_correct.wav', duckBgm: true));
       setState(() {
         _session = _session.markSolved();
+        _sessionStreak++;
         _pendingDoubleTapId = null;
         _isCorrectFeedback = true;
         _feedbackBanner = settings.localeCode == 'id' ? 'Tepat!' : 'Solved!';
@@ -118,7 +167,7 @@ class _ExperimentPlayerScreenState
       if (mounted) _showExplanationSheet(wasSolved: true);
     } else {
       if (settings.hapticsEnabled) HapticFeedback.heavyImpact();
-      await audio.playSfx('sfx_wrong.wav');
+      unawaited(audio.playSfx('sfx_wrong.wav'));
       setState(() {
         _session = _session.recordWrongAttempt();
         _pendingDoubleTapId = null;
@@ -136,30 +185,30 @@ class _ExperimentPlayerScreenState
   }) async {
     final db = ref.read(databaseProvider);
     final now = DateTime.now().millisecondsSinceEpoch;
+    final codexNum = int.tryParse(_payload.puzzle.codexId.split('_').last) ?? 1;
     final elapsed = DateTime.now().difference(_startedAt).inMilliseconds;
-    final codexNum = int.tryParse(widget.puzzle.codexId.split('_').last) ?? 1;
 
-    if (widget.canonicalSignature != null) {
+    if (_payload.canonicalSignature != null) {
       await db.commitProceduralOutcome(
         profileId: 'local_default',
-        signature: widget.canonicalSignature!,
-        templateId: widget.templateId ?? 'procedural',
-        tier: widget.puzzle.tier.index + 1,
+        signature: _payload.canonicalSignature!,
+        templateId: _payload.templateId ?? 'procedural',
+        tier: _payload.puzzle.tier.index + 1,
         assisted: _hintVisible || revealed,
         dateUtc: DateTime.now().toUtc().toIso8601String().substring(0, 10),
         requestedInsight: isSolved && !revealed ? 10 : 0,
-        idempotencyKey: 'proc_${widget.canonicalSignature}_$now',
+        idempotencyKey: 'proc_${_payload.canonicalSignature}_$now',
         nowEpochMs: now,
       );
     } else {
       await db.commitStoryResolution(
         profileId: 'local_default',
-        attemptId: 'att_${widget.puzzle.id}_$now',
-        puzzleId: widget.puzzle.id,
-        act: widget.puzzle.act,
+        attemptId: 'att_${_payload.puzzle.id}_$now',
+        puzzleId: _payload.puzzle.id,
+        act: _payload.puzzle.act,
         codex: codexNum,
-        entryPath: widget.entryPath,
-        mode: widget.mode,
+        entryPath: _payload.entryPath,
+        mode: _payload.mode,
         result: isSolved
             ? (_hintVisible ? 'assisted' : 'independent')
             : 'unresolved',
@@ -168,22 +217,37 @@ class _ExperimentPlayerScreenState
         hintsUsed: _hintVisible ? 1 : 0,
         revealed: revealed,
         activeDurationMs: elapsed,
-        idempotencyKey: 'story_${widget.puzzle.id}',
+        idempotencyKey: 'story_${_payload.puzzle.id}',
         insightDelta: isSolved && !revealed ? 15 : 0,
-        xpEventId: 'xp_${widget.puzzle.id}',
+        xpEventId: 'xp_${_payload.puzzle.id}',
         xpDelta: isSolved && !revealed ? 25 : 0,
         nowEpochMs: now,
       );
+
+      if (_payload.codexId != null && _payload.codexSlot != null) {
+        await db.advanceCodexFrontier(
+          _payload.codexId!,
+          (_payload.codexSlot! + 1).clamp(1, 50),
+        );
+        if (isSolved && _payload.codexSlot == 50) {
+          await db.grantCodexSealIfComplete(
+            codexNum: codexNum,
+            codexId: _payload.codexId!,
+            sealId: 'symbol_knowledge_${codexNum.toString().padLeft(2, '0')}',
+            nowEpochMs: now,
+          );
+        }
+      }
     }
 
     await db.recordSelectionEpisode(
-      episodeId: 'ep_${widget.puzzle.id}_$now',
-      puzzleId: widget.puzzle.id,
-      codexId: widget.puzzle.codexId,
-      category: widget.puzzle.primitive.name,
-      mechanic: widget.puzzle.interaction.name,
-      templateId: widget.templateId ?? widget.puzzle.id,
-      tier: widget.puzzle.tier.index + 1,
+      episodeId: 'ep_${_payload.puzzle.id}_$now',
+      puzzleId: _payload.puzzle.id,
+      codexId: _payload.puzzle.codexId,
+      category: _payload.puzzle.primitive.name,
+      mechanic: _payload.puzzle.interaction.name,
+      templateId: _payload.templateId ?? _payload.puzzle.id,
+      tier: _payload.puzzle.tier.index + 1,
       outcome: isSolved ? 'solved' : 'skipped',
       closedAt: now,
     );
@@ -196,6 +260,9 @@ class _ExperimentPlayerScreenState
       context: context,
       isDismissible: false,
       backgroundColor: p.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -228,7 +295,7 @@ class _ExperimentPlayerScreenState
             ),
             const SizedBox(height: 12),
             Text(
-              widget.puzzle.explanation.resolve(settings.localeCode),
+              _payload.puzzle.explanation.resolve(settings.localeCode),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 20),
@@ -236,13 +303,38 @@ class _ExperimentPlayerScreenState
               width: double.infinity,
               height: 48,
               child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: p.accentPrimary),
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.accentPrimary,
+                  foregroundColor: p.brightness == Brightness.dark
+                      ? const Color(0xFF12151C)
+                      : Colors.white,
+                ),
+                onPressed: () async {
+                  Navigator.of(ctx).pop();
+                  await _loadNextExperiment();
+                },
+                child: Text(
+                  settings.localeCode == 'id'
+                      ? 'Eksperimen Berikutnya'
+                      : 'Next Experiment',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: TextButton(
                 onPressed: () {
                   Navigator.of(ctx).pop();
                   context.pop();
                 },
                 child: Text(
-                  settings.localeCode == 'id' ? 'Lanjutkan' : 'Continue',
+                  settings.localeCode == 'id'
+                      ? 'Kembali ke Hub'
+                      : 'Back to Hub',
+                  style: TextStyle(color: p.inkSecondary),
                 ),
               ),
             ),
@@ -257,6 +349,24 @@ class _ExperimentPlayerScreenState
     final settings = ref.watch(appSettingsProvider);
     final p = DvsPalette.of(settings.themeMode);
     final l10n = AppLocalizations.of(context)!;
+    final puzzle = _payload.puzzle;
+
+    final progressLabel = widget.sessionKind == PlaySessionKind.chronicle
+        ? '${_payload.codexSlot ?? 1} / 50'
+        : 'Streak $_sessionStreak';
+
+    final interactionHint = switch (puzzle.interaction) {
+      InteractionType.singleTap =>
+        settings.localeCode == 'id' ? '1 Ketukan' : 'Single Tap',
+      InteractionType.doubleTap =>
+        settings.localeCode == 'id'
+            ? 'Ketuk 2x Kartu yang Sama'
+            : 'Double Tap Same Card',
+      InteractionType.sequentialPair =>
+        settings.localeCode == 'id'
+            ? 'Pilih 2 Kartu Berurutan'
+            : 'Tap 2 Cards in Order',
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -264,47 +374,81 @@ class _ExperimentPlayerScreenState
         foregroundColor: p.inkPrimary,
         elevation: 0,
         title: Text(
-          '${widget.puzzle.primitive.name.toUpperCase()} · ${widget.puzzle.tier.name.toUpperCase()}',
-          style: const TextStyle(fontFamily: 'JetBrainsMono', fontSize: 14),
+          '${puzzle.primitive.name.toUpperCase()} · ${puzzle.tier.name.toUpperCase()}',
+          style: const TextStyle(fontFamily: 'JetBrainsMono', fontSize: 13),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: p.bgSurface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: p.accentSecondary, width: 1),
+                ),
+                child: Text(
+                  progressLabel,
+                  style: TextStyle(
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 12,
+                    color: p.inkPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: ParchmentBackdrop(
         mode: settings.themeMode,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  widget.puzzle.prompt.resolve(settings.localeCode),
+                  puzzle.prompt.resolve(settings.localeCode),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 6),
+                Text(
+                  interactionHint,
+                  style: TextStyle(
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 11.5,
+                    color: p.accentSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Semantics(
-                  label:
-                      'Puzzle visual canvas for ${widget.puzzle.primitive.name}',
+                  label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
                   child: SizedBox(
-                    height: 170,
+                    height: 162,
                     child: RepaintBoundary(
                       child: CustomPaint(
                         painter: PrimitiveCanvasPainter(
-                          puzzle: widget.puzzle,
+                          puzzle: puzzle,
                           palette: p,
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 if (_hintVisible)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        widget.puzzle.hint.resolve(settings.localeCode),
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                  ManuscriptCard(
+                    palette: p,
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      puzzle.hint.resolve(settings.localeCode),
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
                 if (_feedbackBanner != null)
@@ -322,38 +466,63 @@ class _ExperimentPlayerScreenState
                   ),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: ListView.separated(
-                    itemCount: widget.puzzle.options.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  child: GridView.builder(
+                    itemCount: puzzle.options.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 1.48,
+                        ),
                     itemBuilder: (context, idx) {
-                      final opt = widget.puzzle.options[idx];
+                      final opt = puzzle.options[idx];
+                      final seqIndex = _selectedIds.indexOf(opt.optionId);
                       final isPending =
-                          _pendingDoubleTapId == opt.optionId ||
-                          _selectedIds.contains(opt.optionId);
+                          _pendingDoubleTapId == opt.optionId || seqIndex >= 0;
                       return Semantics(
                         button: true,
                         label: opt.label.resolve(settings.localeCode),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 54),
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: isPending
-                                  ? p.accentSecondary.withValues(alpha: 0.16)
-                                  : p.bgSurface,
-                              side: BorderSide(
-                                color: isPending
-                                    ? p.accentSecondary
-                                    : p.borderHairline,
-                                width: isPending ? 2.0 : 1.2,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: () => _onOptionTap(opt.optionId),
-                            child: Text(
-                              opt.label.resolve(settings.localeCode),
-                              style: Theme.of(context).textTheme.bodyLarge,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => _onOptionTap(opt.optionId),
+                          child: ManuscriptCard(
+                            palette: p,
+                            highlighted: isPending,
+                            showFlourish: isPending,
+                            padding: const EdgeInsets.all(8),
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: RepaintBoundary(
+                                    child: CustomPaint(
+                                      painter: OptionTilePainter(
+                                        puzzle: puzzle,
+                                        option: opt,
+                                        palette: p,
+                                        localeCode: settings.localeCode,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (seqIndex >= 0)
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    child: CircleAvatar(
+                                      radius: 10,
+                                      backgroundColor: p.accentSecondary,
+                                      child: Text(
+                                        '${seqIndex + 1}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         ),
@@ -367,9 +536,11 @@ class _ExperimentPlayerScreenState
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () {
-                            ref
-                                .read(audioControllerProvider)
-                                .playSfx('sfx_hint_reveal.wav');
+                            unawaited(
+                              ref
+                                  .read(audioControllerProvider)
+                                  .playSfx('sfx_hint_reveal.wav'),
+                            );
                             setState(() => _hintVisible = true);
                           },
                           icon: SvgPicture.asset(
