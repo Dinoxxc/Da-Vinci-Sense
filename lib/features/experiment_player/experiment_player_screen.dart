@@ -305,24 +305,16 @@ class _ExperimentPlayerScreenState
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: p.accentPrimary,
-                  foregroundColor: p.brightness == Brightness.dark
-                      ? const Color(0xFF12151C)
-                      : Colors.white,
-                ),
+              child: FlorentineButton(
+                palette: p,
+                icon: Icons.arrow_forward_rounded,
+                label: settings.localeCode == 'id'
+                    ? 'Eksperimen Berikutnya'
+                    : 'Next Experiment',
                 onPressed: () async {
                   Navigator.of(ctx).pop();
                   await _loadNextExperiment();
                 },
-                child: Text(
-                  settings.localeCode == 'id'
-                      ? 'Eksperimen Berikutnya'
-                      : 'Next Experiment',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -433,13 +425,23 @@ class _ExperimentPlayerScreenState
                 const SizedBox(height: 12),
                 Semantics(
                   label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
-                  child: SizedBox(
-                    height: 162,
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: PrimitiveCanvasPainter(
-                          puzzle: puzzle,
-                          palette: p,
+                  child: ManuscriptCard(
+                    palette: p,
+                    showFlourish: true,
+                    padding: const EdgeInsets.all(10),
+                    child: SizedBox(
+                      height: 154,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        child: RepaintBoundary(
+                          key: ValueKey(puzzle.id),
+                          child: CustomPaint(
+                            size: Size.infinite,
+                            painter: PrimitiveCanvasPainter(
+                              puzzle: puzzle,
+                              palette: p,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -449,22 +451,60 @@ class _ExperimentPlayerScreenState
                 if (_hintVisible)
                   ManuscriptCard(
                     palette: p,
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      puzzle.hint.resolve(settings.localeCode),
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/ui/ui_hint.svg',
+                          width: 18,
+                          height: 18,
+                          colorFilter: ColorFilter.mode(
+                            p.accentSecondary,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            puzzle.hint.resolve(settings.localeCode),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 if (_feedbackBanner != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      _feedbackBanner!,
-                      style: TextStyle(
-                        color: _isCorrectFeedback
-                            ? p.stateCorrect
-                            : p.stateWrong,
-                        fontWeight: FontWeight.w600,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            (_isCorrectFeedback ? p.stateCorrect : p.stateWrong)
+                                .withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color:
+                              (_isCorrectFeedback
+                                      ? p.stateCorrect
+                                      : p.stateWrong)
+                                  .withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        _feedbackBanner!,
+                        style: TextStyle(
+                          color: _isCorrectFeedback
+                              ? p.stateCorrect
+                              : p.stateWrong,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

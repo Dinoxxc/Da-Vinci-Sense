@@ -34,10 +34,11 @@ class ChronicleScreen extends ConsumerWidget {
             children: [
               FlorentineSectionHeader(
                 palette: p,
+                eyebrow: 'CHRONICLE · 3 ACTS · 21 CODICES',
                 title: l10n.hubChronicle,
                 subtitle: settings.localeCode == 'id'
-                    ? '3 Babak · 21 Kodeks (50 Eksperimen/Kodeks) · F-07'
-                    : '3 Acts · 21 Codices (50 Experiments/Codex) · F-07',
+                    ? '3 Babak · 21 Kodeks (50 Eksperimen/Kodeks)'
+                    : '3 Acts · 21 Codices (50 Experiments/Codex)',
               ),
               const SizedBox(height: 16),
               for (final act in [1, 2, 3]) ...[
@@ -127,11 +128,21 @@ class _ActSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          actTitles[act] ?? 'Act $act',
-          style: Theme.of(context).textTheme.titleLarge,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                actTitles[act] ?? 'Act $act',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            Text(
+              'ACT ${toRoman(act)} · $solvesCount SOLVES',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         for (final codex in codices)
           Builder(
             builder: (context) {
@@ -143,34 +154,25 @@ class _ActSection extends StatelessWidget {
               );
 
               final isLocked = state == CodexAvailabilityState.locked;
-              final iconAsset = isLocked
-                  ? 'assets/ui/ui_lock.svg'
-                  : 'assets/ui/ui_chronicle.svg';
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: isLocked ? null : () => onTapCodex(codex),
+                child: Opacity(
+                  opacity: isLocked ? 0.65 : 1.0,
                   child: ManuscriptCard(
                     palette: palette,
                     showFlourish: !isLocked,
+                    onTap: isLocked ? null : () => onTapCodex(codex),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 12,
+                      vertical: 14,
                     ),
                     child: Row(
                       children: [
-                        SvgPicture.asset(
-                          iconAsset,
-                          width: 24,
-                          height: 24,
-                          colorFilter: ColorFilter.mode(
-                            isLocked
-                                ? palette.inkSecondary
-                                : palette.accentPrimary,
-                            BlendMode.srcIn,
-                          ),
+                        RomanBadge(
+                          palette: palette,
+                          numeral: toRoman(codex.order as int),
+                          active: !isLocked,
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -185,19 +187,29 @@ class _ActSection extends StatelessWidget {
                               Text(
                                 isLocked
                                     ? (localeCode == 'id'
-                                          ? 'Terkunci (Buka via F-07)'
-                                          : 'Locked (Unlock via F-07)')
-                                    : '50 Experiments',
+                                          ? 'Terkunci — Selesaikan Kodeks sebelumnya'
+                                          : 'Locked — Advance milestone unlocks')
+                                    : (localeCode == 'id'
+                                          ? '50 Eksperimen Deduksi'
+                                          : '50 Deduction Experiments'),
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),
                             ],
                           ),
                         ),
-                        if (!isLocked)
-                          Icon(
-                            Icons.play_arrow_rounded,
-                            color: palette.accentPrimary,
+                        SvgPicture.asset(
+                          isLocked
+                              ? 'assets/ui/ui_lock.svg'
+                              : 'assets/ui/ui_chronicle.svg',
+                          width: 20,
+                          height: 20,
+                          colorFilter: ColorFilter.mode(
+                            isLocked
+                                ? palette.inkSecondary
+                                : palette.accentSecondary,
+                            BlendMode.srcIn,
                           ),
+                        ),
                       ],
                     ),
                   ),

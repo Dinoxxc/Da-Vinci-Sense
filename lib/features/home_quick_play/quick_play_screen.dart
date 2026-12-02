@@ -16,6 +16,18 @@ import '../app_state/session_coordinator.dart';
 class QuickPlayScreen extends ConsumerWidget {
   const QuickPlayScreen({super.key});
 
+  String _atelierGreeting(String localeCode) {
+    final hour = DateTime.now().hour;
+    if (localeCode == 'id') {
+      if (hour < 11) return 'PAGI DI ATELIER · OBSERVE';
+      if (hour < 17) return 'SIANG DI ATELIER · THINK';
+      return 'MALAM DI ATELIER · DISCOVER';
+    }
+    if (hour < 12) return 'MORNING IN THE ATELIER';
+    if (hour < 18) return 'AFTERNOON IN THE ATELIER';
+    return 'QUIET EVENING IN THE ATELIER';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsProvider);
@@ -39,46 +51,16 @@ class QuickPlayScreen extends ConsumerWidget {
                     Expanded(
                       child: FlorentineSectionHeader(
                         palette: p,
+                        eyebrow: _atelierGreeting(settings.localeCode),
                         title: l10n.hubQuickPlay,
                         subtitle: l10n.tagline,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: p.bgSurface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: p.accentSecondary,
-                          width: 1.1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          SvgPicture.asset(
-                            'assets/ui/ui_hint.svg',
-                            width: 18,
-                            height: 18,
-                            colorFilter: ColorFilter.mode(
-                              p.accentSecondary,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${balanceAsync.value ?? 0} ${l10n.currencyInsight}',
-                            style: TextStyle(
-                              fontFamily: 'JetBrainsMono',
-                              fontWeight: FontWeight.w500,
-                              color: p.inkPrimary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
+                    const SizedBox(width: 12),
+                    InsightPill(
+                      palette: p,
+                      balance: balanceAsync.value ?? 0,
+                      currencyLabel: l10n.currencyInsight,
                     ),
                   ],
                 ),
@@ -93,65 +75,84 @@ class QuickPlayScreen extends ConsumerWidget {
                 child: packAsync.when(
                   data: (repo) => ManuscriptCard(
                     palette: p,
+                    highlighted: true,
                     showFlourish: true,
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    padding: const EdgeInsets.all(20),
+                    child: Stack(
                       children: [
-                        Text(
-                          settings.localeCode == 'id'
-                              ? 'Sesi Penemuan Berkelanjutan'
-                              : 'Continuous Discovery Session',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          settings.localeCode == 'id'
-                              ? 'Pemilihan dinamis lintas 9 primitif visual dengan anti-ulang 15 episode.'
-                              : 'Dynamic selection across 9 visual primitives with 15-episode anti-repeat.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: p.accentPrimary,
-                              foregroundColor: p.brightness == Brightness.dark
-                                  ? const Color(0xFF12151C)
-                                  : Colors.white,
-                            ),
-                            onPressed: () async {
-                              unawaited(
-                                ref
-                                    .read(audioControllerProvider)
-                                    .playSfx('sfx_page_turn.wav'),
-                              );
-                              final loader = SessionPuzzleLoader(
-                                engine: ref.read(senseEngineProvider),
-                                db: ref.read(databaseProvider),
-                                repo: repo,
-                              );
-                              final payload = await loader.loadNextQuickPlay(
-                                episodeCounter: 1,
-                              );
-                              if (context.mounted) {
-                                context.push(
-                                  '/play',
-                                  extra: {
-                                    'sessionKind': PlaySessionKind.quickPlay,
-                                    'payload': payload,
-                                  },
-                                );
-                              }
-                            },
-                            child: Text(
-                              settings.localeCode == 'id'
-                                  ? 'Mulai Eksperimen'
-                                  : 'Begin Experiment',
+                        Positioned(
+                          right: -12,
+                          bottom: -8,
+                          child: IgnorePointer(
+                            child: Opacity(
+                              opacity: 0.07,
+                              child: SvgPicture.asset(
+                                'assets/branding/logo_sigil.svg',
+                                width: 112,
+                                height: 112,
+                              ),
                             ),
                           ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              settings.localeCode == 'id'
+                                  ? 'SESI PENEMUAN UTAMA'
+                                  : 'PRIMARY DISCOVERY SESSION',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              settings.localeCode == 'id'
+                                  ? 'Sesi Penemuan Berkelanjutan'
+                                  : 'Continuous Discovery Session',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              settings.localeCode == 'id'
+                                  ? 'Pemilihan dinamis lintas 9 primitif visual dengan anti-ulang 15 episode.'
+                                  : 'Dynamic selection across 9 visual primitives with 15-episode anti-repeat.',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 18),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FlorentineButton(
+                                palette: p,
+                                icon: Icons.explore_outlined,
+                                label: settings.localeCode == 'id'
+                                    ? 'Mulai Eksperimen'
+                                    : 'Begin Experiment',
+                                onPressed: () async {
+                                  unawaited(
+                                    ref
+                                        .read(audioControllerProvider)
+                                        .playSfx('sfx_page_turn.wav'),
+                                  );
+                                  final loader = SessionPuzzleLoader(
+                                    engine: ref.read(senseEngineProvider),
+                                    db: ref.read(databaseProvider),
+                                    repo: repo,
+                                  );
+                                  final payload = await loader
+                                      .loadNextQuickPlay(episodeCounter: 1);
+                                  if (context.mounted) {
+                                    context.push(
+                                      '/play',
+                                      extra: {
+                                        'sessionKind':
+                                            PlaySessionKind.quickPlay,
+                                        'payload': payload,
+                                      },
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

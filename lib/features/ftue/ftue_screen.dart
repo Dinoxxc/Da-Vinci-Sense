@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/florentine_widgets.dart';
 import '../../l10n/app_localizations.dart';
 
 class FtueScreen extends ConsumerWidget {
@@ -39,19 +40,34 @@ class FtueScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Column(
                   children: [
-                    SvgPicture.asset(
-                      'assets/branding/logo_sigil.svg',
-                      width: 112,
-                      height: 112,
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: p.bgSurface.withValues(alpha: 0.7),
+                        border: Border.all(
+                          color: p.accentSecondary.withValues(alpha: 0.65),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/branding/logo_sigil.svg',
+                        width: 92,
+                        height: 92,
+                      ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 22),
+                    Text(
+                      'CODEX PRIMA · ATELIER',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 6),
                     Text(
                       l10n.appName,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontSize: 34, letterSpacing: 0.6),
+                      style: Theme.of(context).textTheme.displayLarge,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Text(
                       l10n.tagline,
                       textAlign: TextAlign.center,
@@ -63,7 +79,11 @@ class FtueScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
                     SvgPicture.asset(
                       'assets/ui/ornament_editorial_divider.svg',
-                      width: 180,
+                      width: 170,
+                      colorFilter: ColorFilter.mode(
+                        p.accentSecondary.withValues(alpha: 0.8),
+                        BlendMode.srcIn,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     Text(
@@ -77,17 +97,12 @@ class FtueScreen extends ConsumerWidget {
                 ),
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: p.accentPrimary,
-                      foregroundColor: p.brightness == Brightness.dark
-                          ? const Color(0xFF12151C)
-                          : Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                  child: FlorentineButton(
+                    palette: p,
+                    label: settings.localeCode == 'id'
+                        ? 'Masuk ke Atelier'
+                        : 'Enter the Atelier',
+                    icon: Icons.auto_awesome_outlined,
                     onPressed: () async {
                       unawaited(
                         ref
@@ -106,15 +121,6 @@ class FtueScreen extends ConsumerWidget {
                         context.go('/quick-play');
                       }
                     },
-                    child: Text(
-                      settings.localeCode == 'id'
-                          ? 'Masuk ke Atelier'
-                          : 'Enter the Atelier',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
-                    ),
                   ),
                 ),
               ],

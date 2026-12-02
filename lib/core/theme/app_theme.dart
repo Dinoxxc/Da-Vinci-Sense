@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 enum AppThemeMode {
@@ -202,35 +204,53 @@ class AppTheme {
       fontFamily: 'Inter',
       dividerColor: p.borderHairline,
       textTheme: TextTheme(
+        displayLarge: TextStyle(
+          fontFamily: 'CormorantGaramond',
+          fontWeight: FontWeight.w700,
+          color: p.inkPrimary,
+          fontSize: 34,
+          height: 1.12,
+          letterSpacing: -0.3,
+        ),
         headlineMedium: TextStyle(
           fontFamily: 'CormorantGaramond',
           fontWeight: FontWeight.w700,
           color: p.inkPrimary,
           fontSize: 28,
+          height: 1.15,
         ),
         titleLarge: TextStyle(
           fontFamily: 'CormorantGaramond',
           fontWeight: FontWeight.w600,
           color: p.inkPrimary,
           fontSize: 22,
+          height: 1.2,
         ),
         titleMedium: TextStyle(
           fontFamily: 'Inter',
           fontWeight: FontWeight.w600,
           color: p.inkPrimary,
-          fontSize: 16,
+          fontSize: 15.5,
+          letterSpacing: 0.1,
         ),
         bodyLarge: TextStyle(
           fontFamily: 'Inter',
           color: p.inkPrimary,
           fontSize: 15,
-          height: 1.4,
+          height: 1.45,
         ),
         bodyMedium: TextStyle(
           fontFamily: 'Inter',
           color: p.inkSecondary,
           fontSize: 13.5,
-          height: 1.35,
+          height: 1.4,
+        ),
+        labelSmall: TextStyle(
+          fontFamily: 'JetBrainsMono',
+          fontWeight: FontWeight.w500,
+          color: p.accentSecondary,
+          fontSize: 10.5,
+          letterSpacing: 1.6,
         ),
       ),
       cardTheme: CardThemeData(
@@ -245,25 +265,55 @@ class AppTheme {
   }
 }
 
-/// Subtle tiled parchment texture wrapped in a RepaintBoundary for 60 fps.
+/// Aged-vellum parchment backdrop with organic paper patina, Vitruvian drafting hairlines,
+/// and slow-drifting golden dust motes wrapped in RepaintBoundary.
 class ParchmentBackdrop extends StatelessWidget {
   final AppThemeMode mode;
   final Widget child;
+  final bool enableParticles;
 
-  const ParchmentBackdrop({super.key, required this.mode, required this.child});
+  const ParchmentBackdrop({
+    super.key,
+    required this.mode,
+    required this.child,
+    this.enableParticles = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     final p = DvsPalette.of(mode);
-    final grainOpacity = mode == AppThemeMode.monochrome ? 0.0 : 0.22;
+    final isMono = mode == AppThemeMode.monochrome;
+    final grainOpacity = isMono
+        ? 0.0
+        : (p.brightness == Brightness.dark ? 0.16 : 0.28);
+    final draftingOpacity = isMono ? 0.03 : 0.06;
+    final edgeTint = p.brightness == Brightness.dark
+        ? Colors.black.withValues(alpha: 0.32)
+        : const Color(0xFF9C7A47).withValues(alpha: isMono ? 0.04 : 0.16);
+
     return Stack(
       children: [
         Positioned.fill(
           child: RepaintBoundary(
-            child: ColoredBox(
-              color: p.bgCanvas,
-              child: grainOpacity > 0
-                  ? Opacity(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.bgCanvas,
+                gradient: RadialGradient(
+                  center: const Alignment(0.0, -0.18),
+                  radius: 1.08,
+                  colors: [
+                    p.bgCanvas,
+                    Color.lerp(p.bgCanvas, p.bgSurface, 0.55) ?? p.bgCanvas,
+                    Color.lerp(p.bgSurface, edgeTint, 0.55) ?? p.bgSurface,
+                  ],
+                  stops: const [0.0, 0.68, 1.0],
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (grainOpacity > 0)
+                    Opacity(
                       opacity: grainOpacity,
                       child: Image.asset(
                         'assets/textures/parchment_grain_256.png',
@@ -271,13 +321,262 @@ class ParchmentBackdrop extends StatelessWidget {
                         fit: BoxFit.none,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
-                    )
-                  : const SizedBox.shrink(),
+                    ),
+                  CustomPaint(
+                    painter: _AgedVellumPatinaPainter(
+                      fiberColor: p.inkSecondary.withValues(
+                        alpha: isMono ? 0.0 : 0.045,
+                      ),
+                      speckColor: p.accentSecondary.withValues(
+                        alpha: isMono ? 0.0 : 0.085,
+                      ),
+                      edgeShadowColor: edgeTint,
+                    ),
+                  ),
+                  CustomPaint(
+                    painter: _DraftingBackdropPainter(
+                      lineColor: p.inkSecondary.withValues(
+                        alpha: draftingOpacity,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
+        if (enableParticles && !isMono)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: FloatingParticlesOverlay(
+                  primaryColor: p.accentSecondary,
+                  secondaryColor: p.accentPrimary,
+                ),
+              ),
+            ),
+          ),
         child,
       ],
     );
+  }
+}
+
+class _AgedVellumPatinaPainter extends CustomPainter {
+  final Color fiberColor;
+  final Color speckColor;
+  final Color edgeShadowColor;
+
+  const _AgedVellumPatinaPainter({
+    required this.fiberColor,
+    required this.speckColor,
+    required this.edgeShadowColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Subtle aged-edge vignette burn around the perimeter of the sheet.
+    final edgeRect = Offset.zero & size;
+    final edgePaint = Paint()
+      ..shader = RadialGradient(
+        center: Alignment.center,
+        radius: 0.92,
+        colors: [Colors.transparent, edgeShadowColor],
+        stops: const [0.58, 1.0],
+      ).createShader(edgeRect);
+    canvas.drawRect(edgeRect, edgePaint);
+
+    if (fiberColor.a == 0 && speckColor.a == 0) return;
+
+    final rng = math.Random(1519); // Deterministic Da Vinci year seed.
+    final fiberPaint = Paint()
+      ..color = fiberColor
+      ..strokeWidth = 0.7
+      ..style = PaintingStyle.stroke;
+
+    // Fine organic vellum fibers.
+    for (var i = 0; i < 42; i++) {
+      final x = rng.nextDouble() * size.width;
+      final y = rng.nextDouble() * size.height;
+      final len = 8.0 + rng.nextDouble() * 18.0;
+      final angle = rng.nextDouble() * math.pi;
+      final dx = math.cos(angle) * len;
+      final dy = math.sin(angle) * len;
+      canvas.drawLine(Offset(x, y), Offset(x + dx, y + dy), fiberPaint);
+    }
+
+    // Subtle aged foxing specks.
+    final speckPaint = Paint()..color = speckColor;
+    for (var i = 0; i < 36; i++) {
+      final x = rng.nextDouble() * size.width;
+      final y = rng.nextDouble() * size.height;
+      final r = 0.6 + rng.nextDouble() * 1.4;
+      canvas.drawCircle(Offset(x, y), r, speckPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AgedVellumPatinaPainter oldDelegate) {
+    return oldDelegate.fiberColor != fiberColor ||
+        oldDelegate.speckColor != speckColor ||
+        oldDelegate.edgeShadowColor != edgeShadowColor;
+  }
+}
+
+/// Gentle floating golden dust motes / parchment embers at 60fps.
+class FloatingParticlesOverlay extends StatefulWidget {
+  final Color primaryColor;
+  final Color secondaryColor;
+
+  const FloatingParticlesOverlay({
+    super.key,
+    required this.primaryColor,
+    required this.secondaryColor,
+  });
+
+  @override
+  State<FloatingParticlesOverlay> createState() =>
+      _FloatingParticlesOverlayState();
+}
+
+class _FloatingParticlesOverlayState extends State<FloatingParticlesOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final List<_MoteSpec> _motes;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 22),
+    )..repeat();
+    final rng = math.Random(1452);
+    _motes = List.generate(22, (i) {
+      return _MoteSpec(
+        xFraction: rng.nextDouble(),
+        yOffset: rng.nextDouble(),
+        speed: 0.45 + rng.nextDouble() * 0.85,
+        radius: 1.1 + rng.nextDouble() * 2.1,
+        swayAmp: 0.015 + rng.nextDouble() * 0.03,
+        phase: rng.nextDouble() * math.pi * 2,
+        useSecondary: i % 4 == 0,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return CustomPaint(
+          painter: _ParticlesPainter(
+            progress: _controller.value,
+            motes: _motes,
+            primaryColor: widget.primaryColor,
+            secondaryColor: widget.secondaryColor,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MoteSpec {
+  final double xFraction;
+  final double yOffset;
+  final double speed;
+  final double radius;
+  final double swayAmp;
+  final double phase;
+  final bool useSecondary;
+
+  const _MoteSpec({
+    required this.xFraction,
+    required this.yOffset,
+    required this.speed,
+    required this.radius,
+    required this.swayAmp,
+    required this.phase,
+    required this.useSecondary,
+  });
+}
+
+class _ParticlesPainter extends CustomPainter {
+  final double progress;
+  final List<_MoteSpec> motes;
+  final Color primaryColor;
+  final Color secondaryColor;
+
+  const _ParticlesPainter({
+    required this.progress,
+    required this.motes,
+    required this.primaryColor,
+    required this.secondaryColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final m in motes) {
+      final life = (progress * m.speed + m.yOffset) % 1.0;
+      final alpha = math.sin(life * math.pi).clamp(0.0, 1.0);
+      if (alpha <= 0.02) continue;
+
+      final y = (1.0 - life) * size.height;
+      final sway = math.sin(life * math.pi * 3 + m.phase) * m.swayAmp;
+      final x = ((m.xFraction + sway) * size.width).clamp(0.0, size.width);
+      final baseColor = m.useSecondary ? secondaryColor : primaryColor;
+
+      final haloPaint = Paint()
+        ..color = baseColor.withValues(alpha: alpha * 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      canvas.drawCircle(Offset(x, y), m.radius * 2.1, haloPaint);
+
+      final corePaint = Paint()
+        ..color = baseColor.withValues(alpha: alpha * 0.52);
+      canvas.drawCircle(Offset(x, y), m.radius, corePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ParticlesPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.secondaryColor != secondaryColor;
+  }
+}
+
+class _DraftingBackdropPainter extends CustomPainter {
+  final Color lineColor;
+
+  const _DraftingBackdropPainter({required this.lineColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = lineColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+
+    final cx = size.width * 0.5;
+    final cy = size.height * 0.34;
+    final r = size.width * 0.42;
+
+    canvas.drawCircle(Offset(cx, cy), r, paint);
+    canvas.drawCircle(Offset(cx, cy), r * 0.618, paint);
+    canvas.drawLine(Offset(cx, 0), Offset(cx, size.height), paint);
+    canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DraftingBackdropPainter oldDelegate) {
+    return oldDelegate.lineColor != lineColor;
   }
 }

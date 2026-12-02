@@ -88,6 +88,7 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
           children: [
             FlorentineSectionHeader(
               palette: p,
+              eyebrow: 'PROCEDURAL ENGINE · 9 PRIMITIVES',
               title: l10n.hubInfinitum,
               subtitle: settings.localeCode == 'id'
                   ? 'Generator prosedural 9 primitif visual bersambung.'
@@ -158,24 +159,48 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen> {
             const SizedBox(height: 20),
             FlorentineSectionHeader(
               palette: p,
+              eyebrow: 'THE GRAND TRIAD · AD-FREE',
               title: 'Final Enigma',
               subtitle: settings.localeCode == 'id'
                   ? 'Tiga tahap penutup agung, 100% bebas iklan.'
                   : 'Three-stage grand finale, 100% ad-free.',
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             ManuscriptCard(
               palette: p,
+              highlighted: true,
               showFlourish: true,
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
                   for (final stage in [1, 2, 3]) ...[
-                    if (stage > 1) const SizedBox(width: 8),
+                    if (stage > 1) const SizedBox(width: 10),
                     Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => _launchFinalEnigma(stage),
-                        child: Text('Stage $stage'),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _launchFinalEnigma(stage),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          decoration: BoxDecoration(
+                            color: p.bgCanvas.withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: p.accentSecondary.withValues(alpha: 0.65),
+                              width: 1.0,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              RomanBadge(palette: p, numeral: toRoman(stage)),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Stage $stage',
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(fontSize: 13.5),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -206,38 +231,52 @@ class _ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
+    return ManuscriptCard(
+      palette: palette,
+      showFlourish: true,
       onTap: onTap,
-      child: ManuscriptCard(
-        palette: palette,
-        showFlourish: true,
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            SvgPicture.asset(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: palette.accentPrimary.withValues(alpha: 0.10),
+              border: Border.all(
+                color: palette.accentSecondary.withValues(alpha: 0.55),
+                width: 1.0,
+              ),
+            ),
+            child: SvgPicture.asset(
               iconAsset,
-              width: 28,
-              height: 28,
+              width: 22,
+              height: 22,
               colorFilter: ColorFilter.mode(
                 palette.accentPrimary,
                 BlendMode.srcIn,
               ),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
-                ],
-              ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 3),
+                Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+              ],
             ),
-            Icon(Icons.chevron_right, color: palette.inkSecondary),
-          ],
-        ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios,
+            size: 14,
+            color: palette.accentSecondary,
+          ),
+        ],
       ),
     );
   }

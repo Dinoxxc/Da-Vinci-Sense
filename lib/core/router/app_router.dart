@@ -19,16 +19,23 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: ftueDone ? '/quick-play' : '/ftue',
     routes: [
-      GoRoute(path: '/ftue', builder: (_, _) => const FtueScreen()),
+      GoRoute(
+        path: '/ftue',
+        pageBuilder: (context, state) =>
+            _florentineTransition(state, const FtueScreen()),
+      ),
       GoRoute(
         path: '/play',
-        builder: (_, state) {
+        pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
-          return ExperimentPlayerScreen(
-            sessionKind:
-                extra['sessionKind'] as PlaySessionKind? ??
-                PlaySessionKind.quickPlay,
-            initialPayload: extra['payload'] as ActiveExperimentPayload,
+          return _florentineTransition(
+            state,
+            ExperimentPlayerScreen(
+              sessionKind:
+                  extra['sessionKind'] as PlaySessionKind? ??
+                  PlaySessionKind.quickPlay,
+              initialPayload: extra['payload'] as ActiveExperimentPayload,
+            ),
           );
         },
       ),
@@ -97,12 +104,24 @@ class _FourHubShell extends ConsumerWidget {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: p.bgSurface,
-          border: Border(top: BorderSide(color: p.accentSecondary, width: 1.0)),
+          border: Border(
+            top: BorderSide(
+              color: p.accentSecondary.withValues(alpha: 0.7),
+              width: 1.0,
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: p.inkPrimary.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
+            ),
+          ],
         ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 62,
+            height: 64,
             child: Row(
               children: [
                 for (var i = 0; i < items.length; i++)
@@ -112,10 +131,11 @@ class _FourHubShell extends ConsumerWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            width: 24,
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: shell.currentIndex == i ? 28 : 0,
                             height: 2.5,
-                            margin: const EdgeInsets.only(bottom: 5),
+                            margin: const EdgeInsets.only(bottom: 6),
                             decoration: BoxDecoration(
                               color: shell.currentIndex == i
                                   ? p.accentSecondary
@@ -140,7 +160,9 @@ class _FourHubShell extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
+                              fontFamily: 'Inter',
                               fontSize: 11,
+                              letterSpacing: 0.2,
                               fontWeight: shell.currentIndex == i
                                   ? FontWeight.w600
                                   : FontWeight.w400,
@@ -160,4 +182,32 @@ class _FourHubShell extends ConsumerWidget {
       ),
     );
   }
+}
+
+CustomTransitionPage<void> _florentineTransition(
+  GoRouterState state,
+  Widget child,
+) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 240),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.03),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
 }

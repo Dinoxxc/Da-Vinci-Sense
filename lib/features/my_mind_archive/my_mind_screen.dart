@@ -37,6 +37,7 @@ class MyMindScreen extends ConsumerWidget {
           children: [
             FlorentineSectionHeader(
               palette: p,
+              eyebrow: 'GEOMETRIA MENTIS · ARCHIVE',
               title: l10n.hubMyMind,
               subtitle: l10n.geometriaMentis,
             ),
@@ -57,63 +58,75 @@ class MyMindScreen extends ConsumerWidget {
 
                 return ManuscriptCard(
                   palette: p,
+                  highlighted: true,
                   showFlourish: true,
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SvgPicture.asset(
-                        'assets/ui/ui_my_mind.svg',
-                        width: 48,
-                        height: 48,
-                        colorFilter: ColorFilter.mode(
-                          p.accentSecondary,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.geometriaMentis,
-                              style: TextStyle(
-                                fontFamily: 'JetBrainsMono',
-                                fontSize: 11,
+                      Row(
+                        children: [
+                          Container(
+                            width: 54,
+                            height: 54,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: p.bgCanvas.withValues(alpha: 0.7),
+                              border: Border.all(
                                 color: p.accentSecondary,
+                                width: 1.2,
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              title,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              settings.localeCode == 'id'
-                                  ? '24 kepribadian setara tanpa skor numerik atau peringkat.'
-                                  : '24 equal qualitative identities with zero numerical scores.',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 10),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: OutlinedButton.icon(
-                                onPressed: () => _showShareCardDialog(
-                                  context,
-                                  p: p,
-                                  identityTitle: title,
-                                  isIndonesian: settings.localeCode == 'id',
-                                ),
-                                icon: const Icon(Icons.ios_share, size: 16),
-                                label: Text(
-                                  settings.localeCode == 'id'
-                                      ? 'Pratinjau Kartu Bagikan'
-                                      : 'Share Card Preview',
-                                ),
+                            child: SvgPicture.asset(
+                              'assets/ui/ui_my_mind.svg',
+                              width: 30,
+                              height: 30,
+                              colorFilter: ColorFilter.mode(
+                                p.accentSecondary,
+                                BlendMode.srcIn,
                               ),
                             ),
-                          ],
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.geometriaMentis.toUpperCase(),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  title,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        settings.localeCode == 'id'
+                            ? '24 kepribadian setara tanpa skor numerik atau peringkat.'
+                            : '24 equal qualitative identities with zero numerical scores.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      FlorentineButton(
+                        palette: p,
+                        filled: false,
+                        icon: Icons.ios_share,
+                        label: settings.localeCode == 'id'
+                            ? 'Pratinjau Kartu Bagikan'
+                            : 'Share Card Preview',
+                        onPressed: () => _showShareCardDialog(
+                          context,
+                          p: p,
+                          identityTitle: title,
+                          isIndonesian: settings.localeCode == 'id',
                         ),
                       ),
                     ],
@@ -184,19 +197,45 @@ class MyMindScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          settings.localeCode == 'id'
-                              ? 'Manuskrip Hilang (21 Fragmen)'
-                              : 'The Lost Manuscript (21 Fragments)',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                settings.localeCode == 'id'
+                                    ? 'Manuskrip Hilang'
+                                    : 'The Lost Manuscript',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            Text(
+                              '${grantedSeals.where((s) => s.startsWith('symbol_knowledge_')).length} / 21',
+                              style: TextStyle(
+                                fontFamily: 'JetBrainsMono',
+                                fontSize: 12.5,
+                                color: p.accentSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${grantedSeals.where((s) => s.startsWith('symbol_knowledge_')).length} / 21',
-                          style: TextStyle(
-                            fontFamily: 'JetBrainsMono',
-                            fontSize: 13,
-                            color: p.accentSecondary,
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value:
+                                grantedSeals
+                                    .where(
+                                      (s) => s.startsWith('symbol_knowledge_'),
+                                    )
+                                    .length /
+                                21.0,
+                            minHeight: 5,
+                            backgroundColor: p.borderHairline.withValues(
+                              alpha: 0.4,
+                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              p.accentSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -226,26 +265,33 @@ class MyMindScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final mode in AppThemeMode.values)
-                        ChoiceChip(
-                          label: Text(_themeLabel(mode)),
-                          selected: settings.themeMode == mode,
-                          onSelected: (_) {
-                            unawaited(
-                              ref
-                                  .read(audioControllerProvider)
-                                  .playSfx('sfx_switch_toggle.wav'),
-                            );
-                            ref
-                                .read(appSettingsProvider.notifier)
-                                .setTheme(mode);
-                          },
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: AppThemeMode.values.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 1.45,
                         ),
-                    ],
+                    itemBuilder: (context, idx) {
+                      final mode = AppThemeMode.values[idx];
+                      return AtelierSwatchCard(
+                        mode: mode,
+                        activePalette: p,
+                        selected: settings.themeMode == mode,
+                        onTap: () {
+                          unawaited(
+                            ref
+                                .read(audioControllerProvider)
+                                .playSfx('sfx_switch_toggle.wav'),
+                          );
+                          ref.read(appSettingsProvider.notifier).setTheme(mode);
+                        },
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -309,11 +355,6 @@ class MyMindScreen extends ConsumerWidget {
     );
   }
 
-  String _themeLabel(AppThemeMode mode) {
-    final name = mode.name;
-    return name[0].toUpperCase() + name.substring(1);
-  }
-
   void _showShareCardDialog(
     BuildContext context, {
     required DvsPalette p,
@@ -323,43 +364,62 @@ class MyMindScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: p.bgSurface,
+        backgroundColor: p.bgCanvas,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.accentSecondary, width: 1.2),
+        ),
         title: Text(
           isIndonesian
               ? 'Kartu Identitas (Bebas Spoiler)'
               : 'Spoiler-Free Share Card',
+          style: Theme.of(context).textTheme.titleLarge,
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
-              'assets/ui/ui_my_mind.svg',
-              width: 56,
-              height: 56,
-              colorFilter: ColorFilter.mode(p.accentSecondary, BlendMode.srcIn),
+        content: AspectRatio(
+          aspectRatio: 4 / 5,
+          child: ManuscriptCard(
+            palette: p,
+            highlighted: true,
+            showFlourish: true,
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SvgPicture.asset(
+                  'assets/branding/logo_sigil.svg',
+                  width: 64,
+                  height: 64,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'GEOMETRIA MENTIS',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  identityTitle,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                SvgPicture.asset(
+                  'assets/ui/ornament_editorial_divider.svg',
+                  width: 120,
+                  colorFilter: ColorFilter.mode(
+                    p.accentSecondary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Observe. Think. Discover.',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontStyle: FontStyle.italic),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              'GEOMETRIA MENTIS',
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
-                fontSize: 11,
-                color: p.accentSecondary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              identityTitle,
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Observe. Think. Discover.',
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
+          ),
         ),
         actions: [
           TextButton(
