@@ -9,7 +9,7 @@
 ---
 
 ## 1. Domain Authority & Cross-Document Boundaries
-- **Owned by PDD:** Puzzle JSON schema, 5 visual primitives, template portfolio (`12` at G0 → `240` at G4), `T1`–`T10` calibration, `dimension_weights`, and *unique-solution solver* (`G-06`).
+- **Owned by PDD:** Puzzle JSON schema, 9 visual primitives, template portfolio (`12` at G0 → `240` at G4), `T1`–`T10` calibration, `dimension_weights`, and *unique-solution solver* (`G-06`).
 - **Delegated:** Progression/unlock rules belong to `GDD`; runtime Dart execution belongs to `TDD`; visual hex/typography tokens belong to `GDS`.
 
 ## 2. Formal Puzzle Taxonomy Glossary

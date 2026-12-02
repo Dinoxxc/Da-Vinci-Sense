@@ -216,6 +216,178 @@
         "non_color_differentiator": true,
         "min_touch_dp": 48
       }
+    },
+    {
+      "id": "story_a1_c06_001",
+      "act": 1,
+      "codex_id": "codex_06",
+      "tier": "T3",
+      "primitive": "symbols",
+      "interaction": "single_tap",
+      "seed": 600412,
+      "prompt": {
+        "en": "Three astronomical emblems advance from Crescent to Zenith. Which fourth emblem completes the cycle?",
+        "id": "Tiga lambang astronomi bergerak dari Sabit ke Puncak. Lambang keempat manakah yang melengkapi siklus?"
+      },
+      "hint": {
+        "en": "Count the ray points around each celestial emblem: 2, 4, 6, ...",
+        "id": "Hitung jumlah sinar pada tiap lambang langit: 2, 4, 6, ..."
+      },
+      "explanation": {
+        "en": "Each emblem gains two symmetrical rays per stage (2 -> 4 -> 6 -> 8).",
+        "id": "Setiap lambang bertambah dua sinar simetris per tahap (2 -> 4 -> 6 -> 8)."
+      },
+      "canvas_spec": {
+        "layout": "sequence_row",
+        "elements": [
+          { "symbol": "star_rays", "rays": 2 },
+          { "symbol": "star_rays", "rays": 4 },
+          { "symbol": "star_rays", "rays": 6 },
+          { "symbol": "slot_missing" }
+        ]
+      },
+      "options": [
+        { "option_id": "sym_8", "label": { "en": "8-Ray Compass", "id": "Kompas 8 Sinar" }, "shape_token": "rays_8" },
+        { "option_id": "sym_5", "label": { "en": "5-Ray Star", "id": "Bintang 5 Sinar" }, "shape_token": "rays_5" },
+        { "option_id": "sym_4", "label": { "en": "4-Ray Cross", "id": "Silang 4 Sinar" }, "shape_token": "rays_4" },
+        { "option_id": "sym_10", "label": { "en": "10-Ray Crown", "id": "Mahkota 10 Sinar" }, "shape_token": "rays_10" }
+      ],
+      "solution": {
+        "expected_option_ids": ["sym_8"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a1_c07_001",
+      "act": 1,
+      "codex_id": "codex_07",
+      "tier": "T4",
+      "primitive": "graphs",
+      "interaction": "single_tap",
+      "seed": 700319,
+      "prompt": {
+        "en": "Three meshed clockwork gears turn in alternating directions. If Gear A turns clockwise, how does Gear C turn?",
+        "id": "Tiga roda gigi mekanis saling bertautan. Jika Roda A berputar searah jarum jam, ke mana arah Roda C?"
+      },
+      "hint": {
+        "en": "Adjacent meshed gears always reverse direction: CW -> CCW -> ?",
+        "id": "Roda gigi yang bertautan selalu berbalik arah: Searah -> Berlawanan -> ?"
+      },
+      "explanation": {
+        "en": "Gear A (CW) drives Gear B (CCW), which drives Gear C back to Clockwise.",
+        "id": "Roda A (Searah) memutar Roda B (Berlawanan), lalu Roda C kembali Searah jarum jam."
+      },
+      "canvas_spec": {
+        "layout": "sequence_row",
+        "elements": [
+          { "node": "Gear A", "dir": "cw" },
+          { "node": "Gear B", "dir": "unknown" },
+          { "node": "Gear C", "dir": "target" }
+        ]
+      },
+      "options": [
+        { "option_id": "dir_cw", "label": { "en": "Clockwise", "id": "Searah Jarum Jam" }, "shape_token": "arrow_cw" },
+        { "option_id": "dir_ccw", "label": { "en": "Counter-Clockwise", "id": "Berlawanan Jarum Jam" }, "shape_token": "arrow_ccw" },
+        { "option_id": "dir_lock", "label": { "en": "Locked", "id": "Terkunci" }, "shape_token": "gear_lock" },
+        { "option_id": "dir_alt", "label": { "en": "Oscillating", "id": "Bolak-Balik" }, "shape_token": "arrow_alt" }
+      ],
+      "solution": {
+        "expected_option_ids": ["dir_cw"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a2_c08_001",
+      "act": 2,
+      "codex_id": "codex_08",
+      "tier": "T4",
+      "primitive": "scales",
+      "interaction": "single_tap",
+      "seed": 800251,
+      "prompt": {
+        "en": "The left pan holds 2 Gold Ingots (9 each). Which counterweight balances the scale?",
+        "id": "Piringan kiri menahan 2 Batang Emas (masing-masing 9). Penyeimbang manakah yang membuat neraca setimbang?"
+      },
+      "hint": {
+        "en": "Left total is 18. Check the right pan's existing 6-unit weight plus the missing piece.",
+        "id": "Total kiri adalah 18. Piringan kanan sudah berisi beban 6; cari kekurangannya."
+      },
+      "explanation": {
+        "en": "Left pan = 2 x 9 = 18. Right pan already holds 6, so 18 - 6 = 12 restores equilibrium.",
+        "id": "Kiri = 2 x 9 = 18. Kanan sudah berisi 6, maka 18 - 6 = 12 untuk setimbang."
+      },
+      "canvas_spec": {
+        "layout": "dual_compare",
+        "elements": [
+          { "pan": "left", "weights": [9, 9] },
+          { "pan": "right", "weights": [6, "?"] }
+        ]
+      },
+      "options": [
+        { "option_id": "wt_12", "label": { "en": "12", "id": "12" }, "shape_token": "weight_12" },
+        { "option_id": "wt_9", "label": { "en": "9", "id": "9" }, "shape_token": "weight_9" },
+        { "option_id": "wt_15", "label": { "en": "15", "id": "15" }, "shape_token": "weight_15" },
+        { "option_id": "wt_6", "label": { "en": "6", "id": "6" }, "shape_token": "weight_6" }
+      ],
+      "solution": {
+        "expected_option_ids": ["wt_12"],
+        "order_sensitive": false,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
+    },
+    {
+      "id": "story_a2_c09_001",
+      "act": 2,
+      "codex_id": "codex_09",
+      "tier": "T4",
+      "primitive": "rhythm",
+      "interaction": "sequential_pair",
+      "seed": 900187,
+      "prompt": {
+        "en": "The chime motif struck Bell I then Bell III. Tap the exact two bells in order to echo the cadence.",
+        "id": "Motif lonceng berbunyi pada Lonceng I lalu Lonceng III. Ketuk dua lonceng yang tepat secara berurutan."
+      },
+      "hint": {
+        "en": "First tap Bell I, then tap Bell III.",
+        "id": "Ketuk Lonceng I terlebih dahulu, lalu Lonceng III."
+      },
+      "explanation": {
+        "en": "Echoing the positional cadence in sequence (I -> III) completes the memory phrase.",
+        "id": "Mengulang urutan posisi bunyi (I -> III) melengkapi frasa memori."
+      },
+      "canvas_spec": {
+        "layout": "sequence_row",
+        "elements": ["I", "II", "III", "IV"]
+      },
+      "options": [
+        { "option_id": "bell_1", "label": { "en": "Bell I", "id": "Lonceng I" }, "shape_token": "bell_1" },
+        { "option_id": "bell_2", "label": { "en": "Bell II", "id": "Lonceng II" }, "shape_token": "bell_2" },
+        { "option_id": "bell_3", "label": { "en": "Bell III", "id": "Lonceng III" }, "shape_token": "bell_3" },
+        { "option_id": "bell_4", "label": { "en": "Bell IV", "id": "Lonceng IV" }, "shape_token": "bell_4" }
+      ],
+      "solution": {
+        "expected_option_ids": ["bell_1", "bell_3"],
+        "order_sensitive": true,
+        "unique_solution_verified": true
+      },
+      "accessibility": {
+        "non_color_differentiator": true,
+        "min_touch_dp": 48
+      }
     }
   ]
 }

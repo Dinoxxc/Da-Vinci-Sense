@@ -19,7 +19,7 @@ Measurable requirements for implementation and QA verification:
 | `FR-001` | `P0` | Onboarding | Optional intro/tips skippable; locale and flow saved; three story IDs | Offline resume; no automatic solve grant; no mandatory account, payment, or ad. |
 | `FR-002` | `P0` | Session resume | Persist frontier, exploration, completion, pending attempt separately; shared campaign | Exact active puzzle and attempts restored; no reroll or duplicate grant. |
 | `FR-003` | `P0` | Content load | Read bundled versioned pack | Invalid pack produces safe error without crash or data loss. |
-| `FR-004` | `P0` | Puzzle render | Render `5` primitives and adaptive layout | Zero clipping across device matrix. |
+| `FR-004` | `P0` | Puzzle render | Render `9` primitives and adaptive layout | Zero clipping across device matrix. |
 | `FR-005` | `P0` | Input | Single tap / double tap / two sequential selections | Valid gesture is never double-processed. |
 | `FR-006` | `P0` | Answer validator | Validate by rule/ID | Correct solution -> solved; otherwise -> retry. |
 | `FR-007` | `P0` | Feedback | Correct/wrong accompanied by visual and text | Never relies on color alone; wrong answer never deducts balance. |

@@ -20,7 +20,7 @@ void main() {
         personalitiesJson: mindJson,
       );
 
-      expect(repo.puzzlePack.puzzles.length, equals(5));
+      expect(repo.puzzlePack.puzzles.length, equals(9));
       expect(repo.codices.length, equals(21));
       expect(repo.getCodicesForAct(1).length, equals(7));
       expect(repo.getCodicesForAct(2).length, equals(7));

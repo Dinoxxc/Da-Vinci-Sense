@@ -34,13 +34,27 @@ class ResolutionCommitResult {
     KnowledgeSeals,
     MindIdentityHistories,
     AdLedgers,
+    SelectionHistories,
   ],
 )
 class AppDatabase extends _$AppDatabase {
+  static const int dailyProceduralInsightCap = 100;
+
   AppDatabase(super.e);
 
   @override
   int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (Migrator m) async {
+      await m.createAll();
+    },
+    beforeOpen: (OpeningDetails details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement('PRAGMA journal_mode = WAL');
+    },
+  );
 
   /// Ensures default local profile and wallet exist atomically.
   Future<void> ensureLocalProfile({
@@ -253,5 +267,229 @@ class AppDatabase extends _$AppDatabase {
         eligibleCodicesInAct: eligibleCodices,
       );
     });
+  }
+
+  /// Atomic, idempotent wallet mutation for non-story sources (hints, ads, milestones).
+  Future<int> applyWalletTransaction({
+    required String profileId,
+    required String idempotencyKey,
+    required int delta,
+    required String source,
+    required String referenceId,
+    required int nowEpochMs,
+  }) async {
+    if (idempotencyKey.trim().isEmpty) {
+      throw ArgumentError.value(
+        idempotencyKey,
+        'idempotencyKey',
+        'Must not be empty',
+      );
+    }
+    return transaction(() async {
+      await ensureLocalProfile(profileId: profileId, nowEpochMs: nowEpochMs);
+      final wallet = await (select(
+        insightWallets,
+      )..where((t) => t.profileId.equals(profileId))).getSingle();
+
+      if (delta == 0) return wallet.balance;
+
+      final existingTx =
+          await (select(insightTransactions)
+                ..where((t) => t.idempotencyKey.equals(idempotencyKey)))
+              .getSingleOrNull();
+      if (existingTx != null) return wallet.balance;
+
+      final nextBalance = wallet.balance + delta;
+      if (nextBalance < 0) {
+        throw StateError(
+          'Insufficient Insight balance: ${wallet.balance} for delta $delta',
+        );
+      }
+
+      await into(insightTransactions).insert(
+        InsightTransactionsCompanion.insert(
+          transactionId: 'tx_$idempotencyKey',
+          idempotencyKey: idempotencyKey,
+          delta: delta,
+          source: source,
+          referenceId: referenceId,
+          createdAt: nowEpochMs,
+        ),
+      );
+      await (update(
+        insightWallets,
+      )..where((t) => t.profileId.equals(profileId))).write(
+        InsightWalletsCompanion(
+          balance: Value(nextBalance),
+          updatedAt: Value(nowEpochMs),
+        ),
+      );
+      return nextBalance;
+    });
+  }
+
+  /// Records a procedural outcome (Infinitum / Zen / Brain Madness) and enforces
+  /// the 100 Insight / UTC day cap atomically via idx_proc_date_reward.
+  Future<int> commitProceduralOutcome({
+    required String profileId,
+    required String signature,
+    required String templateId,
+    required int tier,
+    required bool assisted,
+    required String dateUtc,
+    required int requestedInsight,
+    required String idempotencyKey,
+    required int nowEpochMs,
+  }) async {
+    return transaction(() async {
+      await ensureLocalProfile(profileId: profileId, nowEpochMs: nowEpochMs);
+
+      final existingOutcome = await (select(
+        proceduralOutcomes,
+      )..where((t) => t.signature.equals(signature))).getSingleOrNull();
+      if (existingOutcome != null) {
+        return 0;
+      }
+
+      final todayRows =
+          await (select(proceduralOutcomes)..where(
+                (t) =>
+                    t.dateUtc.equals(dateUtc) &
+                    t.rewardGranted.isBiggerThanValue(0),
+              ))
+              .get();
+      final usedToday = todayRows.fold<int>(0, (s, r) => s + r.rewardGranted);
+      final remaining = dailyProceduralInsightCap - usedToday;
+      final granted = requestedInsight <= 0 || remaining <= 0
+          ? 0
+          : (requestedInsight > remaining ? remaining : requestedInsight);
+
+      await into(proceduralOutcomes).insert(
+        ProceduralOutcomesCompanion.insert(
+          signature: signature,
+          templateId: templateId,
+          tier: tier,
+          assisted: Value(assisted),
+          dateUtc: dateUtc,
+          rewardGranted: granted,
+          createdAt: nowEpochMs,
+        ),
+      );
+
+      if (granted > 0) {
+        await applyWalletTransaction(
+          profileId: profileId,
+          idempotencyKey: idempotencyKey,
+          delta: granted,
+          source: 'procedural',
+          referenceId: signature,
+          nowEpochMs: nowEpochMs,
+        );
+      }
+      return granted;
+    });
+  }
+
+  /// Grants a Knowledge Seal if [codexNum] has >= [requiredSolves] valid solves.
+  Future<bool> grantCodexSealIfComplete({
+    required int codexNum,
+    required String codexId,
+    required String sealId,
+    required int nowEpochMs,
+    int requiredSolves = 50,
+  }) async {
+    return transaction(() async {
+      final existingSeal = await (select(
+        knowledgeSeals,
+      )..where((t) => t.codexId.equals(codexId))).getSingleOrNull();
+      if (existingSeal != null) return false;
+
+      final solvedRows =
+          await (select(levelProgresses)..where(
+                (t) =>
+                    t.codex.equals(codexNum) &
+                    t.status.isNotValue('unresolved') &
+                    t.revealed.equals(false),
+              ))
+              .get();
+      if (solvedRows.length < requiredSolves) return false;
+
+      await into(knowledgeSeals).insert(
+        KnowledgeSealsCompanion.insert(
+          codexId: codexId,
+          sealId: sealId,
+          grantedAt: nowEpochMs,
+        ),
+      );
+      return true;
+    });
+  }
+
+  Future<void> saveIdentitySnapshot({
+    required String snapshotId,
+    required String typeId,
+    required String orientation,
+    required String tendencyJson,
+    required String performanceJson,
+    required String evidenceCountsJson,
+    required int checkpoint,
+    required int nowEpochMs,
+  }) async {
+    await into(mindIdentityHistories).insertOnConflictUpdate(
+      MindIdentityHistoriesCompanion.insert(
+        snapshotId: snapshotId,
+        typeId: typeId,
+        orientation: orientation,
+        tendencyJson: tendencyJson,
+        performanceJson: performanceJson,
+        evidenceCountsJson: evidenceCountsJson,
+        checkpoint: checkpoint,
+        createdAt: nowEpochMs,
+      ),
+    );
+  }
+
+  Future<MindIdentityHistory?> getLatestIdentitySnapshot() async {
+    final rows =
+        await (select(mindIdentityHistories)
+              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+              ..limit(1))
+            .get();
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<void> recordSelectionEpisode({
+    required String episodeId,
+    required String puzzleId,
+    required String codexId,
+    required String category,
+    required String mechanic,
+    required String templateId,
+    required int tier,
+    required String outcome,
+    required int closedAt,
+  }) async {
+    await into(selectionHistories).insertOnConflictUpdate(
+      SelectionHistoriesCompanion.insert(
+        episodeId: episodeId,
+        puzzleId: puzzleId,
+        codexId: codexId,
+        category: category,
+        mechanic: mechanic,
+        templateId: templateId,
+        tier: tier,
+        outcome: outcome,
+        closedAt: closedAt,
+      ),
+    );
+  }
+
+  Future<List<SelectionHistory>> getRecentSelectionEpisodes({
+    int limit = 15,
+  }) async {
+    return (select(selectionHistories)
+          ..orderBy([(t) => OrderingTerm.desc(t.closedAt)])
+          ..limit(limit))
+        .get();
   }
 }

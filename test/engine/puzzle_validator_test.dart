@@ -15,10 +15,10 @@ void main() {
     });
 
     test(
-      'loads all 5 canonical primitives with structural & a11y validity',
+      'loads all 9 canonical primitives with structural & a11y validity',
       () {
         expect(pack.schemaVersion, equals('1.0.0'));
-        expect(pack.puzzles.length, equals(5));
+        expect(pack.puzzles.length, equals(9));
         expect(
           pack.puzzles.map((p) => p.primitive).toSet(),
           equals(VisualPrimitive.values.toSet()),

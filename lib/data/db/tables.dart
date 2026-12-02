@@ -206,3 +206,22 @@ class AdLedgers extends Table {
   @override
   Set<Column> get primaryKey => {actionId};
 }
+
+@TableIndex(name: 'idx_sh_closed_at', columns: {#closedAt})
+class SelectionHistories extends Table {
+  @override
+  String get tableName => 'selection_history';
+
+  TextColumn get episodeId => text().named('episode_id')();
+  TextColumn get puzzleId => text().named('puzzle_id')();
+  TextColumn get codexId => text().named('codex_id')();
+  TextColumn get category => text()();
+  TextColumn get mechanic => text()();
+  TextColumn get templateId => text().named('template_id')();
+  IntColumn get tier => integer()();
+  TextColumn get outcome => text()();
+  IntColumn get closedAt => integer().named('closed_at')();
+
+  @override
+  Set<Column> get primaryKey => {episodeId};
+}
