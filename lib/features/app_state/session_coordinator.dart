@@ -29,12 +29,12 @@ class ActiveExperimentPayload {
 class SessionPuzzleLoader {
   final SenseEngine engine;
   final AppDatabase db;
-  final BundledPackRepository repo;
+  final BundledPackRepository? repo;
 
   const SessionPuzzleLoader({
     required this.engine,
     required this.db,
-    required this.repo,
+    this.repo,
   });
 
   ActiveExperimentPayload loadChronicleSlot({
@@ -42,8 +42,8 @@ class SessionPuzzleLoader {
     required int slotIndex,
   }) {
     final codexNum = int.tryParse(codexId.split('_').last) ?? 1;
-    if (slotIndex == 1) {
-      final curated = repo.puzzlePack.puzzles
+    if (slotIndex == 1 && repo != null) {
+      final curated = repo!.puzzlePack.puzzles
           .where((p) => p.codexId == codexId)
           .toList();
       if (curated.isNotEmpty) {
@@ -104,7 +104,7 @@ class SessionPuzzleLoader {
   }) async {
     final recentRows = await db.getRecentSelectionEpisodes();
     final recentIds = recentRows.map((r) => r.puzzleId).toSet();
-    final unplayedCurated = repo.puzzlePack.puzzles
+    final unplayedCurated = (repo?.puzzlePack.puzzles ?? const <PuzzleItem>[])
         .where((p) => !recentIds.contains(p.id))
         .toList();
 

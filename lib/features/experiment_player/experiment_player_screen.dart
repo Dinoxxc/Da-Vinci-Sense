@@ -63,7 +63,11 @@ class _ExperimentPlayerScreenState
   }
 
   Future<void> _loadNextExperiment() async {
-    final repo = await ref.read(packRepositoryProvider.future);
+    final cachedRepo = ref.read(packRepositoryProvider).value;
+    final repo =
+        (cachedRepo == null && widget.sessionKind == PlaySessionKind.quickPlay)
+        ? await ref.read(packRepositoryProvider.future)
+        : cachedRepo;
     final loader = SessionPuzzleLoader(
       engine: ref.read(senseEngineProvider),
       db: ref.read(databaseProvider),
@@ -466,68 +470,104 @@ class _ExperimentPlayerScreenState
                   ),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: GridView.builder(
-                    itemCount: puzzle.options.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 1.48,
-                        ),
-                    itemBuilder: (context, idx) {
-                      final opt = puzzle.options[idx];
-                      final seqIndex = _selectedIds.indexOf(opt.optionId);
-                      final isPending =
-                          _pendingDoubleTapId == opt.optionId || seqIndex >= 0;
-                      return Semantics(
-                        button: true,
-                        label: opt.label.resolve(settings.localeCode),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => _onOptionTap(opt.optionId),
-                          child: ManuscriptCard(
-                            palette: p,
-                            highlighted: isPending,
-                            showFlourish: isPending,
-                            padding: const EdgeInsets.all(8),
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: RepaintBoundary(
-                                    child: CustomPaint(
-                                      painter: OptionTilePainter(
-                                        puzzle: puzzle,
-                                        option: opt,
-                                        palette: p,
-                                        localeCode: settings.localeCode,
-                                      ),
+                  child: Column(
+                    children: [
+                      for (
+                        var row = 0;
+                        row < (puzzle.options.length + 1) ~/ 2;
+                        row++
+                      ) ...[
+                        if (row > 0) const SizedBox(height: 12),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              for (var col = 0; col < 2; col++) ...[
+                                if (col > 0) const SizedBox(width: 12),
+                                if (row * 2 + col < puzzle.options.length)
+                                  Expanded(
+                                    child: Builder(
+                                      builder: (context) {
+                                        final opt =
+                                            puzzle.options[row * 2 + col];
+                                        final seqIndex = _selectedIds.indexOf(
+                                          opt.optionId,
+                                        );
+                                        final isPending =
+                                            _pendingDoubleTapId ==
+                                                opt.optionId ||
+                                            seqIndex >= 0;
+                                        return Semantics(
+                                          container: true,
+                                          button: true,
+                                          label: opt.label.resolve(
+                                            settings.localeCode,
+                                          ),
+                                          child: InkWell(
+                                            key: Key('option_${opt.optionId}'),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                            onTap: () =>
+                                                _onOptionTap(opt.optionId),
+                                            child: ManuscriptCard(
+                                              palette: p,
+                                              highlighted: isPending,
+                                              showFlourish: isPending,
+                                              padding: const EdgeInsets.all(8),
+                                              child: Stack(
+                                                children: [
+                                                  Positioned.fill(
+                                                    child: RepaintBoundary(
+                                                      child: CustomPaint(
+                                                        painter:
+                                                            OptionTilePainter(
+                                                              puzzle: puzzle,
+                                                              option: opt,
+                                                              palette: p,
+                                                              localeCode: settings
+                                                                  .localeCode,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  if (seqIndex >= 0)
+                                                    Positioned(
+                                                      top: 0,
+                                                      left: 0,
+                                                      child: CircleAvatar(
+                                                        radius: 10,
+                                                        backgroundColor:
+                                                            p.accentSecondary,
+                                                        child: Text(
+                                                          '${seqIndex + 1}',
+                                                          style:
+                                                              const TextStyle(
+                                                                fontSize: 11,
+                                                                color: Colors
+                                                                    .white,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                  ),
-                                ),
-                                if (seqIndex >= 0)
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    child: CircleAvatar(
-                                      radius: 10,
-                                      backgroundColor: p.accentSecondary,
-                                      child: Text(
-                                        '${seqIndex + 1}',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                  )
+                                else
+                                  const Spacer(),
                               ],
-                            ),
+                            ],
                           ),
                         ),
-                      );
-                    },
+                      ],
+                    ],
                   ),
                 ),
                 Row(

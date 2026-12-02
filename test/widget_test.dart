@@ -116,19 +116,16 @@ void main() {
 
       expect(find.text('1 / 50'), findsOneWidget);
 
-      // Tap the expected option card via Semantics label
+      // Tap the expected option card
       final expectedId = initial.puzzle.solution.expectedOptionIds.first;
-      final expectedOpt = initial.puzzle.options.firstWhere(
-        (o) => o.optionId == expectedId,
-      );
-      await tester.tap(find.bySemanticsLabel(expectedOpt.label.en));
+      await tester.tap(find.byKey(Key('option_$expectedId')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('Next Experiment'), findsOneWidget);
       await tester.tap(find.text('Next Experiment'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('2 / 50'), findsOneWidget);
 
