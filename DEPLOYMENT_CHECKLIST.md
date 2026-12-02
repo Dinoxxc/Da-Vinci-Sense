@@ -46,21 +46,21 @@
 - [x] Implement `BundledPackRepository` to load and validate `assets/puzzles/` JSON packs and registries.
 - [x] Write automated in-memory SQLite tests verifying transaction atomicity, force-close/replay idempotency, WAL mode, `100/UTC day` procedural cap, seals, identity snapshots, and selection history.
 - [x] Expand *Sense Engine* (`v1.1.0`) with `9` Visual Primitives, `DynamicSelector` (`F-01`–`F-06`), dynamic Codex recommendations, `ProceduralPuzzleGenerator` (`9/9` primitives) + `UniqueSolutionSolver`, and `27`-category (`432` template) roadmap (`25/25` tests passing).
-- [ ] Merge `feat/phase2-drift-data` -> `staging`, push `origin/staging`, and delete `feat/phase2-drift-data`.
+- [x] Merge `feat/phase2-drift-data` -> `staging`, push `origin/staging`, and delete `feat/phase2-drift-data`.
 
 ---
 
-## Phase 3: Core UI, Audio, & Playable Vertical Slice (`Gate G0`) `[Pending]`
+## Phase 3: Core UI, Audio, & Playable Vertical Slice (`Gate G0`) `[In Review]`
 
-- [ ] Create working branch `feat/phase3-vertical-slice` from `staging`.
-- [ ] Add `flutter_riverpod`, `go_router`, `flutter_svg`, `audioplayers`, and `shared_preferences`.
+- [x] Create working branch `feat/phase3-vertical-slice` from `staging`.
+- [x] Add `flutter_riverpod`, `go_router`, `flutter_svg`, `audioplayers`, and `shared_preferences`.
 - [ ] Accept Android SDK licenses (`flutter doctor --android-licenses`) and verify device deployment (`flutter run`).
-- [ ] Implement `lib/core/theme/` for *Renaissance* (`#F7F4EC` default), *Nocturne*, and *Monochrome*, with `parchment_grain_256.png` subtle texture and SIL OFL fonts (`1.3x` font-scale safe).
-- [ ] Implement `lib/core/audio/` controller for seamless `.ogg` BGM looping and `.wav` SFX playback with independent BGM/SFX toggles persisted in `SharedPreferences`.
-- [ ] Implement `GoRouter` navigation and **Four-Hub** shell (`Quick Play`, `Chronicle`, `Infinitum & Trials`, `My Mind & Archive`) within `360 x 800 dp` portrait reference frame.
-- [ ] Implement `experiment_player/` using `CustomPainter` + explicit hit-testing (`>= 48 x 48 dp`) supporting all `9` visual primitives and `1–2 tap` interactions (`singleTap`, `doubleTap`, `sequentialPair`), plus Free Hint, Emergency Skip, and post-solve Explanation sheet.
-- [ ] Implement `FTUE` onboarding flow (`100%` ad-free) and `My Mind` view consuming `MindIdentityViewDto` (zero raw scores, percentages, or IQ claims).
-- [ ] Verify playable APK on Android emulator/device, run full test suite, merge to `staging`, push, and clean up working branch.
+- [x] Implement `lib/core/theme/` for *Renaissance* (`#F7F4EC` default), *Nocturne*, and *Monochrome*, with `parchment_grain_256.png` subtle texture and SIL OFL fonts (`1.3x` font-scale safe).
+- [x] Implement `lib/core/audio/` controller for seamless `.ogg` BGM looping and `.wav` SFX playback with independent BGM/SFX toggles persisted in `SharedPreferences` and automatic BGM ducking.
+- [x] Implement `GoRouter` navigation and **Four-Hub** shell (`Quick Play`, `Chronicle`, `Infinitum & Trials`, `My Mind & Archive`) within `360 x 800 dp` portrait reference frame.
+- [x] Implement `experiment_player/` using `CustomPainter` + explicit hit-testing (`>= 48 x 48 dp`) supporting all `9` visual primitives and `1–2 tap` interactions (`singleTap`, `doubleTap`, `sequentialPair`), plus Free Hint, Emergency Skip, and post-solve Explanation sheet.
+- [x] Implement `FTUE` onboarding flow (`100%` ad-free) and `My Mind` view consuming `MindIdentityViewDto` (zero raw scores, percentages, or IQ claims).
+- [ ] Verify playable APK on Android emulator/device, run full test suite (`26/26` tests passing), merge to `staging`, push, and clean up working branch.
 
 ---
 
