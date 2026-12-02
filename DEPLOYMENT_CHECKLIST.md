@@ -23,7 +23,7 @@
 
 ---
 
-## Phase 1: Project Bootstrap & *Sense Engine* (Pure Dart) `[In Review]`
+## Phase 1: Project Bootstrap & *Sense Engine* (Pure Dart) `[Completed]`
 
 - [x] Create working branch `feat/phase1-sense-engine` from `staging`.
 - [x] Scaffold Android-first Flutter project (`pubspec.yaml`, `l10n.yaml`, `lib/l10n/app_en.arb`, `lib/l10n/app_id.arb`, `android/`).
@@ -33,18 +33,18 @@
 - [x] Implement `lib/engine/identity/geometria_mentis.dart` (`8` dimensions, `3` orientations excluding primary dimension, `D01`–`D24`, Quick Play isolation, Zero-Denominator rule, coverage gate `>= 40`, hysteresis `>= 3.0 x 2`, strict `MindIdentityViewDto`).
 - [x] Implement `lib/engine/economy/economy_rules.dart` (`InsightLedger` `F-25` non-negative integer & idempotency, `AdGatekeeper` `F-26` protected modes/moments/caps).
 - [x] Implement `test/engine/` (`import_guard_test.dart` + `5` engine test suites + `widget_test.dart`): `15/15` passing, `0` analyze errors/warnings.
-- [ ] Merge `feat/phase1-sense-engine` -> `staging`, push `origin/staging`, and delete `feat/phase1-sense-engine`.
+- [x] Merge `feat/phase1-sense-engine` -> `staging`, push `origin/staging`, and delete `feat/phase1-sense-engine`.
 
 ---
 
-## Phase 2: Offline-First Data Layer (Drift + SQLite) `[Pending]`
+## Phase 2: Offline-First Data Layer (Drift + SQLite) `[In Review]`
 
-- [ ] Create working branch `feat/phase2-drift-data` from `staging`.
-- [ ] Add `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `build_runner`, and `drift_dev` to `pubspec.yaml`.
-- [ ] Define Drift tables and indices per `DVS-005 · TDD` (`episodes`, `story_progress`, `insight_ledger`, `xp_ledger`, `seals_fragments`, `mind_identity_history`, `ad_telemetry_counters`, `idempotency_keys`).
-- [ ] Implement single atomic SQLite transaction runner for puzzle resolution (attempt + completion + Insight/XP + seal/fragment + unlock evaluation + idempotency key).
-- [ ] Implement `BundledPackRepository` to load and validate `assets/puzzles/` JSON packs and registries.
-- [ ] Write automated in-memory SQLite tests verifying transaction atomicity, force-close/replay idempotency, and zero duplicate rewards.
+- [x] Create working branch `feat/phase2-drift-data` from `staging`.
+- [x] Add `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `build_runner`, and `drift_dev` to `pubspec.yaml`.
+- [x] Define Drift tables and indices per `DVS-005 · TDD` (`episodes`, `story_progress`, `insight_ledger`, `xp_ledger`, `seals_fragments`, `mind_identity_history`, `ad_telemetry_counters`, `idempotency_keys`).
+- [x] Implement single atomic SQLite transaction runner for puzzle resolution (attempt + completion + Insight/XP + seal/fragment + unlock evaluation + idempotency key).
+- [x] Implement `BundledPackRepository` to load and validate `assets/puzzles/` JSON packs and registries.
+- [x] Write automated in-memory SQLite tests verifying transaction atomicity, force-close/replay idempotency, and zero duplicate rewards (`18/18` tests passing).
 - [ ] Run `dart format`, `flutter analyze`, `flutter test`, merge to `staging`, push, and clean up working branch.
 
 ---
