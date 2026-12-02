@@ -15,7 +15,7 @@
 
 ## 1. Product Identity, Business Philosophy, & System Scope
 
-**Da Vinci Sense** is an offline-first, singleplayer *Hybrid Casual Puzzle* mobile application centered on intellectual mystery, deductive reasoning, and visual perception, targeting Android first. Players engage with visual experiments constructed from five foundational *visual primitives* (**geometry, letters, numbers, color, typography**) using accessible `1–2 tap` controls without mandatory timers or life penalties in primary modes.
+**Da Vinci Sense** is an offline-first, singleplayer *Hybrid Casual Puzzle* mobile application centered on intellectual mystery, deductive reasoning, and visual perception, targeting Android first. Players engage with visual experiments constructed from nine foundational *visual primitives* (**geometry, letters, numbers, color, typography, symbols, graphs, scales, rhythm**) using accessible `1–2 tap` controls without mandatory timers or life penalties in primary modes.
 
 Full commercial release scope (**Gate G4 · First Public Store Launch**):
 - **Story Campaign (Chronicle & Quick Play):** `3 Acts` (*The Awakening*, *The Enlightenment*, *The Transcendence*) × `7 Codices` × `50 Story Experiments` = `1,050 Story Experiments`, governed by semi-linear progression (`3` initial Codices per Act, `+1` per `25` unique valid solves).

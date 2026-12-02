@@ -15,7 +15,7 @@
 
 `DVS-003 · PDD` serves as the Single Source of Truth for:
 1. Canonical JSON puzzle schema (*Story* and *Procedural*) and *Content Pack Manifest* contract.
-2. Technical specifications for the five *visual primitives* and `1–2 tap` interaction contracts.
+2. Technical specifications for the nine *visual primitives* and `1–2 tap` interaction contracts.
 3. Staged template portfolio (`G0: 12` → `G1/G2: >=30` → `G4: 240` across `15` categories).
 4. Ten-tier difficulty calibration (`T1`–`T10`), reference times `t_ref`, and *Geometria Mentis* dimension weights.
 5. *Unique-solution solver* contract and `G-06` stress-test validation (`>= 10,000 seeds/template` & `1,000/tier`).
@@ -25,3 +25,4 @@
 | Version | Date | Status | Summary |
 | :--- | :--- | :--- | :--- |
 | `v1.0.0` | `2026-12-01` | `[Locked]` | Established formal PDD baseline: JSON & manifest contracts, 5 primitives, 12 Gate G0 templates, 30 G0 puzzle blueprints, 15-category G4 roadmap, `T1`–`T10` calibration, and `G-06` solver QA. |
+| `v1.1.0` | `2026-12-02` | `[Locked]` | Expanded foundational visual primitives from `5` to `9` (`+ symbols, graphs, scales, rhythm`). |

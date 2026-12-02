@@ -23,7 +23,7 @@
 
 ---
 
-## Phase 1: Project Bootstrap & *Sense Engine* (Pure Dart) `[In Review]`
+## Phase 1: Project Bootstrap & *Sense Engine* (Pure Dart) `[Completed]`
 
 - [x] Create working branch `feat/phase1-sense-engine` from `staging`.
 - [x] Scaffold Android-first Flutter project (`pubspec.yaml`, `l10n.yaml`, `lib/l10n/app_en.arb`, `lib/l10n/app_id.arb`, `android/`).
@@ -33,19 +33,20 @@
 - [x] Implement `lib/engine/identity/geometria_mentis.dart` (`8` dimensions, `3` orientations excluding primary dimension, `D01`–`D24`, Quick Play isolation, Zero-Denominator rule, coverage gate `>= 40`, hysteresis `>= 3.0 x 2`, strict `MindIdentityViewDto`).
 - [x] Implement `lib/engine/economy/economy_rules.dart` (`InsightLedger` `F-25` non-negative integer & idempotency, `AdGatekeeper` `F-26` protected modes/moments/caps).
 - [x] Implement `test/engine/` (`import_guard_test.dart` + `5` engine test suites + `widget_test.dart`): `15/15` passing, `0` analyze errors/warnings.
-- [ ] Merge `feat/phase1-sense-engine` -> `staging`, push `origin/staging`, and delete `feat/phase1-sense-engine`.
+- [x] Merge `feat/phase1-sense-engine` -> `staging`, push `origin/staging`, and delete `feat/phase1-sense-engine`.
 
 ---
 
-## Phase 2: Offline-First Data Layer (Drift + SQLite) `[Pending]`
+## Phase 2: Offline-First Data Layer (Drift + SQLite) `[In Review]`
 
-- [ ] Create working branch `feat/phase2-drift-data` from `staging`.
-- [ ] Add `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `build_runner`, and `drift_dev` to `pubspec.yaml`.
-- [ ] Define Drift tables and indices per `DVS-005 · TDD` (`episodes`, `story_progress`, `insight_ledger`, `xp_ledger`, `seals_fragments`, `mind_identity_history`, `ad_telemetry_counters`, `idempotency_keys`).
-- [ ] Implement single atomic SQLite transaction runner for puzzle resolution (attempt + completion + Insight/XP + seal/fragment + unlock evaluation + idempotency key).
-- [ ] Implement `BundledPackRepository` to load and validate `assets/puzzles/` JSON packs and registries.
-- [ ] Write automated in-memory SQLite tests verifying transaction atomicity, force-close/replay idempotency, and zero duplicate rewards.
-- [ ] Run `dart format`, `flutter analyze`, `flutter test`, merge to `staging`, push, and clean up working branch.
+- [x] Create working branch `feat/phase2-drift-data` from `staging`.
+- [x] Add `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `build_runner`, and `drift_dev` to `pubspec.yaml`.
+- [x] Define Drift tables and indices per `DVS-005 · TDD` (`episodes`, `story_progress`, `insight_ledger`, `xp_ledger`, `seals_fragments`, `mind_identity_history`, `ad_telemetry_counters`, `idempotency_keys`).
+- [x] Implement single atomic SQLite transaction runner for puzzle resolution (attempt + completion + Insight/XP + seal/fragment + unlock evaluation + idempotency key).
+- [x] Implement `BundledPackRepository` to load and validate `assets/puzzles/` JSON packs and registries.
+- [x] Write automated in-memory SQLite tests verifying transaction atomicity, force-close/replay idempotency, WAL mode, `100/UTC day` procedural cap, seals, identity snapshots, and selection history.
+- [x] Expand *Sense Engine* (`v1.1.0`) with `9` Visual Primitives, `DynamicSelector` (`F-01`–`F-06`), dynamic Codex recommendations, `ProceduralPuzzleGenerator` (`9/9` primitives) + `UniqueSolutionSolver`, and `27`-category (`432` template) roadmap (`25/25` tests passing).
+- [ ] Merge `feat/phase2-drift-data` -> `staging`, push `origin/staging`, and delete `feat/phase2-drift-data`.
 
 ---
 
@@ -57,7 +58,7 @@
 - [ ] Implement `lib/core/theme/` for *Renaissance* (`#F7F4EC` default), *Nocturne*, and *Monochrome*, with `parchment_grain_256.png` subtle texture and SIL OFL fonts (`1.3x` font-scale safe).
 - [ ] Implement `lib/core/audio/` controller for seamless `.ogg` BGM looping and `.wav` SFX playback with independent BGM/SFX toggles persisted in `SharedPreferences`.
 - [ ] Implement `GoRouter` navigation and **Four-Hub** shell (`Quick Play`, `Chronicle`, `Infinitum & Trials`, `My Mind & Archive`) within `360 x 800 dp` portrait reference frame.
-- [ ] Implement `experiment_player/` using `CustomPainter` + explicit hit-testing (`>= 48 x 48 dp`) supporting all `5` visual primitives and `1–2 tap` interactions (`singleTap`, `doubleTap`, `sequentialPair`), plus Free Hint, Emergency Skip, and post-solve Explanation sheet.
+- [ ] Implement `experiment_player/` using `CustomPainter` + explicit hit-testing (`>= 48 x 48 dp`) supporting all `9` visual primitives and `1–2 tap` interactions (`singleTap`, `doubleTap`, `sequentialPair`), plus Free Hint, Emergency Skip, and post-solve Explanation sheet.
 - [ ] Implement `FTUE` onboarding flow (`100%` ad-free) and `My Mind` view consuming `MindIdentityViewDto` (zero raw scores, percentages, or IQ claims).
 - [ ] Verify playable APK on Android emulator/device, run full test suite, merge to `staging`, push, and clean up working branch.
 
@@ -66,7 +67,7 @@
 ## Phase 4: Content Scale, Unique-Solution Solver, & Full Modes (`Gate G1–G2`) `[Pending]`
 
 - [ ] Build Dart CLI Puzzle Validator + Unique-Solution Solver + `G-06` Seed Stress Test (`>= 10,000` seeds/template and `>= 1,000` seeds/tier).
-- [ ] Author and validate `240` puzzle templates across `15` categories and `1,050` Story Experiments (`3` Acts x `7` Codices x `50`).
+- [ ] Author and validate `432` puzzle templates across `27` categories (`9` visual primitives) and `1,050` Story Experiments (`3` Acts x `7` Codices x `50`).
 - [ ] Implement `25` Collectible Seals, `21` fragments of *The Lost Manuscript*, and `Final Enigma` (`3` stages, ad-free).
 - [ ] Implement `Infinitum` (`12` presets), `Zen Mode`, `Brain Madness`, `Daily Mystery` & `Weekly Enigma` (deterministic UTC `sha256` seeds), `7` `Mastery Trials`, `Archive`, `Compendium`, and `Discovery Journal`.
 - [ ] Implement `The Atelier` (`9` visual themes) and offline spoiler-free `Share Card` export (`RenderRepaintBoundary` + `share_plus`).

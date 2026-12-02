@@ -31,7 +31,7 @@ One product, one philosophy: *Observe. Think. Discover.*
 | **Unique Symbols** | `49` | `25` Collectible Seals + `24` Personality Seals. |
 | **Final Enigma** | `1` | Final G4 mystery unlocked after full campaign, `21` Knowledge Seals, `3` Act Seals, and `21` fragments. |
 | **Puzzle Templates** | `240` | Long-term portfolio target, not the launch template count. |
-| **Visual Primitives** | `5` | Geometry, letters, numbers, color, typography. |
+| **Visual Primitives** | `9` | Geometry, letters, numbers, color, typography, symbols, graphs, scales, rhythm. |
 | **Tap Controls** | `1–2` | Single tap or double tap; zero mandatory swipes. |
 | **Dedicated Game Servers** | `0` | Core gameplay executes locally on-device. |
 

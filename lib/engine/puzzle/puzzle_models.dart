@@ -1,6 +1,16 @@
 import 'dart:convert';
 
-enum VisualPrimitive { geometry, letters, numbers, color, typography }
+enum VisualPrimitive {
+  geometry,
+  letters,
+  numbers,
+  color,
+  typography,
+  symbols,
+  graphs,
+  scales,
+  rhythm,
+}
 
 enum InteractionType { singleTap, doubleTap, sequentialPair }
 

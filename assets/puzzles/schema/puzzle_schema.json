@@ -58,7 +58,17 @@
           },
           "primitive": {
             "type": "string",
-            "enum": ["geometry", "letters", "numbers", "color", "typography"]
+            "enum": [
+              "geometry",
+              "letters",
+              "numbers",
+              "color",
+              "typography",
+              "symbols",
+              "graphs",
+              "scales",
+              "rhythm"
+            ]
           },
           "interaction": {
             "type": "string",

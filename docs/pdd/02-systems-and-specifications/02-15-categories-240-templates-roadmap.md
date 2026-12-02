@@ -1,16 +1,16 @@
-# DVS-003 · PDD — 15-Category Portfolio (`240` Templates) & 12 Infinitum Presets
+# DVS-003 · PDD — 27-Category Portfolio (`432` Templates) & 12 Infinitum Presets
 
 | Attribute | Formal Specification |
 | :--- | :--- |
 | **Section** | `02-templates-and-calibration` |
-| **Document Version** | `v1.0.0` |
+| **Document Version** | `v1.1.0` |
 | **References** | `PRD §04, §08`, `GDD Ch. 14, 29`, `Gate G4 Target` |
 
 ---
 
-## 1. Full 15-Category Template Portfolio (`240` Templates at G4)
+## 1. Full 27-Category Template Portfolio (`432` Templates at G4)
 
-At **Gate G4 (First Public Launch)**, the portfolio scales to `240` templates (`15 categories × 16 templates`):
+At **Gate G4 (First Public Launch)**, the portfolio scales symmetrically across the `9` visual primitives (`9 × 3 = 27` categories, `27 × 16 = 432` templates, while preserving the `1,050` Story Experiments scope):
 
 | # | Category | Primary Primitives | Dominant Dimension | Initial Gate | Core Mechanism |
 | :-: | :--- | :--- | :--- | :---: | :--- |
@@ -28,7 +28,19 @@ At **Gate G4 (First Public Launch)**, the portfolio scales to `240` templates (`
 | 12 | `micro_detail_count` | `geometry`, `typography` | `precision` | `G0` | Exact vertex, intersection, or layer counting |
 | 13 | `paradox_and_inversion` | `typography`, `logic` | `creativity` | `G1/G2` | Controlled self-reference or rule negation |
 | 14 | `cipher_and_symbol` | `letter`, `number` | `logic` | `G1/G2` | Geometric symbol-to-value substitution |
-| 15 | `composite_enigma` | All `5` primitives | Multi-dimension | `G3/G4` | Cross-category multi-rule synthesis (`T8–T10`, Final Enigma) |
+| 15 | `composite_enigma` | All `9` primitives | Multi-dimension | `G3/G4` | Cross-category multi-rule synthesis (`T8–T10`, Final Enigma) |
+| 16 | `celestial_symbol_cycle` | `symbols` | `intuition` | `G0` | Non-occult astronomical/botanical emblem progressions |
+| 17 | `emblem_substitution` | `symbols`, `numbers` | `logic` | `G1/G2` | Multi-emblem algebraic and positional decoding |
+| 18 | `gear_train_kinematics` | `graphs` | `logic` | `G0` | Meshed gear rotation directions and tooth-ratio propagation |
+| 19 | `network_node_deduction` | `graphs`, `letters` | `spatial` | `G1/G2` | Directed node-edge traversal and constraint satisfaction |
+| 20 | `equilibrium_scale` | `scales`, `numbers` | `numerical` | `G0` | Two-pan balance equations and proportional counterweights |
+| 21 | `ratio_gauge_partition` | `scales`, `geometry` | `precision` | `G1/G2` | Visual fraction bars, golden-ratio segments, and torque balance |
+| 22 | `cadence_order_recall` | `rhythm` | `memory` | `G0` | Positional chime/beat order recall via `sequential_pair` |
+| 23 | `poly_rhythm_interval` | `rhythm`, `numbers` | `intuition` | `G1/G2` | Alternating beat-interval patterns resolved in `1–2 tap` |
+| 24 | `mechanical_symphony` | `graphs`, `scales`, `rhythm` | Multi-dimension | `G3/G4` | Coupled mechanical-balance-cadence synthesis |
+| 25 | `harmonic_ratio_chord` | `scales`, `rhythm` | `numerical` | `G1/G2` | Golden-ratio interval proportions and rhythmic subdivisions |
+| 26 | `chromatic_symbol_map` | `symbols`, `color` | `perception` | `G1/G2` | Multi-emblem pigment-and-hatch invariant matching |
+| 27 | `kinetic_labyrinth` | `graphs`, `geometry` | `spatial` | `G3/G4` | Directed gear-node pathfinding with rotational constraints |
 
 ## 2. Mapping of 12 *Infinitum* Presets
 

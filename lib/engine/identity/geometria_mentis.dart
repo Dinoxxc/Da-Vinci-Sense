@@ -101,7 +101,39 @@ class GeometriaMentisClassifier {
     MindOrientation.methodical: [MindDimension.memory, MindDimension.precision],
   };
 
+  static const Map<MindDimension, List<String>> dimensionCodexMap = {
+    MindDimension.logic: ['codex_01', 'codex_08'],
+    MindDimension.memory: ['codex_06', 'codex_12'],
+    MindDimension.intuition: ['codex_07', 'codex_15'],
+    MindDimension.precision: ['codex_05', 'codex_19'],
+    MindDimension.creativity: ['codex_18', 'codex_20'],
+    MindDimension.perception: ['codex_04', 'codex_11'],
+    MindDimension.numerical: ['codex_03', 'codex_10'],
+    MindDimension.spatial: ['codex_01', 'codex_15'],
+  };
+
   const GeometriaMentisClassifier();
+
+  /// Recommends up to 2 Codices targeting dimensions with lowest evidence
+  /// (or the dominant dimension once balanced).
+  List<String> recommendCodexIds(
+    List<DimensionEvidence> evidence, {
+    MindDimension? fallbackDimension,
+  }) {
+    if (evidence.isEmpty) return const ['codex_01', 'codex_02'];
+    final sortedByLowestCount = List<DimensionEvidence>.from(evidence)
+      ..sort((a, b) {
+        final c = a.qualifiedCount.compareTo(b.qualifiedCount);
+        if (c != 0) return c;
+        return MindDimension.values
+            .indexOf(a.dimension)
+            .compareTo(MindDimension.values.indexOf(b.dimension));
+      });
+    final targetDim = sortedByLowestCount.first.qualifiedCount < minPerDimension
+        ? sortedByLowestCount.first.dimension
+        : (fallbackDimension ?? sortedByLowestCount.first.dimension);
+    return dimensionCodexMap[targetDim] ?? const ['codex_01', 'codex_02'];
+  }
 
   List<DimensionEvidence> aggregateEvidence(
     List<IdentityOutcomeRecord> records,
@@ -275,6 +307,11 @@ class GeometriaMentisClassifier {
     final personalityNum = (dimIndex * 3) + orientIndex + 1;
     final personalityId = 'D${personalityNum.toString().padLeft(2, '0')}';
 
+    final recommended = recommendCodexIds(
+      evidence,
+      fallbackDimension: nextDimension,
+    );
+
     return IdentityEvaluationResult(
       viewDto: MindIdentityViewDto(
         personalityId: personalityId,
@@ -282,7 +319,7 @@ class GeometriaMentisClassifier {
         philosophyKey: 'identity.${personalityId.toLowerCase()}.philosophy',
         orientationKey: orientation.name,
         readiness: ReadinessState.revealed,
-        recommendationIds: const ['codex_01', 'codex_02'],
+        recommendationIds: recommended,
       ),
       winningDimension: nextPending ?? nextDimension,
       consecutiveLeadCheckpoints: nextStreak,
