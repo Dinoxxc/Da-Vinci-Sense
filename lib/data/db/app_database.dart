@@ -492,4 +492,37 @@ class AppDatabase extends _$AppDatabase {
           ..limit(limit))
         .get();
   }
+
+  /// Returns the current 1-based frontier slot (1..50) for [codexId].
+  Future<int> getCodexFrontier(String codexId) async {
+    final row = await (select(
+      codexProgresses,
+    )..where((t) => t.codexId.equals(codexId))).getSingleOrNull();
+    if (row == null) return 1;
+    return row.localFrontier.clamp(1, 50);
+  }
+
+  /// Advances [codexId] frontier to [nextSlot] (capped at 50).
+  Future<void> advanceCodexFrontier(String codexId, int nextSlot) async {
+    final clamped = nextSlot.clamp(1, 50);
+    final row = await (select(
+      codexProgresses,
+    )..where((t) => t.codexId.equals(codexId))).getSingleOrNull();
+    if (row == null || clamped > row.localFrontier) {
+      await into(codexProgresses).insertOnConflictUpdate(
+        CodexProgressesCompanion.insert(
+          codexId: codexId,
+          localFrontier: Value(clamped),
+          unlockEligible: const Value(true),
+        ),
+      );
+    }
+  }
+
+  /// Watches all granted Knowledge Seal IDs reactively.
+  Stream<Set<String>> watchGrantedSealIds() {
+    return select(knowledgeSeals)
+        .watch()
+        .map((rows) => rows.map((r) => r.sealId).toSet());
+  }
 }

@@ -1,37 +1,32 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/router/app_router.dart';
+import 'core/settings/app_settings.dart';
+import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
-  runApp(const DaVinciSenseApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const ProviderScope(child: DaVinciSenseApp()));
 }
 
-class DaVinciSenseApp extends StatelessWidget {
+class DaVinciSenseApp extends ConsumerWidget {
   const DaVinciSenseApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return WidgetsApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(appSettingsProvider);
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
       title: 'Da Vinci Sense',
-      color: const Color(0xFFF7F4EC),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.buildTheme(settings.themeMode),
+      locale: Locale(settings.localeCode),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) {
-        final l10n = AppLocalizations.of(context);
-        return ColoredBox(
-          color: const Color(0xFFF7F4EC),
-          child: Center(
-            child: Text(
-              l10n?.appName ?? 'Da Vinci Sense',
-              style: const TextStyle(
-                color: Color(0xFF2C2218),
-                fontFamily: 'CormorantGaramond',
-                fontSize: 28,
-              ),
-            ),
-          ),
-        );
-      },
+      routerConfig: router,
     );
   }
 }
