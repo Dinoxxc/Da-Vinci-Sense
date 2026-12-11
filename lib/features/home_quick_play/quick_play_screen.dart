@@ -39,7 +39,12 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
     )..repeat();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(ref.read(audioControllerProvider).playBgm(BgmMood.atelier));
+        final audio = ref.read(audioControllerProvider);
+        unawaited(audio.playBgm(BgmMood.atelier));
+        final scape = ref.read(appSettingsProvider).activeSoundscape;
+        if (scape != AmbientSoundscape.none) {
+          unawaited(audio.playAmbient(scape));
+        }
       }
     });
   }
@@ -188,7 +193,7 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                                             _QuickPlayOverlay.settings,
                                       ),
                                       child: Text(
-                                        isId ? 'Pengaturan' : 'Settings',
+                                        l10n.settingsTitle,
                                         style: TextStyle(
                                           fontFamily: 'CormorantGaramond',
                                           fontStyle: FontStyle.italic,
@@ -210,7 +215,7 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    isId ? 'Studi Hari Ini' : 'Today\'s Study',
+                                    l10n.todaysStudy,
                                     style: TextStyle(
                                       fontFamily: 'CormorantGaramond',
                                       fontStyle: FontStyle.italic,
@@ -220,9 +225,7 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    isId
-                                        ? 'Penemuan\nCampuran'
-                                        : 'Mixed\nDiscovery',
+                                    l10n.mixedDiscovery,
                                     style: Theme.of(context)
                                         .textTheme
                                         .displayLarge
@@ -230,9 +233,7 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    isId
-                                        ? 'Sembilan hukum visual, menanti dalam urutan tenang.'
-                                        : 'Nine visual laws, waiting in quiet sequence.',
+                                    l10n.nineVisualLaws,
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
@@ -252,7 +253,7 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                                   palette: p,
                                   onTap: _startMixedDiscovery,
                                   child: Text(
-                                    isId ? 'Mulai' : 'Begin',
+                                    l10n.actionBegin,
                                     style: TextStyle(
                                       fontFamily: 'CormorantGaramond',
                                       fontStyle: FontStyle.italic,
@@ -264,9 +265,7 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                                 ),
                                 const SizedBox(width: 18),
                                 Text(
-                                  isId
-                                      ? 'Ketuk untuk masuk\nke ruang studi'
-                                      : 'Tap to enter\nthe study',
+                                  l10n.tapToEnterStudy,
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         fontFamily: 'CormorantGaramond',
@@ -457,6 +456,14 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                     collectorOwned: settings.collectorOwned,
                     silenceOwned: settings.silenceOwned,
                     portraitOwned: settings.portraitOwned,
+                    acousticOwned: settings.acousticChamberOwned,
+                    waxFrameOwned: settings.waxFramePackOwned,
+                    onBuyAcoustic: () => ref
+                        .read(appSettingsProvider.notifier)
+                        .unlockAcousticChamber(),
+                    onBuyWaxFrame: () => ref
+                        .read(appSettingsProvider.notifier)
+                        .unlockWaxFramePack(),
                     onBuyStarter: () async {
                       if (settings.starterOwned) return;
                       final now = DateTime.now().millisecondsSinceEpoch;
@@ -583,18 +590,71 @@ class _SettingsOverlay extends StatelessWidget {
                     const SizedBox(height: 6),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId ? 'Bahasa' : 'Language',
-                      value: isId ? 'Indonesia' : 'English',
-                      onTap: () {
-                        unawaited(
-                          ref
-                              .read(audioControllerProvider)
-                              .playSfx('sfx_switch_toggle.wav'),
-                        );
-                        ref
-                            .read(appSettingsProvider.notifier)
-                            .setLocale(isId ? 'en' : 'id');
-                      },
+                      label:
+                          AppLocalizations.of(context)?.languageLabel ??
+                          'Language',
+                      value:
+                          AppSettingsState.supportedLanguages[settings
+                              .localeCode] ??
+                          'English',
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          backgroundColor: palette.bgSurface,
+                          title: Text(
+                            AppLocalizations.of(context)?.languageLabel ??
+                                'Language',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          content: SizedBox(
+                            width: double.maxFinite,
+                            height: 360,
+                            child: ListView(
+                              children: [
+                                for (final entry
+                                    in AppSettingsState
+                                        .supportedLanguages
+                                        .entries)
+                                  ListTile(
+                                    dense: true,
+                                    title: Text(
+                                      entry.value,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: 17.5,
+                                        fontWeight:
+                                            settings.localeCode == entry.key
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: settings.localeCode == entry.key
+                                            ? palette.accentSecondary
+                                            : palette.inkPrimary,
+                                      ),
+                                    ),
+                                    trailing: settings.localeCode == entry.key
+                                        ? Icon(
+                                            Icons.check_rounded,
+                                            size: 18,
+                                            color: palette.accentSecondary,
+                                          )
+                                        : null,
+                                    onTap: () {
+                                      unawaited(
+                                        ref
+                                            .read(audioControllerProvider)
+                                            .playSfx('sfx_switch_toggle.wav'),
+                                      );
+                                      ref
+                                          .read(appSettingsProvider.notifier)
+                                          .setLocale(entry.key);
+                                      Navigator.of(ctx).pop();
+                                    },
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     _EditorialSettingRow(
                       palette: palette,
@@ -631,6 +691,41 @@ class _SettingsOverlay extends StatelessWidget {
                       onTap: () => ref
                           .read(appSettingsProvider.notifier)
                           .toggleHaptics(!settings.hapticsEnabled),
+                    ),
+                    _EditorialSettingRow(
+                      palette: palette,
+                      label: isId
+                          ? 'Ruang Akustik (Ambient)'
+                          : 'Acoustic Chamber',
+                      value:
+                          !settings.acousticChamberOwned &&
+                              !settings.collectorOwned
+                          ? (isId ? 'Terkunci' : 'Locked')
+                          : switch (settings.activeSoundscape) {
+                              AmbientSoundscape.none => isId ? 'Mati' : 'Off',
+                              AmbientSoundscape.firenzeRain =>
+                                isId ? 'Hujan Firenze' : 'Firenze Rain',
+                              AmbientSoundscape.atelierHearth =>
+                                isId ? 'Perapian Studio' : 'Atelier Hearth',
+                              AmbientSoundscape.nocturneHall =>
+                                isId ? 'Katedral Sunyi' : 'Nocturne Hall',
+                            },
+                      onTap: () {
+                        if (!settings.acousticChamberOwned &&
+                            !settings.collectorOwned) {
+                          return;
+                        }
+                        final all = AmbientSoundscape.values;
+                        final next =
+                            all[(settings.activeSoundscape.index + 1) %
+                                all.length];
+                        ref
+                            .read(appSettingsProvider.notifier)
+                            .setAmbientSoundscape(next);
+                        unawaited(
+                          ref.read(audioControllerProvider).playAmbient(next),
+                        );
+                      },
                     ),
                     const SizedBox(height: 22),
                     Text(
@@ -846,10 +941,14 @@ class _PatronageOverlay extends StatelessWidget {
   final bool collectorOwned;
   final bool silenceOwned;
   final bool portraitOwned;
+  final bool acousticOwned;
+  final bool waxFrameOwned;
   final VoidCallback onBuyStarter;
   final VoidCallback onBuyCollector;
   final VoidCallback onBuySilence;
   final VoidCallback onBuyPortrait;
+  final VoidCallback onBuyAcoustic;
+  final VoidCallback onBuyWaxFrame;
   final VoidCallback onBrowseFolios;
   final VoidCallback onOpenAtelier;
   final VoidCallback onClaimRewarded;
@@ -864,10 +963,14 @@ class _PatronageOverlay extends StatelessWidget {
     required this.collectorOwned,
     required this.silenceOwned,
     required this.portraitOwned,
+    required this.acousticOwned,
+    required this.waxFrameOwned,
     required this.onBuyStarter,
     required this.onBuyCollector,
     required this.onBuySilence,
     required this.onBuyPortrait,
+    required this.onBuyAcoustic,
+    required this.onBuyWaxFrame,
     required this.onBrowseFolios,
     required this.onOpenAtelier,
     required this.onClaimRewarded,
@@ -1137,6 +1240,38 @@ class _PatronageOverlay extends StatelessWidget {
                             ),
                       highlightTrailing: portraitOwned,
                       onTap: onBuyPortrait,
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: 'The Acoustic Chamber',
+                      subtitle: isIndonesian
+                          ? '3 lanskap suara ambient Renaisans (Firenze Rain, Hearth, Nocturne)'
+                          : '3 Renaissance ambient soundscapes (Firenze Rain, Hearth, Nocturne)',
+                      trailing: acousticOwned || collectorOwned
+                          ? (isIndonesian ? 'Dimiliki' : 'Owned')
+                          : StoreCatalog.priceOf(
+                              StoreCatalog.skuAcousticChamber,
+                              isIndonesian: isIndonesian,
+                            ),
+                      highlightTrailing: acousticOwned || collectorOwned,
+                      onTap: onBuyAcoustic,
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: isIndonesian
+                          ? 'Stempel Lilin & Bingkai Emas'
+                          : 'Wax Seals & Gold Frames',
+                      subtitle: isIndonesian
+                          ? '4 stempel lilin & 3 bingkai kartu Keepsake + sampul PDF'
+                          : '4 wax seals & 3 bespoke Keepsake card + PDF frames',
+                      trailing: waxFrameOwned || collectorOwned
+                          ? (isIndonesian ? 'Dimiliki' : 'Owned')
+                          : StoreCatalog.priceOf(
+                              StoreCatalog.skuWaxFramePack,
+                              isIndonesian: isIndonesian,
+                            ),
+                      highlightTrailing: waxFrameOwned || collectorOwned,
+                      onTap: onBuyWaxFrame,
                     ),
                     const SizedBox(height: 16),
                     Text(

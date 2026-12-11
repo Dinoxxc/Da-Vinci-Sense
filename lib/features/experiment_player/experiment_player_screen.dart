@@ -32,10 +32,11 @@ class ExperimentPlayerScreen extends ConsumerStatefulWidget {
       _ExperimentPlayerScreenState();
 }
 
-class _ExperimentPlayerScreenState
-    extends ConsumerState<ExperimentPlayerScreen> {
+class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
+    with SingleTickerProviderStateMixin {
   late ActiveExperimentPayload _payload;
   late ExperimentSessionState _session;
+  late final AnimationController _ahaController;
   final List<String> _selectedIds = [];
   String? _pendingDoubleTapId;
   bool _hintVisible = false;
@@ -72,6 +73,10 @@ class _ExperimentPlayerScreenState
   @override
   void initState() {
     super.initState();
+    _ahaController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    );
     _payload = widget.initialPayload;
     _resetForPayload(_payload);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,7 +90,14 @@ class _ExperimentPlayerScreenState
     });
   }
 
+  @override
+  void dispose() {
+    _ahaController.dispose();
+    super.dispose();
+  }
+
   void _resetForPayload(ActiveExperimentPayload next) {
+    _ahaController.value = 0.0;
     _payload = next;
     _session = ExperimentSessionState(puzzleId: next.puzzle.id);
     _selectedIds.clear();
@@ -229,6 +241,15 @@ class _ExperimentPlayerScreenState
     if (res.isCorrect) {
       if (settings.hapticsEnabled) HapticFeedback.mediumImpact();
       unawaited(audio.playSfx('sfx_correct.wav', duckBgm: true));
+      unawaited(_ahaController.forward(from: 0.0));
+      if (_payload.puzzle.primitive == VisualPrimitive.rhythm) {
+        unawaited(
+          Future<void>.delayed(
+            const Duration(milliseconds: 220),
+            () => audio.playSfx('sfx_select_first.wav'),
+          ),
+        );
+      }
       setState(() {
         _session = _session.markSolved();
         _sessionStreak++;
@@ -246,6 +267,11 @@ class _ExperimentPlayerScreenState
               ? 'Tepat! +$actualGranted Insight'
               : 'Solved! +$actualGranted Insight';
         });
+      }
+      if (_payload.puzzle.primitive == VisualPrimitive.graphs ||
+          _payload.puzzle.primitive == VisualPrimitive.scales ||
+          _payload.puzzle.primitive == VisualPrimitive.rhythm) {
+        await Future<void>.delayed(const Duration(milliseconds: 420));
       }
       if (mounted) _showExplanationSheet(wasSolved: true);
     } else {
@@ -675,6 +701,32 @@ class _ExperimentPlayerScreenState
         await ref.read(appSettingsProvider.notifier).markDailySunCompleted();
       }
 
+      if (_payload.mode == 'seasonal_folio') {
+        final ev = AppSettingsState.currentSeasonalEvent();
+        await ref
+            .read(appSettingsProvider.notifier)
+            .markSeasonalSealClaimed(ev.id);
+        final granted = await db.grantSpecialSeal(
+          codexId: ev.id,
+          sealId: ev.id,
+          nowEpochMs: now,
+        );
+        if (granted && mounted) {
+          final isId = ref.read(appSettingsProvider).localeCode == 'id';
+          await showRevelationModal(
+            context,
+            palette: DvsPalette.of(ref.read(appSettingsProvider).themeMode),
+            eyebrow: 'SEASONAL FOLIO',
+            title: isId ? ev.titleId : ev.titleEn,
+            subtitle: isId
+                ? 'Segel Musiman telah tersimpan dalam arsip kenang-kenangan Anda.'
+                : 'Your Seasonal Seal has been preserved in your keepsake archive.',
+            svgAsset: DvsAssets.actSealAsset(3),
+            actionLabel: isId ? 'Selesai' : 'Complete',
+          );
+        }
+      }
+
       if (_isWeeklyGrand && (_payload.codexSlot ?? 1) >= 5) {
         final settings = ref.read(appSettingsProvider);
         if (!settings.isWeeklyClaimedThisWeek) {
@@ -802,6 +854,7 @@ class _ExperimentPlayerScreenState
                 final isSingleShotDone =
                     _payload.mode == 'daily_mystery' ||
                     _payload.mode == 'challenge_code' ||
+                    _payload.mode == 'seasonal_folio' ||
                     (_payload.mode == 'final_enigma' &&
                         (_payload.codexSlot ?? 1) >= 3) ||
                     (_isTrial && (_payload.codexSlot ?? 1) >= 50) ||
@@ -921,33 +974,43 @@ class _ExperimentPlayerScreenState
                 const SizedBox(height: 16),
                 Semantics(
                   label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 148,
-                        width: double.infinity,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          child: RepaintBoundary(
-                            key: ValueKey(puzzle.id),
-                            child: CustomPaint(
-                              size: Size.infinite,
-                              painter: PrimitiveCanvasPainter(
-                                puzzle: puzzle,
-                                palette: p,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 148,
+                          width: double.infinity,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: RepaintBoundary(
+                              key: ValueKey(puzzle.id),
+                              child: AnimatedBuilder(
+                                animation: _ahaController,
+                                builder: (_, _) => CustomPaint(
+                                  size: Size.infinite,
+                                  painter: PrimitiveCanvasPainter(
+                                    puzzle: puzzle,
+                                    palette: p,
+                                    selectedOptionIds:
+                                        List<String>.unmodifiable(_selectedIds),
+                                    pendingDoubleTapId: _pendingDoubleTapId,
+                                    ahaProgress: _ahaController.value,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      CustomPaint(
-                        size: const Size(double.infinity, 10),
-                        painter: _VitruvianScaleBarPainter(
-                          inkColor: p.inkPrimary.withValues(alpha: 0.45),
+                        const SizedBox(height: 6),
+                        CustomPaint(
+                          size: const Size(double.infinity, 10),
+                          painter: _VitruvianScaleBarPainter(
+                            inkColor: p.inkPrimary.withValues(alpha: 0.45),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),

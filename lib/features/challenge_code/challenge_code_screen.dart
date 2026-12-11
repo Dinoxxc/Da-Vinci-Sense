@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
+import '../experiment_player/primitive_painter.dart';
 
 /// Offline Challenge Code Screen (AGENTS.md §4.2):
 /// Lets two players solve the exact same deterministic procedural study offline
@@ -26,9 +29,70 @@ class ChallengeCodeScreen extends ConsumerStatefulWidget {
 }
 
 class _ChallengeCodeScreenState extends ConsumerState<ChallengeCodeScreen> {
+  static const _keepsakeChannel = MethodChannel('com.davincisense/keepsake');
   final TextEditingController _controller = TextEditingController();
+  final GlobalKey _cardBoundaryKey = GlobalKey();
   late String _generatedCode;
   String? _statusMsg;
+  bool _sharingCard = false;
+
+  PuzzleItem _previewPuzzleForCode(String code) {
+    final engine = ref.read(senseEngineProvider);
+    final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
+      installSalt: 'challenge_code_v1',
+      mode: code,
+      episodeIndex: 1,
+    );
+    var tier = DifficultyTier.t4;
+    final match = RegExp(r'-T(\d+)$').firstMatch(code);
+    if (match != null) {
+      final parsed = int.tryParse(match.group(1) ?? '');
+      if (parsed != null && parsed >= 1 && parsed <= 10) {
+        tier = DifficultyTier.values[parsed - 1];
+      }
+    }
+    return engine.proceduralGenerator.generate(seed: seed, tier: tier).puzzle;
+  }
+
+  Future<void> _shareChallengeCard({required bool isId}) async {
+    if (_sharingCard) return;
+    setState(() => _sharingCard = true);
+    try {
+      final boundary =
+          _cardBoundaryKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) return;
+      final image = await boundary.toImage(pixelRatio: 2.5);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) return;
+      final bytes = byteData.buffer.asUint8List();
+      await _keepsakeChannel.invokeMethod('shareImage', {
+        'bytes': bytes,
+        'fileName': 'dvs_challenge_${_generatedCode.replaceAll('-', '_')}.png',
+        'text': isId
+            ? 'Bisakah kamu memecahkan tantangan Da Vinci Sense ini? Kode: $_generatedCode'
+            : 'Can you solve this Da Vinci Sense study? Code: $_generatedCode',
+      });
+      if (mounted) {
+        setState(() {
+          _statusMsg = isId
+              ? 'Kartu tantangan siap dibagikan.'
+              : 'Challenge card ready to share.';
+        });
+      }
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: _generatedCode));
+      if (mounted) {
+        setState(() {
+          _statusMsg = isId
+              ? 'Kode $_generatedCode disalin ke clipboard.'
+              : 'Copied $_generatedCode to clipboard.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _sharingCard = false);
+    }
+  }
 
   @override
   void initState() {
@@ -151,133 +215,177 @@ class _ChallengeCodeScreenState extends ConsumerState<ChallengeCodeScreen> {
                     color: p.inkSecondary,
                   ),
                 ),
-                const SizedBox(height: 24),
-                ManuscriptCard(
-                  palette: p,
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isId ? 'KODE ANDA' : 'YOUR GENERATED CODE',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _generatedCode,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(
-                                  letterSpacing: 1.8,
-                                  color: p.accentSecondary,
+                const SizedBox(height: 16),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RepaintBoundary(
+                          key: _cardBoundaryKey,
+                          child: ManuscriptCard(
+                            palette: p,
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'DA VINCI SENSE · CHALLENGE',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall,
+                                    ),
+                                    Text(
+                                      _generatedCode,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            letterSpacing: 1.4,
+                                            color: p.accentSecondary,
+                                          ),
+                                    ),
+                                  ],
                                 ),
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  height: 120,
+                                  width: double.infinity,
+                                  child: CustomPaint(
+                                    size: Size.infinite,
+                                    painter: PrimitiveCanvasPainter(
+                                      puzzle: _previewPuzzleForCode(
+                                        _generatedCode,
+                                      ),
+                                      palette: p,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Center(
+                                  child: Text(
+                                    isId
+                                        ? 'Bisakah kamu memecahkan hukum visual ini?'
+                                        : 'Can you deduce this visual law?',
+                                    style: TextStyle(
+                                      fontFamily: 'CormorantGaramond',
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 13.5,
+                                      color: p.inkSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: isId ? 'Acak ulang' : 'New code',
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
                                 onPressed: () => setState(() {
                                   _generatedCode = _makeRandomCode();
                                   _statusMsg = null;
                                 }),
-                                icon: Icon(
+                                icon: const Icon(
                                   Icons.refresh_rounded,
-                                  size: 20,
-                                  color: p.inkSecondary,
+                                  size: 17,
+                                ),
+                                label: Text(isId ? 'Acak' : 'Shuffle'),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _sharingCard
+                                    ? null
+                                    : () => _shareChallengeCard(isId: isId),
+                                icon: const Icon(
+                                  Icons.share_outlined,
+                                  size: 17,
+                                ),
+                                label: Text(
+                                  isId ? 'Bagikan Kartu' : 'Share Card',
                                 ),
                               ),
-                              IconButton(
-                                tooltip: isId ? 'Salin kode' : 'Copy code',
-                                onPressed: () async {
-                                  await Clipboard.setData(
-                                    ClipboardData(text: _generatedCode),
-                                  );
-                                  if (!mounted) return;
-                                  setState(() {
-                                    _statusMsg = isId
-                                        ? 'Kode $_generatedCode disalin.'
-                                        : 'Copied $_generatedCode.';
-                                  });
-                                },
-                                icon: Icon(
-                                  Icons.copy_outlined,
-                                  size: 19,
-                                  color: p.inkPrimary,
-                                ),
-                              ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FlorentineButton(
+                            palette: p,
+                            label: isId
+                                ? 'Mainkan Kode Ini ->'
+                                : 'Play This Code ->',
+                            onPressed: () => _launchCode(_generatedCode),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          isId
+                              ? 'MASUKKAN KODE TEMAN'
+                              : 'ENTER A FRIEND\'S CODE',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _controller,
+                          textCapitalization: TextCapitalization.characters,
+                          style: TextStyle(
+                            fontFamily: 'CormorantGaramond',
+                            fontSize: 19,
+                            letterSpacing: 1.4,
+                            color: p.inkPrimary,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'DVS-4821-T4',
+                            hintStyle: TextStyle(
+                              fontFamily: 'CormorantGaramond',
+                              fontStyle: FontStyle.italic,
+                              color: p.inkSecondary.withValues(alpha: 0.6),
+                            ),
+                            filled: true,
+                            fillColor: p.bgSurface.withValues(alpha: 0.7),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide(color: p.borderHairline),
+                            ),
+                          ),
+                          onSubmitted: _launchCode,
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => _launchCode(_controller.text),
+                            child: Text(
+                              isId ? 'Buka Tantangan ->' : 'Open Challenge ->',
+                            ),
+                          ),
+                        ),
+                        if (_statusMsg != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            _statusMsg!,
+                            style: TextStyle(
+                              fontFamily: 'CormorantGaramond',
+                              fontStyle: FontStyle.italic,
+                              fontSize: 14.5,
+                              color: p.accentSecondary,
+                            ),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FlorentineButton(
-                          palette: p,
-                          label: isId
-                              ? 'Mainkan Kode Ini ->'
-                              : 'Play This Code ->',
-                          onPressed: () => _launchCode(_generatedCode),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  isId ? 'MASUKKAN KODE TEMAN' : 'ENTER A FRIEND\'S CODE',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _controller,
-                  textCapitalization: TextCapitalization.characters,
-                  style: TextStyle(
-                    fontFamily: 'CormorantGaramond',
-                    fontSize: 19,
-                    letterSpacing: 1.4,
-                    color: p.inkPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'DVS-4821-T4',
-                    hintStyle: TextStyle(
-                      fontFamily: 'CormorantGaramond',
-                      fontStyle: FontStyle.italic,
-                      color: p.inkSecondary.withValues(alpha: 0.6),
-                    ),
-                    filled: true,
-                    fillColor: p.bgSurface.withValues(alpha: 0.7),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: p.borderHairline),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => _launchCode(_controller.text),
-                    child: Text(
-                      isId ? 'Buka Tantangan ->' : 'Open Challenge ->',
-                    ),
-                  ),
-                ),
-                if (_statusMsg != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _statusMsg!,
-                    style: TextStyle(
-                      fontFamily: 'CormorantGaramond',
-                      fontStyle: FontStyle.italic,
-                      fontSize: 14.5,
-                      color: p.accentSecondary,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

@@ -56,4 +56,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencySkip => 'Skip Experiment';
+
+  @override
+  String get todaysStudy => 'Today\'s Study';
+
+  @override
+  String get mixedDiscovery => 'Mixed\nDiscovery';
+
+  @override
+  String get nineVisualLaws => 'Nine visual laws, waiting in quiet sequence.';
+
+  @override
+  String get actionBegin => 'Begin';
+
+  @override
+  String get tapToEnterStudy => 'Tap to enter\nthe study';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get musicLabel => 'Music';
+
+  @override
+  String get sfxLabel => 'Sound Effects';
+
+  @override
+  String get hapticsLabel => 'Haptics';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get actionLeave => 'Leave';
+
+  @override
+  String get actionShare => 'Share';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get discoveryComplete => 'Discovery Complete';
+
+  @override
+  String get solutionRevealed => 'Solution Revealed';
+
+  @override
+  String get nextExperiment => 'Next Experiment';
+
+  @override
+  String get doneAndReturn => 'Done & Return';
+
+  @override
+  String get backToHub => 'Back to Hub';
+
+  @override
+  String get almanacTitle => 'Daily & Weekly';
+
+  @override
+  String get sealsAndFolios => 'Seals & Folios';
+
+  @override
+  String get ascendPath => 'Ascend I -> XXI';
 }

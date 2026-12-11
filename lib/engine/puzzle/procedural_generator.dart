@@ -390,7 +390,13 @@ class ProceduralPuzzleGenerator {
       'pentagon',
       'hexagon',
       'octagon',
-      'diamond',
+      'circle',
+      'star4',
+      'star5',
+      'crescent',
+      'arch',
+      'cross',
+      'vesica',
     ];
     const angles = [0, 45, 90, 135, 180, 225, 270, 315];
     const stepChoices = [45, 90, 135, 180, 270, 315];
@@ -592,22 +598,65 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    const colors = ['crimson', 'cobalt', 'ochre', 'verdigris'];
-    const patterns = ['horizontal', 'diagonal', 'crosshatch', 'dotted'];
+    const colors = [
+      'crimson',
+      'cobalt',
+      'ochre',
+      'verdigris',
+      'plum',
+      'umber',
+      'teal',
+      'terracotta',
+    ];
+    const patterns = [
+      'horizontal',
+      'vertical',
+      'diagonal',
+      'diagonal_rev',
+      'crosshatch',
+      'dotted',
+      'chevron',
+      'concentric',
+    ];
 
-    final shuffledPatterns = prng.shuffled(patterns);
-    final basePattern = shuffledPatterns[0];
-    final oddPattern = shuffledPatterns[1];
-    final oddColorIdx = prng.nextInt(colors.length);
-    final oddColor = colors[oddColorIdx];
+    final cShuf = prng.shuffled(colors);
+    final pShuf = prng.shuffled(patterns);
+    // Raven's Matrix Law: Row determines Pigment, Column determines Engraving Pattern.
+    // 2x2 on T1..T5, 3x3 on T6..T10.
+    final is3x3 = tier.index >= 5;
+    final dim = is3x3 ? 3 : 2;
+    final rowColors = cShuf.sublist(0, dim);
+    final colPatterns = pShuf.sublist(0, dim);
+    final ansColor = rowColors[dim - 1];
+    final ansPattern = colPatterns[dim - 1];
+
+    final elements = <Map<String, dynamic>>[];
+    for (var r = 0; r < dim; r++) {
+      for (var c = 0; c < dim; c++) {
+        if (r == dim - 1 && c == dim - 1) {
+          elements.add({'color_token': 'slot', 'pattern': 'slot_missing'});
+        } else {
+          elements.add({
+            'color_token': rowColors[r],
+            'pattern': colPatterns[c],
+          });
+        }
+      }
+    }
+
+    final rawOpts = prng.shuffled([
+      (ansColor, ansPattern, true),
+      (rowColors[0], ansPattern, false),
+      (ansColor, colPatterns[0], false),
+      (cShuf[dim], pShuf[dim], false),
+    ]);
 
     final options = <PuzzleOption>[];
     late String expectedOptionId;
-    for (var i = 0; i < colors.length; i++) {
-      final c = colors[i];
-      final pat = i == oddColorIdx ? oddPattern : basePattern;
+    for (var i = 0; i < rawOpts.length; i++) {
+      final (c, pat, isAns) = rawOpts[i];
       final optId = 'tile_$i';
-      if (i == oddColorIdx) expectedOptionId = optId;
+      if (isAns) expectedOptionId = optId;
       options.add(
         PuzzleOption(
           optionId: optId,
@@ -627,23 +676,20 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'Three tiles share the same engraving pattern. Tap the single tile that breaks the pattern.',
-        id: 'Tiga ubin berbagi pola ukiran yang sama. Ketuk satu ubin yang berbeda polanya.',
+        en: 'Each row shares a pigment and each column shares an engraving pattern. Complete the matrix.',
+        id: 'Setiap baris berbagi warna dan setiap kolom berbagi pola ukiran. Lengkapi matriks.',
       ),
       hint: LocalizedText(
-        en: 'Look closely at the engraving lines inside each tile; one tile uses $oddPattern instead of $basePattern.',
-        id: 'Perhatikan pola garis di dalam tiap ubin; satu ubin memakai pola $oddPattern, bukan $basePattern.',
+        en: 'Match the last row\'s pigment ($ansColor) with the last column\'s engraving ($ansPattern).',
+        id: 'Padukan warna baris terakhir ($ansColor) dengan pola ukiran kolom terakhir ($ansPattern).',
       ),
       explanation: LocalizedText(
-        en: 'The $oddColor tile carries $oddPattern while the other three share $basePattern.',
-        id: 'Ubin $oddColor berpola $oddPattern, sedangkan tiga lainnya sama-sama berpola $basePattern.',
+        en: 'Row $dim sets the $ansColor pigment and column $dim sets the $ansPattern engraving.',
+        id: 'Baris ke-$dim menentukan warna $ansColor dan kolom ke-$dim menentukan ukiran $ansPattern.',
       ),
       canvasSpec: {
-        'layout': 'grid_2x2',
-        'elements': [
-          for (final o in options)
-            {'color_token': o.colorToken, 'pattern': o.shapeToken},
-        ],
+        'layout': is3x3 ? 'grid_3x3' : 'grid_2x2',
+        'elements': elements,
       },
       options: options,
       solution: PuzzleSolution(
@@ -659,7 +705,8 @@ class ProceduralPuzzleGenerator {
 
     final validCount = solver.countMatchingOptions(
       puzzle: puzzle,
-      matchesRule: (opt) => opt.shapeToken == oddPattern,
+      matchesRule: (opt) =>
+          opt.colorToken == ansColor && opt.shapeToken == ansPattern,
     );
     if (validCount != 1) throw StateError('Non-unique color-pattern puzzle');
 
@@ -667,7 +714,7 @@ class ProceduralPuzzleGenerator {
       puzzle: puzzle,
       templateId: 'tpl_col_pattern_rule',
       canonicalSignature: _canonicalHash(
-        'tpl_col_pattern_rule|$basePattern|$oddPattern|$oddColorIdx',
+        'tpl_col_pattern_rule|${rowColors.join(",")}|${colPatterns.join(",")}',
       ),
       uniqueValidOptionCount: validCount,
     );
@@ -678,25 +725,54 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    const glyphs = ['R', 'F', 'G', 'J', 'K', 'P', 'Q', 'B'];
-    const badTransforms = ['mirror_x', 'mirror_y', 'baseline_drop'];
+    const glyphs = [
+      'F',
+      'G',
+      'J',
+      'K',
+      'L',
+      'P',
+      'Q',
+      'R',
+      'S',
+      'Z',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '9',
+      'a',
+      'e',
+      'g',
+      'q',
+      'r',
+    ];
+    const laws = ['mirror_x', 'mirror_y', 'rot_180'];
+    final gShuf = prng.shuffled(glyphs);
+    final exGlyph = gShuf[0];
+    final qGlyph = gShuf[1];
+    final targetLaw = laws[prng.nextInt(laws.length)];
 
-    final glyph = glyphs[prng.nextInt(glyphs.length)];
-    final uprightSlot = prng.nextInt(4);
-    final transforms = prng.shuffled(badTransforms);
+    final candidateTfs = prng.shuffled([
+      'upright',
+      'mirror_x',
+      'mirror_y',
+      'rot_180',
+    ]);
 
     final options = <PuzzleOption>[];
     late String expectedOptionId;
-    var badIdx = 0;
     for (var i = 0; i < 4; i++) {
-      final tf = i == uprightSlot ? 'upright' : transforms[badIdx++];
+      final tf = candidateTfs[i];
       final optId = 'glyph_$i';
-      if (i == uprightSlot) expectedOptionId = optId;
+      if (tf == targetLaw) expectedOptionId = optId;
       options.add(
         PuzzleOption(
           optionId: optId,
-          label: LocalizedText(en: '$glyph ($tf)', id: '$glyph ($tf)'),
-          shapeToken: '${glyph}_$tf',
+          label: LocalizedText(en: '$qGlyph ($tf)', id: '$qGlyph ($tf)'),
+          shapeToken: '${qGlyph}_$tf',
         ),
       );
     }
@@ -710,21 +786,25 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.doubleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'Double-tap the single glyph whose upright symmetry and baseline match the manuscript.',
-        id: 'Ketuk dua kali satu glif yang simetri tegak dan garis dasarnya sesuai manuskrip.',
+        en: 'Apply the same manuscript transformation to the second glyph, then double-tap to seal.',
+        id: 'Terapkan transformasi manuskrip yang sama pada huruf kedua, lalu ketuk dua kali untuk mengunci.',
       ),
-      hint: const LocalizedText(
-        en: 'Three glyphs are mirrored or shifted off the baseline.',
-        id: 'Tiga glif dicerminkan atau bergeser dari garis dasar.',
+      hint: LocalizedText(
+        en: 'The top pair applies $targetLaw; select the matching orientation of "$qGlyph" and tap again.',
+        id: 'Pasangan atas menerapkan $targetLaw; pilih orientasi "$qGlyph" yang sesuai lalu ketuk sekali lagi.',
       ),
       explanation: LocalizedText(
-        en: 'Only the upright "$glyph" preserves true manuscript alignment.',
-        id: 'Hanya "$glyph" tegak yang menjaga perataan manuskrip asli.',
+        en: 'Applying $targetLaw to "$qGlyph" mirrors Da Vinci\'s notebook script.',
+        id: 'Menerapkan $targetLaw pada "$qGlyph" mengikuti hukum tulisan cermin buku catatan Da Vinci.',
       ),
       canvasSpec: {
-        'layout': 'grid_2x2',
+        'layout': 'mirror_law',
+        'law': targetLaw,
         'elements': [
-          for (final o in options) {'glyph': glyph, 'transform': o.shapeToken},
+          {'glyph': exGlyph, 'transform': 'upright'},
+          {'glyph': exGlyph, 'transform': targetLaw},
+          {'glyph': qGlyph, 'transform': 'upright'},
+          {'glyph': qGlyph, 'transform': 'slot_missing'},
         ],
       },
       options: options,
@@ -741,7 +821,7 @@ class ProceduralPuzzleGenerator {
 
     final validCount = solver.countMatchingOptions(
       puzzle: puzzle,
-      matchesRule: (opt) => opt.shapeToken == '${glyph}_upright',
+      matchesRule: (opt) => opt.shapeToken == '${qGlyph}_$targetLaw',
     );
     if (validCount != 1) throw StateError('Non-unique typography puzzle');
 
@@ -749,7 +829,7 @@ class ProceduralPuzzleGenerator {
       puzzle: puzzle,
       templateId: 'tpl_typ_glyph_law',
       canonicalSignature: _canonicalHash(
-        'tpl_typ_glyph_law|$glyph|$uprightSlot|${transforms.join(",")}',
+        'tpl_typ_glyph_law|$exGlyph|$qGlyph|$targetLaw',
       ),
       uniqueValidOptionCount: validCount,
     );
@@ -856,9 +936,34 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    final chainLength = 3 + prng.nextInt(5); // 3..7 meshed gears
+    final chainLength = 3 + prng.nextInt(4); // 3..6 gears
     final startCw = prng.nextInt(2) == 0;
-    final targetCw = (chainLength % 2 == 1) ? startCw : !startCw;
+    final driverIndex = prng.nextInt(chainLength);
+    var targetIndex = prng.nextInt(chainLength);
+    if (targetIndex == driverIndex) {
+      targetIndex = (driverIndex + chainLength - 1) % chainLength;
+    }
+    const linkTypes = ['mesh', 'belt_open', 'belt_cross'];
+    final links = <String>[
+      for (var i = 0; i < chainLength - 1; i++)
+        linkTypes[prng.nextInt(linkTypes.length)],
+    ];
+    if (!links.contains('belt_open') && !links.contains('belt_cross')) {
+      links[prng.nextInt(links.length)] = prng.nextInt(2) == 0
+          ? 'belt_open'
+          : 'belt_cross';
+    }
+    var curCw = startCw;
+    if (targetIndex > driverIndex) {
+      for (var i = driverIndex; i < targetIndex; i++) {
+        if (links[i] != 'belt_open') curCw = !curCw;
+      }
+    } else {
+      for (var i = driverIndex - 1; i >= targetIndex; i--) {
+        if (links[i] != 'belt_open') curCw = !curCw;
+      }
+    }
+    final targetCw = curCw;
     final answerDir = targetCw ? 'cw' : 'ccw';
 
     final options = [
@@ -898,23 +1003,28 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: LocalizedText(
-        en: 'In a chain of $chainLength meshed gears, Gear 1 turns ${startCw ? "clockwise" : "counter-clockwise"}. Which way does the final gear turn?',
-        id: 'Pada rantai $chainLength roda gigi bertautan, Roda 1 berputar ${startCw ? "searah" : "berlawanan"} jarum jam. Ke mana arah roda terakhir?',
+        en: 'Trace the meshed gears and pulley belts from the driver gear to determine the marked gear\'s rotation.',
+        id: 'Telusuri tautan roda gigi dan sabuk pulley dari roda penggerak untuk menentukan arah roda bertanda (?).',
       ),
       hint: const LocalizedText(
-        en: 'Each meshed connection reverses rotation direction.',
-        id: 'Setiap tautan roda gigi membalikkan arah putaran.',
+        en: 'Meshed teeth and crossed belts reverse direction; an open parallel belt preserves direction.',
+        id: 'Gigi bertaut dan sabuk silang membalik arah; sabuk lurus sejajar mempertahankan arah.',
       ),
       explanation: LocalizedText(
-        en: 'Alternating across $chainLength gears results in ${targetCw ? "clockwise" : "counter-clockwise"} motion.',
-        id: 'Bergantian sepanjang $chainLength roda menghasilkan putaran ${targetCw ? "searah" : "berlawanan"} jarum jam.',
+        en: 'Tracing from gear ${driverIndex + 1} to gear ${targetIndex + 1} via ${links.join(" -> ")} yields ${targetCw ? "clockwise" : "counter-clockwise"} motion.',
+        id: 'Menelusuri dari roda ${driverIndex + 1} ke roda ${targetIndex + 1} melalui ${links.join(" -> ")} menghasilkan putaran ${targetCw ? "searah" : "berlawanan"} jarum jam.',
       ),
       canvasSpec: {
-        'layout': 'sequence_row',
+        'layout': 'gear_mechanism',
+        'links': links,
         'elements': [
-          {'gear': 1, 'dir': startCw ? 'cw' : 'ccw'},
-          for (var g = 2; g < chainLength; g++) {'gear': g, 'dir': 'unknown'},
-          {'gear': chainLength, 'dir': 'target'},
+          for (var g = 0; g < chainLength; g++)
+            {
+              'gear': g + 1,
+              'dir': g == driverIndex
+                  ? (startCw ? 'cw' : 'ccw')
+                  : (g == targetIndex ? 'target' : 'unknown'),
+            },
         ],
       },
       options: options,
@@ -939,7 +1049,7 @@ class ProceduralPuzzleGenerator {
       puzzle: puzzle,
       templateId: 'tpl_grp_gear_chain',
       canonicalSignature: _canonicalHash(
-        'tpl_grp_gear_chain|$chainLength|$startCw',
+        'tpl_grp_gear_chain|$chainLength|$driverIndex|$targetIndex|$startCw|${links.join(",")}',
       ),
       uniqueValidOptionCount: validCount,
     );
@@ -950,14 +1060,19 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    final unitWeight = 3 + prng.nextInt(15);
-    final leftCount = 2 + prng.nextInt(3);
-    final rightKnown = 2 + prng.nextInt(unitWeight * leftCount - 3);
-    final leftTotal = unitWeight * leftCount;
-    final answerVal = leftTotal - rightKnown;
+    // Archimedes Lever Law: leftWeight * leftArm = answerVal * rightArm
+    final leftArm = 1 + prng.nextInt(4); // 1..4 ticks from fulcrum
+    var rightArm = 1 + prng.nextInt(4);
+    if (rightArm == leftArm) {
+      rightArm = (leftArm % 4) + 1; // Guarantee asymmetric lever arms
+    }
+    final baseFactor = 2 + prng.nextInt(5 + tier.index);
+    final leftWeight = baseFactor * rightArm;
+    final answerVal = baseFactor * leftArm;
+    final torque = leftWeight * leftArm;
 
     final distractors = <int>{};
-    for (final off in [-3, -1, 2, 4, 6]) {
+    for (final off in [-3, -2, -1, 1, 2, 3, 4, 6]) {
       final c = answerVal + off;
       if (c > 0 && c != answerVal) distractors.add(c);
       if (distractors.length == 3) break;
@@ -988,24 +1103,29 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: LocalizedText(
-        en: 'The left pan holds $leftCount equal weights of $unitWeight. Which counterweight balances $rightKnown on the right?',
-        id: 'Piringan kiri menahan $leftCount beban sama sebesar $unitWeight. Penyeimbang mana yang menyamakan $rightKnown di kanan?',
+        en: 'Balance the Archimedean lever: weight x arm distance must match on both sides.',
+        id: 'Seimbangkan tuas Archimedes: beban x jarak lengan harus sama di kedua sisi.',
       ),
       hint: LocalizedText(
-        en: 'Compute left total ($leftTotal) minus the known right weight ($rightKnown).',
-        id: 'Hitung total kiri ($leftTotal) dikurangi beban kanan yang ada ($rightKnown).',
+        en: 'Left torque is $leftWeight x $leftArm = $torque. Divide by right arm ($rightArm).',
+        id: 'Momen kiri adalah $leftWeight x $leftArm = $torque. Bagi dengan jarak kanan ($rightArm).',
       ),
       explanation: LocalizedText(
-        en: '$leftCount x $unitWeight = $leftTotal. Subtracting $rightKnown leaves $answerVal.',
-        id: '$leftCount x $unitWeight = $leftTotal. Dikurangi $rightKnown menghasilkan $answerVal.',
+        en: '$leftWeight x $leftArm = $torque = $answerVal x $rightArm.',
+        id: '$leftWeight x $leftArm = $torque = $answerVal x $rightArm.',
       ),
       canvasSpec: {
-        'layout': 'dual_compare',
+        'layout': 'lever_scale',
         'elements': [
-          {'pan': 'left', 'count': leftCount, 'unit': unitWeight},
+          {
+            'pan': 'left',
+            'arm': leftArm,
+            'blocks': ['$leftWeight'],
+          },
           {
             'pan': 'right',
-            'weights': [rightKnown, '?'],
+            'arm': rightArm,
+            'blocks': ['?'],
           },
         ],
       },
@@ -1031,7 +1151,7 @@ class ProceduralPuzzleGenerator {
       puzzle: puzzle,
       templateId: 'tpl_scl_balance_ratio',
       canonicalSignature: _canonicalHash(
-        'tpl_scl_balance_ratio|$unitWeight|$leftCount|$rightKnown',
+        'tpl_scl_balance_ratio|$leftWeight|$leftArm|$rightArm',
       ),
       uniqueValidOptionCount: validCount,
     );
@@ -1042,23 +1162,21 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    const bells = ['I', 'II', 'III', 'IV'];
-    final indices = prng.shuffled([0, 1, 2, 3]);
-    final firstIdx = indices[0];
-    final secondIdx = indices[1];
+    final pool = prng.shuffled([1, 2, 3, 4, 5, 6, 7, 8]);
+    final chosenFour = pool.sublist(0, 4);
+    final firstLvl = chosenFour[0];
+    final secondLvl = chosenFour[1];
+    final shuffledFour = prng.shuffled(chosenFour);
 
     final options = <PuzzleOption>[
-      for (var i = 0; i < 4; i++)
+      for (final lvl in shuffledFour)
         PuzzleOption(
-          optionId: 'bell_${i + 1}',
-          label: LocalizedText(
-            en: 'Bell ${bells[i]}',
-            id: 'Lonceng ${bells[i]}',
-          ),
-          shapeToken: 'bell_${i + 1}',
+          optionId: 'bell_$lvl',
+          label: LocalizedText(en: 'Beat $lvl', id: 'Ketukan $lvl'),
+          shapeToken: 'rhy_staff_$lvl',
         ),
     ];
-    final expectedIds = ['bell_${firstIdx + 1}', 'bell_${secondIdx + 1}'];
+    final expectedIds = ['bell_$firstLvl', 'bell_$secondLvl'];
 
     final puzzle = PuzzleItem(
       id: 'proc_rhy_${seed.abs()}',
@@ -1068,21 +1186,21 @@ class ProceduralPuzzleGenerator {
       primitive: VisualPrimitive.rhythm,
       interaction: InteractionType.sequentialPair,
       seed: seed,
-      prompt: LocalizedText(
-        en: 'The cadence sounded Bell ${bells[firstIdx]} then Bell ${bells[secondIdx]}. Tap both bells in order.',
-        id: 'Irama berbunyi pada Lonceng ${bells[firstIdx]} lalu Lonceng ${bells[secondIdx]}. Ketuk keduanya secara berurutan.',
+      prompt: const LocalizedText(
+        en: 'Repeat the two-beat musical cadence on the staff in exact order.',
+        id: 'Ulangi dua pola ketukan pada garis paranada secara berurutan.',
       ),
       hint: LocalizedText(
-        en: 'Tap ${bells[firstIdx]} first, then ${bells[secondIdx]}.',
-        id: 'Ketuk ${bells[firstIdx]} terlebih dahulu, lalu ${bells[secondIdx]}.',
+        en: 'Select pattern $firstLvl first, then $secondLvl.',
+        id: 'Pilih pola $firstLvl terlebih dahulu, lalu $secondLvl.',
       ),
       explanation: LocalizedText(
-        en: 'Repeating the exact cadence (${bells[firstIdx]} -> ${bells[secondIdx]}) completes the phrase.',
-        id: 'Mengulang irama persis (${bells[firstIdx]} -> ${bells[secondIdx]}) melengkapi frasa.',
+        en: 'Echoing cadence $firstLvl -> $secondLvl completes the measure.',
+        id: 'Mengulang birama $firstLvl -> $secondLvl melengkapi irama.',
       ),
       canvasSpec: {
-        'layout': 'sequence_row',
-        'elements': [bells[firstIdx], bells[secondIdx], '?', '?'],
+        'layout': 'rhythm_staff',
+        'elements': ['rhy_staff_$firstLvl', 'rhy_staff_$secondLvl', '?', '?'],
       },
       options: options,
       solution: PuzzleSolution(
@@ -1106,7 +1224,7 @@ class ProceduralPuzzleGenerator {
       puzzle: puzzle,
       templateId: 'tpl_rhy_cadence_pair',
       canonicalSignature: _canonicalHash(
-        'tpl_rhy_cadence_pair|$firstIdx|$secondIdx',
+        'tpl_rhy_cadence_pair|$firstLvl|$secondLvl|${shuffledFour.join(",")}',
       ),
       uniqueValidOptionCount: validCount,
     );
@@ -1634,13 +1752,25 @@ class ProceduralPuzzleGenerator {
     required SplitMix64 prng,
     required bool diagonal,
   }) {
-    const colors = ['crimson', 'cobalt', 'ochre', 'verdigris'];
+    const colors = [
+      'crimson',
+      'cobalt',
+      'ochre',
+      'verdigris',
+      'plum',
+      'umber',
+      'teal',
+      'terracotta',
+    ];
     const patterns = [
       'horizontal',
       'vertical',
       'diagonal',
+      'diagonal_rev',
       'crosshatch',
       'dotted',
+      'chevron',
+      'concentric',
     ];
     final cShuf = prng.shuffled(colors);
     final pShuf = prng.shuffled(patterns);
@@ -1751,24 +1881,51 @@ class ProceduralPuzzleGenerator {
     required String anomaly,
     required String templateId,
   }) {
-    const glyphs = ['R', 'P', 'F', 'G', 'J', 'K', 'L', 'Q', 'B', 'E'];
-    final glyph = glyphs[prng.nextInt(glyphs.length)];
-    final oddIdx = prng.nextInt(4);
-    const labels = ['A', 'B', 'C', 'D'];
+    const glyphs = [
+      'F',
+      'G',
+      'J',
+      'K',
+      'L',
+      'P',
+      'Q',
+      'R',
+      'S',
+      'Z',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '9',
+      'a',
+      'e',
+      'g',
+      'q',
+      'r',
+    ];
+    final gShuf = prng.shuffled(glyphs);
+    final exGlyph = gShuf[0];
+    final qGlyph = gShuf[1];
+    final targetLaw = anomaly == 'mirror_y' ? 'mirror_y' : 'rot_90';
+    final candidateTfs = prng.shuffled([
+      'upright',
+      'mirror_x',
+      'mirror_y',
+      'rot_90',
+    ]);
     final options = <PuzzleOption>[];
     late String expectedId;
     for (var i = 0; i < 4; i++) {
-      final tf = i == oddIdx ? anomaly : 'upright';
+      final tf = candidateTfs[i];
       final id = 'typ_$i';
-      if (i == oddIdx) expectedId = id;
+      if (tf == targetLaw) expectedId = id;
       options.add(
         PuzzleOption(
           optionId: id,
-          label: LocalizedText(
-            en: '${labels[i]} ($glyph)',
-            id: '${labels[i]} ($glyph)',
-          ),
-          shapeToken: '${glyph}_$tf',
+          label: LocalizedText(en: '$qGlyph ($tf)', id: '$qGlyph ($tf)'),
+          shapeToken: '${qGlyph}_$tf',
         ),
       );
     }
@@ -1781,26 +1938,29 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'One glyph breaks the Renaissance typesetting rule. Tap the outlier.',
-        id: 'Satu huruf melanggar aturan tata huruf. Ketuk yang berbeda.',
+        en: 'Apply the manuscript transformation shown above to the lower glyph.',
+        id: 'Terapkan transformasi manuskrip di baris atas pada huruf di bawahnya.',
       ),
       hint: LocalizedText(
-        en: anomaly == 'mirror_y'
-            ? 'Look for the upside-down glyph (${labels[oddIdx]}).'
-            : 'Check the golden baseline; one glyph drops below it (${labels[oddIdx]}).',
-        id: anomaly == 'mirror_y'
-            ? 'Cari huruf yang terbalik vertikal (${labels[oddIdx]}).'
-            : 'Periksa garis dasar emas; satu huruf turun melewatinya (${labels[oddIdx]}).',
+        en: targetLaw == 'mirror_y'
+            ? 'The top law flips vertically across a horizontal axis.'
+            : 'The top law rotates the glyph 90 degrees clockwise.',
+        id: targetLaw == 'mirror_y'
+            ? 'Hukum di atas membalik huruf secara vertikal.'
+            : 'Hukum di atas memutar huruf 90 derajat searah jarum jam.',
       ),
       explanation: LocalizedText(
-        en: 'Tile ${labels[oddIdx]} is the sole glyph with $anomaly.',
-        id: 'Ubin ${labels[oddIdx]} adalah satu-satunya huruf dengan penyimpangan $anomaly.',
+        en: 'Applying $targetLaw to "$qGlyph" completes the pair.',
+        id: 'Menerapkan $targetLaw pada "$qGlyph" melengkapi pasangan.',
       ),
       canvasSpec: {
-        'layout': 'grid_2x2',
+        'layout': 'mirror_law',
+        'law': targetLaw,
         'elements': [
-          for (var i = 0; i < 4; i++)
-            {'glyph': glyph, 'transform': i == oddIdx ? anomaly : 'upright'},
+          {'glyph': exGlyph, 'transform': 'upright'},
+          {'glyph': exGlyph, 'transform': targetLaw},
+          {'glyph': qGlyph, 'transform': 'upright'},
+          {'glyph': qGlyph, 'transform': 'slot_missing'},
         ],
       },
       options: options,
@@ -1816,13 +1976,15 @@ class ProceduralPuzzleGenerator {
     );
     final validCount = solver.countMatchingOptions(
       puzzle: puzzle,
-      matchesRule: (opt) => (opt.shapeToken ?? '').contains(anomaly),
+      matchesRule: (opt) => opt.shapeToken == '${qGlyph}_$targetLaw',
     );
     if (validCount != 1) throw StateError('Non-unique typography variant');
     return GeneratedPuzzleResult(
       puzzle: puzzle,
       templateId: templateId,
-      canonicalSignature: _canonicalHash('$templateId|$glyph|$oddIdx'),
+      canonicalSignature: _canonicalHash(
+        '$templateId|$exGlyph|$qGlyph|$targetLaw',
+      ),
       uniqueValidOptionCount: validCount,
     );
   }
@@ -2000,24 +2162,33 @@ class ProceduralPuzzleGenerator {
     required int extraRange,
     required bool targetAtMid,
   }) {
-    final chainLength = minLen + prng.nextInt(extraRange);
+    final chainLength = (minLen + prng.nextInt(extraRange)).clamp(3, 5);
     final startCw = prng.nextInt(2) == 0;
     final targetIndex = targetAtMid ? (chainLength ~/ 2) : (chainLength - 1);
-    final targetCw = (targetIndex % 2 == 0) ? startCw : !startCw;
+    const linkTypes = ['mesh', 'belt_open', 'belt_cross'];
+    final links = <String>[
+      for (var i = 0; i < chainLength - 1; i++)
+        linkTypes[prng.nextInt(linkTypes.length)],
+    ];
+    var curCw = startCw;
+    for (var i = 0; i < targetIndex; i++) {
+      if (links[i] != 'belt_open') curCw = !curCw;
+    }
+    final targetCw = curCw;
     final answerDir = targetCw ? 'cw' : 'ccw';
     final expectedId = targetCw ? 'dir_cw' : 'dir_ccw';
 
     const options = <PuzzleOption>[
       PuzzleOption(
         optionId: 'dir_cw',
-        label: LocalizedText(en: 'Clockwise (CW)', id: 'Searah Jam (CW)'),
+        label: LocalizedText(en: 'Clockwise', id: 'Searah Jarum Jam'),
         shapeToken: 'arrow_cw',
       ),
       PuzzleOption(
         optionId: 'dir_ccw',
         label: LocalizedText(
-          en: 'Counter-Clockwise (CCW)',
-          id: 'Berlawanan (CCW)',
+          en: 'Counter-Clockwise',
+          id: 'Berlawanan Jarum Jam',
         ),
         shapeToken: 'arrow_ccw',
       ),
@@ -2056,14 +2227,18 @@ class ProceduralPuzzleGenerator {
         id: 'Tentukan arah putaran roda gigi bertanda (?).',
       ),
       hint: const LocalizedText(
-        en: 'Every adjacent gear reverses direction (CW <-> CCW).',
-        id: 'Setiap roda gigi bersebelahan membalikkan arah (CW <-> CCW).',
+        en: 'Meshed gears and crossed belts reverse direction; open parallel belts preserve direction.',
+        id: 'Gigi bertaut dan sabuk silang membalik arah; sabuk lurus mempertahankan arah.',
       ),
       explanation: LocalizedText(
-        en: 'Gear ${targetIndex + 1} rotates ${targetCw ? "CW" : "CCW"}.',
-        id: 'Roda gigi ${targetIndex + 1} berputar ${targetCw ? "CW" : "CCW"}.',
+        en: 'Gear ${targetIndex + 1} rotates ${targetCw ? "clockwise" : "counter-clockwise"}.',
+        id: 'Roda gigi ${targetIndex + 1} berputar ${targetCw ? "searah" : "berlawanan"} jarum jam.',
       ),
-      canvasSpec: {'layout': 'sequence_row', 'elements': elements},
+      canvasSpec: {
+        'layout': 'gear_mechanism',
+        'links': links,
+        'elements': elements,
+      },
       options: options,
       solution: PuzzleSolution(
         expectedOptionIds: [expectedId],
@@ -2084,7 +2259,7 @@ class ProceduralPuzzleGenerator {
       puzzle: puzzle,
       templateId: templateId,
       canonicalSignature: _canonicalHash(
-        '$templateId|$chainLength|$startCw|$targetIndex',
+        '$templateId|$chainLength|$startCw|$targetIndex|${links.join(",")}',
       ),
       uniqueValidOptionCount: validCount,
     );
@@ -2096,10 +2271,14 @@ class ProceduralPuzzleGenerator {
     required SplitMix64 prng,
   }) {
     final scale = tier.index + 1;
-    final a = 6 + prng.nextInt(12 + scale * 3);
-    final b = 5 + prng.nextInt(12 + scale * 3);
-    final c = 3 + prng.nextInt(a + b - 5);
-    final ans = a + b - c;
+    final leftArm = 2;
+    final rightArm = tier.index >= 4 ? 1 : 2;
+    final a = 4 + prng.nextInt(8 + scale * 2);
+    final b = 4 + prng.nextInt(8 + scale * 2);
+    final leftTorque = (a + b) * leftArm;
+    final rightTotal = leftTorque ~/ rightArm;
+    final c = 3 + prng.nextInt(rightTotal - 5);
+    final ans = rightTotal - c;
     final distractors = <int>{};
     for (final off in [-2, 2, -4, 4, 1, -1, 5]) {
       final v = ans + off;
@@ -2130,22 +2309,30 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'Balance both pans of the brass scale.',
-        id: 'Seimbangkan kedua piringan timbangan.',
+        en: 'Balance both pans of the Archimedean brass lever.',
+        id: 'Seimbangkan kedua sisi tuas timbangan Archimedes.',
       ),
       hint: LocalizedText(
-        en: 'Left sum is ${a + b}; subtract $c to balance.',
-        id: 'Total kiri adalah ${a + b}; kurangi $c untuk menyeimbangkan.',
+        en: 'Left torque is ($a + $b) x $leftArm = $leftTorque; right pan needs $rightTotal total.',
+        id: 'Momen kiri ($a + $b) x $leftArm = $leftTorque; sisi kanan butuh total $rightTotal.',
       ),
       explanation: LocalizedText(
-        en: '$a + $b = ${a + b}, so $c + $ans balances the beam.',
-        id: '$a + $b = ${a + b}, sehingga $c + $ans menyeimbangkan palang.',
+        en: '($a + $b) x $leftArm = ($c + $ans) x $rightArm = $leftTorque.',
+        id: '($a + $b) x $leftArm = ($c + $ans) x $rightArm = $leftTorque.',
       ),
       canvasSpec: {
-        'layout': 'dual_compare',
+        'layout': 'lever_scale',
         'elements': [
-          {'pan': 'left', 'weights': '$a + $b'},
-          {'pan': 'right', 'weights': '$c + ?'},
+          {
+            'pan': 'left',
+            'arm': leftArm,
+            'blocks': ['$a', '$b'],
+          },
+          {
+            'pan': 'right',
+            'arm': rightArm,
+            'blocks': ['$c', '?'],
+          },
         ],
       },
       options: options,
@@ -2167,7 +2354,9 @@ class ProceduralPuzzleGenerator {
     return GeneratedPuzzleResult(
       puzzle: puzzle,
       templateId: 'tpl_scl_double_pan',
-      canonicalSignature: _canonicalHash('tpl_scl_double_pan|$a|$b|$c'),
+      canonicalSignature: _canonicalHash(
+        'tpl_scl_double_pan|$a|$b|$c|$leftArm|$rightArm',
+      ),
       uniqueValidOptionCount: validCount,
     );
   }
@@ -2177,9 +2366,11 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    final unit = 4 + prng.nextInt(12 + tier.index * 2);
-    final total = unit * 2;
-    final ans = unit;
+    final ans = 3 + prng.nextInt(10 + tier.index * 2);
+    final leftArm = 2;
+    final rightArm = tier.index >= 4 ? 3 : 2;
+    // leftWeight * leftArm = (2 * ans) * rightArm -> leftWeight = ans * rightArm
+    final leftWeight = ans * rightArm;
     final distractors = <int>{};
     for (final off in [-2, 2, -1, 3, 4]) {
       final v = ans + off;
@@ -2210,22 +2401,30 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'Two identical unknown weights balance the left pan.',
-        id: 'Dua beban identik menyeimbangkan piringan kiri.',
+        en: 'Two identical unknown weights balance the lever.',
+        id: 'Dua beban identik menyeimbangkan tuas timbangan.',
       ),
       hint: LocalizedText(
-        en: 'Divide $total equally in two.',
-        id: 'Bagi $total sama rata menjadi dua.',
+        en: 'Left torque is $leftWeight x $leftArm = ${leftWeight * leftArm}. Two equal blocks sit at arm $rightArm.',
+        id: 'Momen kiri $leftWeight x $leftArm = ${leftWeight * leftArm}. Dua beban sama berada di jarak $rightArm.',
       ),
       explanation: LocalizedText(
-        en: '$ans + $ans = $total.',
-        id: '$ans + $ans = $total.',
+        en: '$leftWeight x $leftArm = ($ans + $ans) x $rightArm.',
+        id: '$leftWeight x $leftArm = ($ans + $ans) x $rightArm.',
       ),
       canvasSpec: {
-        'layout': 'dual_compare',
+        'layout': 'lever_scale',
         'elements': [
-          {'pan': 'left', 'weights': '$total'},
-          {'pan': 'right', 'weights': '? + ?'},
+          {
+            'pan': 'left',
+            'arm': leftArm,
+            'blocks': ['$leftWeight'],
+          },
+          {
+            'pan': 'right',
+            'arm': rightArm,
+            'blocks': ['?', '?'],
+          },
         ],
       },
       options: options,
@@ -2247,7 +2446,9 @@ class ProceduralPuzzleGenerator {
     return GeneratedPuzzleResult(
       puzzle: puzzle,
       templateId: 'tpl_scl_pair_sum',
-      canonicalSignature: _canonicalHash('tpl_scl_pair_sum|$unit'),
+      canonicalSignature: _canonicalHash(
+        'tpl_scl_pair_sum|$ans|$leftArm|$rightArm',
+      ),
       uniqueValidOptionCount: validCount,
     );
   }
@@ -2259,23 +2460,26 @@ class ProceduralPuzzleGenerator {
     required String templateId,
     required bool palindrome,
   }) {
-    const bells = ['I', 'II', 'III', 'IV'];
-    final shuf = prng.shuffled([0, 1, 2, 3]);
-    final x = bells[shuf[0]];
-    final y = bells[shuf[1]];
-    final z = bells[shuf[2]];
-    // Palindrome: [X, Y, Z, Y, ?] -> X; Double accent: [X, Y, X, Y, ?] -> X.
-    final elements = palindrome ? [x, y, z, y, '?'] : [x, y, x, y, '?'];
-    final ans = x;
+    final shuf = prng.shuffled([1, 2, 3, 4, 5, 6, 7, 8]);
+    final chosenFour = shuf.sublist(0, 4);
+    final x = chosenFour[0];
+    final y = chosenFour[1];
+    final z = chosenFour[2];
+    final layout = palindrome ? 'rhythm_wheel' : 'rhythm_bars';
+    final prefix = palindrome ? 'rhy_wheel_' : 'rhy_bar_';
+    final elements = palindrome
+        ? ['$prefix$x', '$prefix$y', '$prefix$z', '$prefix$z', '$prefix$y', '?']
+        : ['$prefix$x', '$prefix$y', '$prefix$x', '$prefix$y', '?'];
+    final optionLevels = prng.shuffled(chosenFour);
     final options = <PuzzleOption>[
-      for (var i = 0; i < 4; i++)
+      for (final lvl in optionLevels)
         PuzzleOption(
-          optionId: 'bell_${i + 1}',
-          label: LocalizedText(en: bells[i], id: bells[i]),
-          shapeToken: 'bell_${i + 1}',
+          optionId: 'bell_$lvl',
+          label: LocalizedText(en: '$lvl', id: '$lvl'),
+          shapeToken: '$prefix$lvl',
         ),
     ];
-    final expectedId = 'bell_${shuf[0] + 1}';
+    final expectedId = 'bell_$x';
 
     final puzzle = PuzzleItem(
       id: 'proc_${templateId}_${seed.abs()}',
@@ -2287,21 +2491,25 @@ class ProceduralPuzzleGenerator {
       seed: seed,
       prompt: LocalizedText(
         en: palindrome
-            ? 'Complete the mirrored bell palindrome.'
-            : 'Continue the alternating bell cadence.',
+            ? 'Complete the symmetric Astrolabe rhythm wheel.'
+            : 'Continue the alternating Renaissance organ pitch bars.',
         id: palindrome
-            ? 'Lengkapi irama lonceng simetris.'
-            : 'Lanjutkan irama lonceng bergantian.',
+            ? 'Lengkapi roda irama Astrolabe yang simetris.'
+            : 'Lanjutkan pola tinggi-rendah pipa organ yang bergantian.',
       ),
       hint: LocalizedText(
-        en: 'The phrase returns to $ans.',
-        id: 'Frasa kembali ke lonceng $ans.',
+        en: palindrome
+            ? 'Mirror the wheel across its vertical axis.'
+            : 'The heights alternate every beat.',
+        id: palindrome
+            ? 'Cerminkan roda melintasi sumbu vertikalnya.'
+            : 'Tinggi batang bergantian di setiap ketukan.',
       ),
       explanation: LocalizedText(
-        en: '${elements.sublist(0, 4).join(" - ")} closes on $ans.',
-        id: '${elements.sublist(0, 4).join(" - ")} ditutup dengan $ans.',
+        en: 'Beat level $x restores exact rhythmic symmetry.',
+        id: 'Tingkat ketukan $x melengkapi simetri irama.',
       ),
-      canvasSpec: {'layout': 'sequence_row', 'elements': elements},
+      canvasSpec: {'layout': layout, 'elements': elements},
       options: options,
       solution: PuzzleSolution(
         expectedOptionIds: [expectedId],
@@ -2315,7 +2523,7 @@ class ProceduralPuzzleGenerator {
     );
     final validCount = solver.countMatchingOptions(
       puzzle: puzzle,
-      matchesRule: (opt) => opt.label.en == ans,
+      matchesRule: (opt) => opt.shapeToken == '$prefix$x',
     );
     if (validCount != 1) throw StateError('Non-unique rhythm variant');
     return GeneratedPuzzleResult(
@@ -2486,13 +2694,25 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    const colors = ['crimson', 'cobalt', 'ochre', 'verdigris'];
+    const colors = [
+      'crimson',
+      'cobalt',
+      'ochre',
+      'verdigris',
+      'plum',
+      'umber',
+      'teal',
+      'terracotta',
+    ];
     const patterns = [
       'horizontal',
       'vertical',
       'diagonal',
+      'diagonal_rev',
       'crosshatch',
       'dotted',
+      'chevron',
+      'concentric',
     ];
     final pShuf = prng.shuffled(patterns);
     final cShuf = prng.shuffled(colors);
@@ -2539,10 +2759,10 @@ class ProceduralPuzzleGenerator {
         id: 'Dua ubin berbagi pola ukiran $matchPat terlepas dari warnanya.',
       ),
       canvasSpec: {
-        'layout': 'grid_2x2',
+        'layout': 'pair_match_slots',
         'elements': [
-          for (final o in options)
-            {'color_token': o.colorToken, 'pattern': o.shapeToken},
+          {'color_token': 'slot', 'pattern': 'slot_missing'},
+          {'color_token': 'slot', 'pattern': 'slot_missing'},
         ],
       },
       options: options,
@@ -2576,7 +2796,20 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    const shapes = ['triangle', 'square', 'pentagon', 'hexagon', 'octagon'];
+    const shapes = [
+      'triangle',
+      'square',
+      'pentagon',
+      'hexagon',
+      'octagon',
+      'circle',
+      'star4',
+      'star5',
+      'crescent',
+      'arch',
+      'cross',
+      'vesica',
+    ];
     final shuf = prng.shuffled(shapes);
     final twinShape = shuf[0];
     final raw = prng.shuffled([
@@ -2620,11 +2853,10 @@ class ProceduralPuzzleGenerator {
         id: 'Kedua poligon $twinShape cocok secara geometri meski arah titik emas berlawanan.',
       ),
       canvasSpec: {
-        'layout': 'sequence_row',
+        'layout': 'pair_match_slots',
         'elements': [
-          {'shape': twinShape, 'notch_deg': 0},
           {'shape': 'slot_missing'},
-          {'shape': twinShape, 'notch_deg': 180},
+          {'shape': 'slot_missing'},
         ],
       },
       options: options,
@@ -2697,11 +2929,10 @@ class ProceduralPuzzleGenerator {
         id: 'Kedua lambang surya yang cocok memancarkan $twinRays sinar.',
       ),
       canvasSpec: {
-        'layout': 'sequence_row',
+        'layout': 'pair_match_slots',
         'elements': [
-          {'symbol': 'sun', 'rays': twinRays},
           {'symbol': 'slot_missing'},
-          {'symbol': 'sun', 'rays': twinRays},
+          {'symbol': 'slot_missing'},
         ],
       },
       options: options,
@@ -2733,24 +2964,51 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
-    const glyphs = ['R', 'P', 'F', 'G', 'K', 'Q', 'B'];
-    final glyph = glyphs[prng.nextInt(glyphs.length)];
-    final oddIdx = prng.nextInt(4);
-    const labels = ['A', 'B', 'C', 'D'];
+    const glyphs = [
+      'F',
+      'G',
+      'J',
+      'K',
+      'L',
+      'P',
+      'Q',
+      'R',
+      'S',
+      'Z',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '9',
+      'a',
+      'e',
+      'g',
+      'q',
+      'r',
+    ];
+    final gShuf = prng.shuffled(glyphs);
+    final exGlyph = gShuf[0];
+    final qGlyph = gShuf[1];
+    const targetLaw = 'mirror_x';
+    final candidateTfs = prng.shuffled([
+      'upright',
+      'mirror_x',
+      'mirror_y',
+      'rot_180',
+    ]);
     final options = <PuzzleOption>[];
     late String expectedId;
     for (var i = 0; i < 4; i++) {
-      final tf = i == oddIdx ? 'mirror_x' : 'upright';
+      final tf = candidateTfs[i];
       final id = 'typ_$i';
-      if (i == oddIdx) expectedId = id;
+      if (tf == targetLaw) expectedId = id;
       options.add(
         PuzzleOption(
           optionId: id,
-          label: LocalizedText(
-            en: '${labels[i]} ($glyph)',
-            id: '${labels[i]} ($glyph)',
-          ),
-          shapeToken: '${glyph}_$tf',
+          label: LocalizedText(en: '$qGlyph ($tf)', id: '$qGlyph ($tf)'),
+          shapeToken: '${qGlyph}_$tf',
         ),
       );
     }
@@ -2763,22 +3021,25 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.doubleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'Double-tap the single mirrored glyph to confirm.',
-        id: 'Ketuk dua kali satu huruf cermin untuk mengonfirmasi.',
+        en: 'Mirror the lower glyph across the vertical axis and double-tap to seal.',
+        id: 'Cerminkan huruf bawah melintasi sumbu vertikal lalu ketuk dua kali untuk mengunci.',
       ),
       hint: LocalizedText(
-        en: 'Tile ${labels[oddIdx]} is horizontally mirrored.',
-        id: 'Ubin ${labels[oddIdx]} dicerminkan secara horizontal.',
+        en: 'Select the horizontally mirrored "$qGlyph", then tap it once more to confirm.',
+        id: 'Pilih "$qGlyph" yang dicerminkan horizontal, lalu ketuk sekali lagi untuk mengunci.',
       ),
       explanation: LocalizedText(
-        en: 'Double-tapping tile ${labels[oddIdx]} locks in the mirrored outlier.',
-        id: 'Ketukan ganda pada ubin ${labels[oddIdx]} mengunci huruf cermin yang berbeda.',
+        en: 'Double-tapping seals the horizontally mirrored "$qGlyph".',
+        id: 'Ketukan ganda mengunci "$qGlyph" yang dicerminkan secara horizontal.',
       ),
       canvasSpec: {
-        'layout': 'grid_2x2',
+        'layout': 'mirror_law',
+        'law': targetLaw,
         'elements': [
-          for (var i = 0; i < 4; i++)
-            {'glyph': glyph, 'transform': i == oddIdx ? 'mirror_x' : 'upright'},
+          {'glyph': exGlyph, 'transform': 'upright'},
+          {'glyph': exGlyph, 'transform': targetLaw},
+          {'glyph': qGlyph, 'transform': 'upright'},
+          {'glyph': qGlyph, 'transform': 'slot_missing'},
         ],
       },
       options: options,
@@ -2794,14 +3055,14 @@ class ProceduralPuzzleGenerator {
     );
     final validCount = solver.countMatchingOptions(
       puzzle: puzzle,
-      matchesRule: (opt) => (opt.shapeToken ?? '').contains('mirror_x'),
+      matchesRule: (opt) => opt.shapeToken == '${qGlyph}_$targetLaw',
     );
     if (validCount != 1) throw StateError('Non-unique typography double-tap');
     return GeneratedPuzzleResult(
       puzzle: puzzle,
       templateId: 'tpl_typ_double_tap_odd',
       canonicalSignature: _canonicalHash(
-        'tpl_typ_double_tap_odd|$glyph|$oddIdx',
+        'tpl_typ_double_tap_odd|$exGlyph|$qGlyph',
       ),
       uniqueValidOptionCount: validCount,
     );

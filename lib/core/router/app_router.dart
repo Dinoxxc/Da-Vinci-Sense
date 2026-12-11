@@ -15,6 +15,7 @@ import '../../features/ftue/ftue_screen.dart';
 import '../../features/home_quick_play/quick_play_screen.dart';
 import '../../features/infinitum_trials/infinitum_screen.dart';
 import '../../features/legal/legal_document_screen.dart';
+import '../../features/my_mind_archive/lost_manuscript_screen.dart';
 import '../../features/my_mind_archive/my_mind_screen.dart';
 import '../../features/splash/splash_screen.dart';
 
@@ -71,6 +72,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           state,
           MyMindScreen(initialOverlay: state.extra as String?),
         ),
+      ),
+      GoRoute(
+        path: '/manuscript',
+        pageBuilder: (_, state) =>
+            _florentineTransition(state, const LostManuscriptScreen()),
       ),
       GoRoute(
         path: '/compendium',

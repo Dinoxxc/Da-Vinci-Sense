@@ -45,16 +45,14 @@ class SessionPuzzleLoader {
   }) {
     final codexNum = int.tryParse(codexId.split('_').last) ?? 1;
     final templates = ProceduralPuzzleGenerator.allTemplateIds;
-    final saltOffset = installSalt.codeUnits.fold<int>(0, (a, b) => a + b);
-    final templateId =
-        templates[(codexNum - 1 + (slotIndex - 1) + saltOffset) %
-            templates.length];
     final tierIdx = ((codexNum - 1) ~/ 3 + (slotIndex ~/ 12)).clamp(0, 9);
     final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
       installSalt: '$installSalt:$codexId',
       mode: 'chronicle_story',
       episodeIndex: slotIndex,
     );
+    final templatePicker = SplitMix64(seed ^ 0x517CC1B727220A95);
+    final templateId = templates[templatePicker.nextInt(templates.length)];
     final generated = engine.proceduralGenerator.generate(
       seed: seed,
       tier: DifficultyTier.values[tierIdx],

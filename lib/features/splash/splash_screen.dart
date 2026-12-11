@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Branded Vitruvian Parchment Splash Screen shown on every app launch.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
     final p = DvsPalette.of(settings.themeMode);
-    final isId = settings.localeCode == 'id';
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: GestureDetector(
@@ -86,9 +87,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      isId
-                          ? 'Amati. Pikirkan. Temukan.'
-                          : 'Observe. Think. Discover.',
+                      l10n?.tagline ?? 'Observe. Think. Discover.',
                       style: TextStyle(
                         fontFamily: 'CormorantGaramond',
                         fontStyle: FontStyle.italic,

@@ -223,11 +223,14 @@ class _PassAndPlayDuelScreenState extends ConsumerState<PassAndPlayDuelScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            SizedBox(
-              height: 152,
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: PrimitiveCanvasPainter(puzzle: puzzle, palette: p),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: SizedBox(
+                height: 152,
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: PrimitiveCanvasPainter(puzzle: puzzle, palette: p),
+                ),
               ),
             ),
             const SizedBox(height: 16),

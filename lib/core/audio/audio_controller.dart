@@ -30,16 +30,25 @@ class AudioController {
     BgmMood.madness: 'audio/bgm/phrase_08_madness_cadence.ogg',
   };
 
+  static const Map<AmbientSoundscape, String> _ambientAssets = {
+    AmbientSoundscape.firenzeRain: 'audio/ambient/ambient_firenze_rain.wav',
+    AmbientSoundscape.atelierHearth: 'audio/ambient/ambient_atelier_hearth.wav',
+    AmbientSoundscape.nocturneHall: 'audio/ambient/ambient_nocturne_hall.wav',
+  };
+
   final Ref _ref;
   AudioPlayer? _bgmPlayer;
+  AudioPlayer? _ambientPlayer;
   AudioPlayer? _sfxPlayer;
   bool _contextConfigured = false;
   bool _sfxConfigured = false;
   BgmMood? _currentMood;
+  AmbientSoundscape _currentAmbient = AmbientSoundscape.none;
   bool _isStartingBgm = false;
   bool _isInBackground = false;
   Timer? _duckTimer;
   static const double _nominalBgmVolume = 0.55;
+  static const double _nominalAmbientVolume = 0.38;
 
   AudioController(this._ref);
 
@@ -114,7 +123,41 @@ class AudioController {
     }
   }
 
-  /// Pauses BGM unconditionally when the app moves to background or loses focus.
+  /// Plays a dedicated layered ambient soundscape alongside the lute BGM.
+  Future<void> playAmbient(AmbientSoundscape scape) async {
+    _currentAmbient = scape;
+    final settings = _ref.read(appSettingsProvider);
+    if (!settings.bgmEnabled || scape == AmbientSoundscape.none) {
+      await stopAmbient();
+      return;
+    }
+    if (_isInBackground) return;
+    final asset = _ambientAssets[scape];
+    if (asset == null) return;
+    try {
+      await _configureAudioContextOnce();
+      final player = _ambientPlayer ??= AudioPlayer();
+      await player.setPlayerMode(PlayerMode.mediaPlayer);
+      await player.setReleaseMode(ReleaseMode.loop);
+      await player.setVolume(_nominalAmbientVolume);
+      await player.play(AssetSource(asset));
+      if (_isInBackground) {
+        await player.pause();
+      }
+    } catch (e) {
+      debugPrint('[AudioController] playAmbient error: $e');
+    }
+  }
+
+  Future<void> stopAmbient() async {
+    try {
+      await _ambientPlayer?.stop();
+    } catch (e) {
+      debugPrint('[AudioController] stopAmbient error: $e');
+    }
+  }
+
+  /// Pauses BGM and layered ambient unconditionally when the app moves to background.
   Future<void> pauseBgm() async {
     _isInBackground = true;
     try {
@@ -123,12 +166,13 @@ class AudioController {
         await player.pause();
         debugPrint('[AudioController] BGM paused (background).');
       }
+      await _ambientPlayer?.pause();
     } catch (e) {
       debugPrint('[AudioController] pauseBgm error: $e');
     }
   }
 
-  /// Resumes BGM when the app returns to foreground (if enabled in settings).
+  /// Resumes BGM and layered ambient when returning to foreground.
   Future<void> resumeBgm() async {
     _isInBackground = false;
     final settings = _ref.read(appSettingsProvider);
@@ -144,6 +188,15 @@ class AudioController {
       } else if (_currentMood != null) {
         await playBgm(_currentMood!, forceRestart: true);
       }
+      if (_currentAmbient != AmbientSoundscape.none) {
+        final amb = _ambientPlayer;
+        if (amb != null && amb.state == PlayerState.paused) {
+          await amb.setVolume(_nominalAmbientVolume);
+          await amb.resume();
+        } else {
+          await playAmbient(_currentAmbient);
+        }
+      }
     } catch (e) {
       debugPrint('[AudioController] resumeBgm error: $e');
     }
@@ -152,8 +205,13 @@ class AudioController {
   Future<void> syncBgmPreference(bool enabled) async {
     if (!enabled) {
       await stopBgm();
+      await stopAmbient();
     } else {
       await playBgm(_currentMood ?? BgmMood.atelier, forceRestart: true);
+      final scape = _ref.read(appSettingsProvider).activeSoundscape;
+      if (scape != AmbientSoundscape.none) {
+        await playAmbient(scape);
+      }
     }
   }
 
@@ -190,6 +248,7 @@ class AudioController {
     _duckTimer?.cancel();
     try {
       _bgmPlayer?.dispose();
+      _ambientPlayer?.dispose();
       _sfxPlayer?.dispose();
     } catch (_) {}
   }

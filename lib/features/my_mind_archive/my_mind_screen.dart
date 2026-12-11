@@ -494,6 +494,19 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                     identityTitle: identityTitle,
                     epigraph: epigraph,
                     tendencies: tendencies,
+                    waxFrameOwned:
+                        settings.waxFramePackOwned || settings.collectorOwned,
+                    activeWaxSeal: settings.activeWaxSeal,
+                    activeFrame: settings.activeKeepsakeFrame,
+                    onSelectWaxSeal: (s) => ref
+                        .read(appSettingsProvider.notifier)
+                        .setWaxSealStyle(s),
+                    onSelectFrame: (f) => ref
+                        .read(appSettingsProvider.notifier)
+                        .setKeepsakeFrameStyle(f),
+                    onUnlockPack: () => ref
+                        .read(appSettingsProvider.notifier)
+                        .unlockWaxFramePack(),
                     onClose: () => setState(() => _overlay = _MindOverlay.none),
                   ),
                 if (_overlay == _MindOverlay.portrait)
@@ -988,6 +1001,18 @@ class _ArchiveOverlayState extends State<_ArchiveOverlay> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => context.push('/manuscript'),
+                        child: Text(
+                          isId
+                              ? 'Baca Gulungan The Lost Manuscript (21 Fragmen) ->'
+                              : 'Read The Lost Manuscript Scroll (21 Leaves) ->',
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     for (var act = 0; act < 3; act++) ...[
@@ -1648,6 +1673,12 @@ class _KeepsakeOverlay extends StatefulWidget {
   final String identityTitle;
   final String epigraph;
   final String tendencies;
+  final bool waxFrameOwned;
+  final WaxSealStyle activeWaxSeal;
+  final KeepsakeFrameStyle activeFrame;
+  final ValueChanged<WaxSealStyle> onSelectWaxSeal;
+  final ValueChanged<KeepsakeFrameStyle> onSelectFrame;
+  final VoidCallback onUnlockPack;
   final VoidCallback onClose;
 
   const _KeepsakeOverlay({
@@ -1657,6 +1688,12 @@ class _KeepsakeOverlay extends StatefulWidget {
     required this.identityTitle,
     required this.epigraph,
     required this.tendencies,
+    required this.waxFrameOwned,
+    required this.activeWaxSeal,
+    required this.activeFrame,
+    required this.onSelectWaxSeal,
+    required this.onSelectFrame,
+    required this.onUnlockPack,
     required this.onClose,
   });
 
@@ -1731,267 +1768,384 @@ class _KeepsakeOverlayState extends State<_KeepsakeOverlay> {
     }
   }
 
+  Color _waxColor(WaxSealStyle style) {
+    return switch (style) {
+      WaxSealStyle.crimson => const Color(0xFF8E2424),
+      WaxSealStyle.florentineGold => const Color(0xFFB58934),
+      WaxSealStyle.lapisLazuli => const Color(0xFF1F4B7A),
+      WaxSealStyle.venetianEmerald => const Color(0xFF1E5C45),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = widget.palette;
     final isIndonesian = widget.isIndonesian;
+    final frameColor = switch (widget.activeFrame) {
+      KeepsakeFrameStyle.classicHairline => palette.accentSecondary.withValues(
+        alpha: 0.65,
+      ),
+      KeepsakeFrameStyle.goldLeaf => const Color(0xFFC99B3B),
+      KeepsakeFrameStyle.celestialAstrolabe => const Color(0xFF2B5B84),
+    };
+    final frameWidth = widget.activeFrame == KeepsakeFrameStyle.classicHairline
+        ? 1.1
+        : 2.2;
     return Positioned.fill(
       child: Container(
         color: palette.bgCanvas.withValues(alpha: 0.97),
-        padding: const EdgeInsets.all(26),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'KEEPSAKE PORTRAIT',
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-            const SizedBox(height: 16),
-            RepaintBoundary(
-              key: _plateKey,
-              child: SizedBox(
-                width: 272,
-                child: AspectRatio(
-                  aspectRatio: 4 / 5,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      gradient: RadialGradient(
-                        center: const Alignment(0, -0.2),
-                        radius: 1.0,
-                        colors: [palette.bgCanvas, palette.bgSurface],
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'KEEPSAKE PORTRAIT',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const SizedBox(height: 12),
+              RepaintBoundary(
+                key: _plateKey,
+                child: SizedBox(
+                  width: 264,
+                  child: AspectRatio(
+                    aspectRatio: 4 / 5,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        gradient: RadialGradient(
+                          center: const Alignment(0, -0.2),
+                          radius: 1.0,
+                          colors: [palette.bgCanvas, palette.bgSurface],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.28),
+                            blurRadius: 24,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          blurRadius: 24,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(2),
-                                border: Border.all(
-                                  color: palette.accentSecondary.withValues(
-                                    alpha: 0.65,
-                                  ),
-                                  width: 1.1,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Positioned.fill(
-                          child: Padding(
-                            padding: const EdgeInsets.all(11),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: palette.borderHairline.withValues(
-                                    alpha: 0.55,
-                                  ),
-                                  width: 0.6,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'GEOMETRIA MENTIS',
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(
-                                      fontSize: 8.5,
-                                      letterSpacing: 2.2,
-                                    ),
-                              ),
-                              SizedBox(
-                                width: 112,
-                                height: 112,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    CustomPaint(
-                                      size: const Size(112, 112),
-                                      painter: _ConstellationOctagonPainter(
-                                        inkColor: palette.inkPrimary,
-                                        goldColor: palette.accentSecondary,
-                                      ),
-                                    ),
-                                    SvgPicture.asset(
-                                      DvsAssets.mindPersonalityAsset(
-                                        widget.personalityId,
-                                      ),
-                                      width: 40,
-                                      height: 40,
-                                      colorFilter: ColorFilter.mode(
-                                        palette.inkPrimary,
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Column(
-                                children: [
-                                  Text(
-                                    widget.identityTitle,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineMedium
-                                        ?.copyWith(fontSize: 26),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    widget.epigraph,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: 'CormorantGaramond',
-                                      fontStyle: FontStyle.italic,
-                                      fontSize: 12.5,
-                                      color: palette.inkPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.only(top: 8),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(
-                                      color: palette.borderHairline.withValues(
-                                        alpha: 0.55,
-                                      ),
-                                      width: 0.6,
-                                    ),
+                                  borderRadius: BorderRadius.circular(2),
+                                  border: Border.all(
+                                    color: frameColor,
+                                    width: frameWidth,
                                   ),
                                 ),
-                                child: Column(
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 16,
+                            bottom: 16,
+                            child: Container(
+                              width: 26,
+                              height: 26,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _waxColor(widget.activeWaxSeal),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.45),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Text(
+                                'DV',
+                                style: TextStyle(
+                                  fontFamily: 'CormorantGaramond',
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 9,
+                                  color: Colors.white.withValues(alpha: 0.92),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Padding(
+                              padding: const EdgeInsets.all(11),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: palette.borderHairline.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                    width: 0.6,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'GEOMETRIA MENTIS',
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        fontSize: 8.5,
+                                        letterSpacing: 2.2,
+                                      ),
+                                ),
+                                SizedBox(
+                                  width: 112,
+                                  height: 112,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      CustomPaint(
+                                        size: const Size(112, 112),
+                                        painter: _ConstellationOctagonPainter(
+                                          inkColor: palette.inkPrimary,
+                                          goldColor: palette.accentSecondary,
+                                        ),
+                                      ),
+                                      SvgPicture.asset(
+                                        DvsAssets.mindPersonalityAsset(
+                                          widget.personalityId,
+                                        ),
+                                        width: 40,
+                                        height: 40,
+                                        colorFilter: ColorFilter.mode(
+                                          palette.inkPrimary,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Column(
                                   children: [
                                     Text(
-                                      widget.tendencies,
+                                      widget.identityTitle,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineMedium
+                                          ?.copyWith(fontSize: 26),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      widget.epigraph,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'CormorantGaramond',
                                         fontStyle: FontStyle.italic,
-                                        fontSize: 11,
-                                        color: palette.inkSecondary,
+                                        fontSize: 12.5,
+                                        color: palette.inkPrimary,
                                       ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'DA VINCI SENSE · OBSERVE. THINK. DISCOVER.',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            fontSize: 7.5,
-                                            letterSpacing: 1.6,
-                                          ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.only(top: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(
+                                        color: palette.borderHairline
+                                            .withValues(alpha: 0.55),
+                                        width: 0.6,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        widget.tendencies,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 11,
+                                          color: palette.inkSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'DA VINCI SENSE · OBSERVE. THINK. DISCOVER.',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall
+                                            ?.copyWith(
+                                              fontSize: 7.5,
+                                              letterSpacing: 1.6,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final seal in WaxSealStyle.values)
+                    GestureDetector(
+                      onTap: () {
+                        if (seal != WaxSealStyle.crimson &&
+                            !widget.waxFrameOwned) {
+                          widget.onUnlockPack();
+                          return;
+                        }
+                        widget.onSelectWaxSeal(seal);
+                      },
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _waxColor(seal),
+                          border: Border.all(
+                            color: widget.activeWaxSeal == seal
+                                ? palette.inkPrimary
+                                : Colors.transparent,
+                            width: 2.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: 8),
+                  for (final frame in KeepsakeFrameStyle.values)
+                    GestureDetector(
+                      onTap: () {
+                        if (frame != KeepsakeFrameStyle.classicHairline &&
+                            !widget.waxFrameOwned) {
+                          widget.onUnlockPack();
+                          return;
+                        }
+                        widget.onSelectFrame(frame);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: widget.activeFrame == frame
+                                ? palette.accentSecondary
+                                : palette.borderHairline,
+                            width: widget.activeFrame == frame ? 1.4 : 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          switch (frame) {
+                            KeepsakeFrameStyle.classicHairline => 'Classic',
+                            KeepsakeFrameStyle.goldLeaf => 'Gold Leaf',
+                            KeepsakeFrameStyle.celestialAstrolabe =>
+                              'Astrolabe',
+                          },
+                          style: TextStyle(
+                            fontFamily: 'CormorantGaramond',
+                            fontSize: 12,
+                            color: palette.inkPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (_statusMessage != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _statusMessage!,
+                  style: TextStyle(
+                    fontFamily: 'CormorantGaramond',
+                    fontStyle: FontStyle.italic,
+                    fontSize: 13.5,
+                    color: palette.accentSecondary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TouchLink(
+                    onTap: () => _exportPlate(forShare: true),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.share_outlined,
+                          size: 16,
+                          color: palette.accentSecondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          isIndonesian ? 'Bagikan' : 'Share',
+                          style: TextStyle(
+                            fontFamily: 'CormorantGaramond',
+                            fontStyle: FontStyle.italic,
+                            fontSize: 16,
+                            color: palette.accentSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ),
-            ),
-            if (_statusMessage != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _statusMessage!,
-                style: TextStyle(
-                  fontFamily: 'CormorantGaramond',
-                  fontStyle: FontStyle.italic,
-                  fontSize: 13.5,
-                  color: palette.accentSecondary,
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TouchLink(
-                  onTap: () => _exportPlate(forShare: true),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.share_outlined,
-                        size: 16,
-                        color: palette.accentSecondary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        isIndonesian ? 'Bagikan' : 'Share',
-                        style: TextStyle(
-                          fontFamily: 'CormorantGaramond',
-                          fontStyle: FontStyle.italic,
-                          fontSize: 16,
-                          color: palette.accentSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 18),
-                TouchLink(
-                  onTap: () => _exportPlate(forShare: false),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.download_outlined,
-                        size: 16,
-                        color: palette.inkPrimary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        isIndonesian ? 'Simpan' : 'Save',
-                        style: TextStyle(
-                          fontFamily: 'CormorantGaramond',
-                          fontStyle: FontStyle.italic,
-                          fontSize: 16,
+                  const SizedBox(width: 18),
+                  TouchLink(
+                    onTap: () => _exportPlate(forShare: false),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.download_outlined,
+                          size: 16,
                           color: palette.inkPrimary,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 18),
-                TouchLink(
-                  onTap: widget.onClose,
-                  child: Text(
-                    isIndonesian ? 'Tutup' : 'Close',
-                    style: TextStyle(
-                      fontFamily: 'CormorantGaramond',
-                      fontStyle: FontStyle.italic,
-                      fontSize: 15.5,
-                      color: palette.inkSecondary,
+                        const SizedBox(width: 6),
+                        Text(
+                          isIndonesian ? 'Simpan' : 'Save',
+                          style: TextStyle(
+                            fontFamily: 'CormorantGaramond',
+                            fontStyle: FontStyle.italic,
+                            fontSize: 16,
+                            color: palette.inkPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 18),
+                  TouchLink(
+                    onTap: widget.onClose,
+                    child: Text(
+                      isIndonesian ? 'Tutup' : 'Close',
+                      style: TextStyle(
+                        fontFamily: 'CormorantGaramond',
+                        fontStyle: FontStyle.italic,
+                        fontSize: 15.5,
+                        color: palette.inkSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

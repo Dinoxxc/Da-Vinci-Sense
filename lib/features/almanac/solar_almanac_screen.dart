@@ -144,6 +144,80 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
     );
   }
 
+  Future<void> _launchSeasonalFolio() async {
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
+    final ev = AppSettingsState.currentSeasonalEvent();
+    final engine = ref.read(senseEngineProvider);
+    final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
+      installSalt: 'seasonal_folio_v1',
+      mode: ev.id,
+      episodeIndex: 1,
+    );
+    final generated = engine.proceduralGenerator.generate(
+      seed: seed,
+      tier: DifficultyTier.t6,
+    );
+    if (!mounted) return;
+    await context.push(
+      '/play',
+      extra: {
+        'sessionKind': PlaySessionKind.infinitum,
+        'payload': ActiveExperimentPayload(
+          puzzle: generated.puzzle,
+          mode: 'seasonal_folio',
+          entryPath: 'seasonal',
+          canonicalSignature: generated.canonicalSignature,
+          templateId: generated.templateId,
+        ),
+      },
+    );
+  }
+
+  Future<void> _rescueStreakWithShield({
+    required bool viaInsight,
+    required bool isId,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final yesterday = DateTime.now()
+        .toUtc()
+        .subtract(const Duration(days: 1))
+        .toIso8601String()
+        .substring(0, 10);
+    if (viaInsight) {
+      final balance = ref.read(walletBalanceProvider).value ?? 0;
+      if (balance < 25) {
+        setState(() {
+          _claimNotice = isId
+              ? 'Butuh 25 Insight untuk Streak Shield (Saldo: $balance).'
+              : 'Need 25 Insight for Streak Shield (Balance: $balance).';
+        });
+        return;
+      }
+      try {
+        await ref
+            .read(databaseProvider)
+            .applyWalletTransaction(
+              profileId: 'local_default',
+              idempotencyKey: 'streak_shield_$yesterday',
+              delta: -25,
+              source: 'streak_shield',
+              referenceId: yesterday,
+              nowEpochMs: now,
+            );
+      } on StateError {
+        return;
+      }
+    }
+    await ref.read(appSettingsProvider.notifier).activateStreakShield();
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_correct.wav'));
+    if (!mounted) return;
+    setState(() {
+      _claimNotice = isId
+          ? 'Streak Shield aktif! Rangkaian hari kemarin telah diselamatkan.'
+          : 'Streak Shield active! Yesterday\'s missed day has been restored.';
+    });
+  }
+
   Future<void> _claimMilestone({
     required String id,
     required int reward,
@@ -190,10 +264,13 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
       return (
         day: d.day,
         key: key,
-        done: settings.dailyCompletedDatesUtc.contains(key),
+        done:
+            settings.dailyCompletedDatesUtc.contains(key) ||
+            settings.shieldedDatesUtc.contains(key),
         isToday: i == 27,
       );
     });
+    final seasonalEvent = AppSettingsState.currentSeasonalEvent();
 
     final milestones = [
       (
@@ -389,6 +466,156 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
                                             ? 'Mulai Daily Sun Hari Ini ->'
                                             : 'Begin Today\'s Daily Sun ->'),
                                   onPressed: _launchDailySun,
+                                ),
+                              ),
+                              if (settings.canUseStreakShield) ...[
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: p.accentPrimary.withValues(
+                                        alpha: 0.55,
+                                      ),
+                                    ),
+                                    color: p.accentPrimary.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'STREAK SHIELD',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall
+                                            ?.copyWith(color: p.accentPrimary),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        isId
+                                            ? 'Anda melewatkan kemarin. Lindungi streak Anda sekarang:'
+                                            : 'You missed yesterday. Protect your streak now:',
+                                        style: TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 14.5,
+                                          color: p.inkPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: OutlinedButton(
+                                              onPressed: () =>
+                                                  _rescueStreakWithShield(
+                                                    viaInsight: true,
+                                                    isId: isId,
+                                                  ),
+                                              child: Text(
+                                                isId
+                                                    ? '25 Insight'
+                                                    : '25 Insight',
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: OutlinedButton(
+                                              onPressed: () =>
+                                                  _rescueStreakWithShield(
+                                                    viaInsight: false,
+                                                    isId: isId,
+                                                  ),
+                                              child: Text(
+                                                isId
+                                                    ? 'Tonton Iklan'
+                                                    : 'Watch Ad',
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+
+                        // 1B. Seasonal Florentine Folio (Equinox / Solstice Offline Event)
+                        ManuscriptCard(
+                          palette: p,
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'SEASONAL FOLIO',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(color: p.accentSecondary),
+                                  ),
+                                  Text(
+                                    settings.isCurrentSeasonalClaimed
+                                        ? (isId ? 'Segel Diraih' : 'Sealed')
+                                        : (isId ? 'Aktif' : 'Active'),
+                                    style: TextStyle(
+                                      fontFamily: 'CormorantGaramond',
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 13.5,
+                                      color: settings.isCurrentSeasonalClaimed
+                                          ? p.stateCorrect
+                                          : p.accentPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                isId
+                                    ? seasonalEvent.titleId
+                                    : seasonalEvent.titleEn,
+                                style: TextStyle(
+                                  fontFamily: 'CormorantGaramond',
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 19,
+                                  color: p.inkPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isId
+                                    ? seasonalEvent.subtitleId
+                                    : seasonalEvent.subtitleEn,
+                                style: TextStyle(
+                                  fontFamily: 'CormorantGaramond',
+                                  fontStyle: FontStyle.italic,
+                                  fontSize: 14.5,
+                                  color: p.inkSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: _launchSeasonalFolio,
+                                  child: Text(
+                                    isId
+                                        ? 'Buka Studi Musiman ->'
+                                        : 'Enter Seasonal Study ->',
+                                  ),
                                 ),
                               ),
                             ],

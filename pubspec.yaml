@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/audio/
     - assets/audio/bgm/
+    - assets/audio/ambient/
     - assets/branding/
     - assets/cards/
     - assets/covers/

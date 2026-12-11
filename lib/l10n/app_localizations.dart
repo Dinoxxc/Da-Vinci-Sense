@@ -5,8 +5,21 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
 import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_vi.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +107,21 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
     Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('tr'),
+    Locale('vi'),
+    Locale('zh'),
   ];
 
   /// No description provided for @appName.
@@ -193,6 +219,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip Experiment'**
   String get emergencySkip;
+
+  /// No description provided for @todaysStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Study'**
+  String get todaysStudy;
+
+  /// No description provided for @mixedDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed\nDiscovery'**
+  String get mixedDiscovery;
+
+  /// No description provided for @nineVisualLaws.
+  ///
+  /// In en, this message translates to:
+  /// **'Nine visual laws, waiting in quiet sequence.'**
+  String get nineVisualLaws;
+
+  /// No description provided for @actionBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin'**
+  String get actionBegin;
+
+  /// No description provided for @tapToEnterStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to enter\nthe study'**
+  String get tapToEnterStudy;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @musicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get musicLabel;
+
+  /// No description provided for @sfxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound Effects'**
+  String get sfxLabel;
+
+  /// No description provided for @hapticsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get hapticsLabel;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get actionClose;
+
+  /// No description provided for @actionLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get actionLeave;
+
+  /// No description provided for @actionShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get actionShare;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// No description provided for @discoveryComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery Complete'**
+  String get discoveryComplete;
+
+  /// No description provided for @solutionRevealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Solution Revealed'**
+  String get solutionRevealed;
+
+  /// No description provided for @nextExperiment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Experiment'**
+  String get nextExperiment;
+
+  /// No description provided for @doneAndReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Done & Return'**
+  String get doneAndReturn;
+
+  /// No description provided for @backToHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Hub'**
+  String get backToHub;
+
+  /// No description provided for @almanacTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily & Weekly'**
+  String get almanacTitle;
+
+  /// No description provided for @sealsAndFolios.
+  ///
+  /// In en, this message translates to:
+  /// **'Seals & Folios'**
+  String get sealsAndFolios;
+
+  /// No description provided for @ascendPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascend I -> XXI'**
+  String get ascendPath;
 }
 
 class _AppLocalizationsDelegate
@@ -205,8 +363,23 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'id'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'pt',
+    'ru',
+    'tr',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -215,10 +388,36 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
     case 'id':
       return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'vi':
+      return AppLocalizationsVi();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

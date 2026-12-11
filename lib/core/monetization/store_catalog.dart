@@ -14,6 +14,8 @@ class StoreCatalog {
   static const String skuThemeMasterwork = 'dvs_theme_masterwork';
   static const String skuFolioStandard = 'dvs_folio_standard';
   static const String skuFolioMaster = 'dvs_folio_master';
+  static const String skuAcousticChamber = 'dvs_acoustic_chamber';
+  static const String skuWaxFramePack = 'dvs_wax_frame_pack';
 
   /// Live formatted prices populated by platform billing (empty until SDK init).
   static final Map<String, String> liveStorePrices = <String, String>{};
@@ -76,6 +78,18 @@ class StoreCatalog {
       usd: '\$2.99',
       shortIdr: 'IDR 39K',
       shortUsd: '\$2.99',
+    ),
+    skuAcousticChamber: (
+      idr: 'IDR 25.000',
+      usd: '\$1.99',
+      shortIdr: 'IDR 25K',
+      shortUsd: '\$1.99',
+    ),
+    skuWaxFramePack: (
+      idr: 'IDR 25.000',
+      usd: '\$1.99',
+      shortIdr: 'IDR 25K',
+      shortUsd: '\$1.99',
     ),
   };
 
