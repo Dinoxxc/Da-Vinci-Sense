@@ -123,4 +123,181 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ascendPath => 'Daki I -> XXI';
+
+  @override
+  String get actionBack => 'Kembali';
+
+  @override
+  String get actionCancel => 'Batal';
+
+  @override
+  String get actionContinue => 'Lanjutkan';
+
+  @override
+  String get actionStart => 'Mulai';
+
+  @override
+  String get actionPlay => 'Mainkan';
+
+  @override
+  String get actionReset => 'Atur Ulang';
+
+  @override
+  String get actionRead => 'Baca';
+
+  @override
+  String get actionOpen => 'Buka';
+
+  @override
+  String get labelOn => 'Aktif';
+
+  @override
+  String get labelOff => 'Mati';
+
+  @override
+  String get navAtelier => 'Atelier';
+
+  @override
+  String get navArchive => 'Arsip';
+
+  @override
+  String get navSanctuary => 'Ruang Batin';
+
+  @override
+  String get navCompendium => 'Kompendium';
+
+  @override
+  String get navStudio => 'Studio';
+
+  @override
+  String get navPatronage => 'Dukungan';
+
+  @override
+  String get settingsAmbient => 'Ruang Akustik';
+
+  @override
+  String get settingsTheme => 'Tema Kertas & Tinta';
+
+  @override
+  String get settingsPrivacy => 'Kebijakan Privasi';
+
+  @override
+  String get settingsTerms => 'Ketentuan Layanan';
+
+  @override
+  String get settingsSupport => 'Bantuan & FAQ';
+
+  @override
+  String get settingsAbout => 'Tentang & Kredit';
+
+  @override
+  String get settingsConsent => 'Preferensi Iklan & Privasi';
+
+  @override
+  String get settingsResetProgress => 'Atur Ulang Progres';
+
+  @override
+  String get mindUndiscovered => 'Pikiran Belum Terungkap';
+
+  @override
+  String get mindAwakening => 'Dalam Kebangkitan';
+
+  @override
+  String get mindHarmonized => 'Identitas Selaras';
+
+  @override
+  String get mindAwakeningSilence => 'Bangkit dalam Hening';
+
+  @override
+  String get mindPortraitLink => 'Potret Pikiran Personal';
+
+  @override
+  String get mindTwentyFour => '24 Pikiran';
+
+  @override
+  String get atelierTwentyFourThemes => '24 Tema';
+
+  @override
+  String get chronicleAct1 => 'Babak I · Kebangkitan';
+
+  @override
+  String get chronicleAct2 => 'Babak II · Pencerahan';
+
+  @override
+  String get chronicleAct3 => 'Babak III · Transendensi';
+
+  @override
+  String get chronicleLocked => 'Terkunci';
+
+  @override
+  String get chronicleUnlocked => 'Terbuka';
+
+  @override
+  String get infinitumZen => 'Mode Zen';
+
+  @override
+  String get infinitumEndless => 'Mode Tanpa Batas';
+
+  @override
+  String get infinitumMadness => 'Gila Nalar';
+
+  @override
+  String get infinitumTrials => 'Ujian Penguasaan';
+
+  @override
+  String get infinitumChallengeCode => 'Kode Tantangan';
+
+  @override
+  String get infinitumDuel => 'Duel Bergantian';
+
+  @override
+  String get playerHint => 'Petunjuk';
+
+  @override
+  String get playerSkip => 'Lewati';
+
+  @override
+  String get playerTryAgain => 'Amati sekali lagi dengan tenang.';
+
+  @override
+  String get playerTapConfirm => 'Ketuk sekali lagi untuk mengunci jawaban.';
+
+  @override
+  String get playerSelectPair => 'Pilih dua ubin yang sepadan.';
+
+  @override
+  String get almanacDailySun => 'Mentari Harian';
+
+  @override
+  String get almanacWeeklyStudy => 'Kajian Agung Mingguan';
+
+  @override
+  String get almanacStreakShield => 'Perisai Runtunan';
+
+  @override
+  String get ftueEnterAtelier => 'Masuk ke Atelier';
+
+  @override
+  String get ftueWelcome => 'Selamat Datang di Atelier';
+
+  @override
+  String get duelTitle => 'Duel Bergantian';
+
+  @override
+  String get duelPlayer1 => 'Cendekia I';
+
+  @override
+  String get duelPlayer2 => 'Cendekia II';
+
+  @override
+  String get duelDraw => 'Seri Dua Pikiran Setara';
+
+  @override
+  String get challengeTitle => 'Kode Tantangan';
+
+  @override
+  String get challengeGenerate => 'Tempa Kode';
+
+  @override
+  String get challengePlay => 'Masuk Kajian';
 }

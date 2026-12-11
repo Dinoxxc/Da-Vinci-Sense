@@ -4,9 +4,119 @@ import 'dart:ui' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../monetization/store_catalog.dart';
 import '../theme/app_theme.dart';
 
-enum AmbientSoundscape { none, firenzeRain, atelierHearth, nocturneHall }
+enum AmbientSoundscape {
+  none,
+  firenzeRain,
+  atelierHearth,
+  nocturneHall,
+  tuscanWind,
+  arnoStream,
+  quillLibrary,
+  clocktowerTick,
+  venetianHarbor,
+  distantThunder,
+  monasteryBells,
+}
+
+extension AmbientSoundscapeMeta on AmbientSoundscape {
+  static const List<AmbientSoundscape> playable = [
+    AmbientSoundscape.firenzeRain,
+    AmbientSoundscape.tuscanWind,
+    AmbientSoundscape.arnoStream,
+    AmbientSoundscape.atelierHearth,
+    AmbientSoundscape.quillLibrary,
+    AmbientSoundscape.clocktowerTick,
+    AmbientSoundscape.venetianHarbor,
+    AmbientSoundscape.nocturneHall,
+    AmbientSoundscape.distantThunder,
+    AmbientSoundscape.monasteryBells,
+  ];
+
+  String title({required bool isIndonesian}) => switch (this) {
+    AmbientSoundscape.none => isIndonesian ? 'Mati' : 'Off',
+    AmbientSoundscape.firenzeRain =>
+      isIndonesian ? 'Hujan Firenze' : 'Firenze Rain',
+    AmbientSoundscape.tuscanWind =>
+      isIndonesian ? 'Angin Bukit Toscana' : 'Tuscan Breeze',
+    AmbientSoundscape.arnoStream =>
+      isIndonesian ? 'Aliran Sungai Arno' : 'Arno River',
+    AmbientSoundscape.atelierHearth =>
+      isIndonesian ? 'Perapian Studio' : 'Atelier Hearth',
+    AmbientSoundscape.quillLibrary =>
+      isIndonesian ? 'Perpustakaan Scriptorium' : 'Scriptorium Library',
+    AmbientSoundscape.clocktowerTick =>
+      isIndonesian ? 'Jam Menara Astronomi' : 'Astronomical Clock',
+    AmbientSoundscape.venetianHarbor =>
+      isIndonesian ? 'Dermaga Venesia' : 'Venetian Lagoon',
+    AmbientSoundscape.nocturneHall =>
+      isIndonesian ? 'Katedral Sunyi' : 'Nocturne Hall',
+    AmbientSoundscape.distantThunder =>
+      isIndonesian ? 'Badai Kejauhan' : 'Distant Storm',
+    AmbientSoundscape.monasteryBells =>
+      isIndonesian ? 'Lonceng Biara Senja' : 'Vespers Chimes',
+  };
+
+  String subtitle({required bool isIndonesian}) => switch (this) {
+    AmbientSoundscape.none => '',
+    AmbientSoundscape.firenzeRain =>
+      isIndonesian
+          ? 'Rintik hujan lembut di halaman batu Firenze'
+          : 'Gentle rain over Florentine stone courtyards',
+    AmbientSoundscape.tuscanWind =>
+      isIndonesian
+          ? 'Desiran angin hangat melewati cemara Toscana'
+          : 'Warm breeze sweeping through Tuscan cypresses',
+    AmbientSoundscape.arnoStream =>
+      isIndonesian
+          ? 'Gemericik jernih aliran sungai dan riak batu'
+          : 'Clear babbling river water across smooth stones',
+    AmbientSoundscape.atelierHearth =>
+      isIndonesian
+          ? 'Gemericik kayu hangat di perapian studio'
+          : 'Warm crackling cedar logs in the workshop hearth',
+    AmbientSoundscape.quillLibrary =>
+      isIndonesian
+          ? 'Goresan pena bulu dan lembaran perkamen sunyi'
+          : 'Soft quill strokes and turning parchment folios',
+    AmbientSoundscape.clocktowerTick =>
+      isIndonesian
+          ? 'Detak mekanik roda gigi jam astronomi yang ritmis'
+          : 'Rhythmic brass escapement of an astronomical clock',
+    AmbientSoundscape.venetianHarbor =>
+      isIndonesian
+          ? 'Deburan halus ombak kanal menyentuh dermaga kayu'
+          : 'Soft lagoon waves lapping a Venetian stone pier',
+    AmbientSoundscape.nocturneHall =>
+      isIndonesian
+          ? 'Angin malam dan gema harmonik batu katedral'
+          : 'Night wind and resonant cathedral stone harmonics',
+    AmbientSoundscape.distantThunder =>
+      isIndonesian
+          ? 'Hujan malam dengan gemuruh guntur di kejauhan'
+          : 'Evening rain with soft rolling thunder afar',
+    AmbientSoundscape.monasteryBells =>
+      isIndonesian
+          ? 'Lonceng perunggu senja yang mengalun tenang'
+          : 'Distant bronze vespers chimes in evening air',
+  };
+
+  String get sku => switch (this) {
+    AmbientSoundscape.none => StoreCatalog.skuAcousticChamber,
+    AmbientSoundscape.firenzeRain => StoreCatalog.skuAmbientRain,
+    AmbientSoundscape.tuscanWind => StoreCatalog.skuAmbientWind,
+    AmbientSoundscape.arnoStream => StoreCatalog.skuAmbientStream,
+    AmbientSoundscape.atelierHearth => StoreCatalog.skuAmbientHearth,
+    AmbientSoundscape.quillLibrary => StoreCatalog.skuAmbientLibrary,
+    AmbientSoundscape.clocktowerTick => StoreCatalog.skuAmbientClocktower,
+    AmbientSoundscape.venetianHarbor => StoreCatalog.skuAmbientHarbor,
+    AmbientSoundscape.nocturneHall => StoreCatalog.skuAmbientNocturne,
+    AmbientSoundscape.distantThunder => StoreCatalog.skuAmbientThunder,
+    AmbientSoundscape.monasteryBells => StoreCatalog.skuAmbientBells,
+  };
+}
 
 enum WaxSealStyle { crimson, florentineGold, lapisLazuli, venetianEmerald }
 
@@ -59,6 +169,10 @@ class AppSettingsState {
   final bool bgmEnabled;
   final bool sfxEnabled;
   final bool hapticsEnabled;
+  final double bgmVolume;
+  final double sfxVolume;
+  final double ambientVolume;
+  final int hapticsLevel; // 0=Off, 1=Light, 2=Medium, 3=Strong
   final bool ftueCompleted;
   final String installSalt;
   final Set<AppThemeMode> ownedThemes;
@@ -79,6 +193,10 @@ class AppSettingsState {
   final Set<String> shieldedDatesUtc;
   final Set<String> claimedSeasonalSeals;
   final bool acousticChamberOwned;
+  final Set<AmbientSoundscape> ownedSoundscapes;
+  final Set<int> ownedFolios;
+  final int hintTokens;
+  final int streakShieldCharges;
   final bool waxFramePackOwned;
   final AmbientSoundscape activeSoundscape;
   final WaxSealStyle activeWaxSeal;
@@ -90,6 +208,10 @@ class AppSettingsState {
     this.bgmEnabled = true,
     this.sfxEnabled = true,
     this.hapticsEnabled = true,
+    this.bgmVolume = 0.55,
+    this.sfxVolume = 0.85,
+    this.ambientVolume = 0.56,
+    this.hapticsLevel = 2,
     this.ftueCompleted = false,
     this.installSalt = 'local_default_salt',
     this.ownedThemes = defaultOwnedThemes,
@@ -110,11 +232,33 @@ class AppSettingsState {
     this.shieldedDatesUtc = const {},
     this.claimedSeasonalSeals = const {},
     this.acousticChamberOwned = false,
+    this.ownedSoundscapes = const {},
+    this.ownedFolios = const {},
+    this.hintTokens = 0,
+    this.streakShieldCharges = 0,
     this.waxFramePackOwned = false,
     this.activeSoundscape = AmbientSoundscape.none,
     this.activeWaxSeal = WaxSealStyle.crimson,
     this.activeKeepsakeFrame = KeepsakeFrameStyle.classicHairline,
   });
+
+  bool ownsFolio(int folioIndex) =>
+      collectorOwned || ownedFolios.contains(folioIndex);
+
+  bool ownsSoundscape(AmbientSoundscape scape) {
+    if (scape == AmbientSoundscape.none) return true;
+    return collectorOwned ||
+        acousticChamberOwned ||
+        ownedSoundscapes.contains(scape);
+  }
+
+  bool get hasAnyOwnedSoundscape =>
+      collectorOwned || acousticChamberOwned || ownedSoundscapes.isNotEmpty;
+
+  bool get hasAllSoundscapes =>
+      collectorOwned ||
+      acousticChamberOwned ||
+      AmbientSoundscapeMeta.playable.every(ownedSoundscapes.contains);
 
   int get rewardedRemainingToday {
     if (rewardedDateUtc != todayUtcDate()) return 5;
@@ -223,6 +367,10 @@ class AppSettingsState {
     bool? bgmEnabled,
     bool? sfxEnabled,
     bool? hapticsEnabled,
+    double? bgmVolume,
+    double? sfxVolume,
+    double? ambientVolume,
+    int? hapticsLevel,
     bool? ftueCompleted,
     String? installSalt,
     Set<AppThemeMode>? ownedThemes,
@@ -243,6 +391,10 @@ class AppSettingsState {
     Set<String>? shieldedDatesUtc,
     Set<String>? claimedSeasonalSeals,
     bool? acousticChamberOwned,
+    Set<AmbientSoundscape>? ownedSoundscapes,
+    Set<int>? ownedFolios,
+    int? hintTokens,
+    int? streakShieldCharges,
     bool? waxFramePackOwned,
     AmbientSoundscape? activeSoundscape,
     WaxSealStyle? activeWaxSeal,
@@ -254,6 +406,10 @@ class AppSettingsState {
       bgmEnabled: bgmEnabled ?? this.bgmEnabled,
       sfxEnabled: sfxEnabled ?? this.sfxEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      bgmVolume: bgmVolume ?? this.bgmVolume,
+      sfxVolume: sfxVolume ?? this.sfxVolume,
+      ambientVolume: ambientVolume ?? this.ambientVolume,
+      hapticsLevel: hapticsLevel ?? this.hapticsLevel,
       ftueCompleted: ftueCompleted ?? this.ftueCompleted,
       installSalt: installSalt ?? this.installSalt,
       ownedThemes: ownedThemes ?? this.ownedThemes,
@@ -275,6 +431,10 @@ class AppSettingsState {
       shieldedDatesUtc: shieldedDatesUtc ?? this.shieldedDatesUtc,
       claimedSeasonalSeals: claimedSeasonalSeals ?? this.claimedSeasonalSeals,
       acousticChamberOwned: acousticChamberOwned ?? this.acousticChamberOwned,
+      ownedSoundscapes: ownedSoundscapes ?? this.ownedSoundscapes,
+      ownedFolios: ownedFolios ?? this.ownedFolios,
+      hintTokens: hintTokens ?? this.hintTokens,
+      streakShieldCharges: streakShieldCharges ?? this.streakShieldCharges,
       waxFramePackOwned: waxFramePackOwned ?? this.waxFramePackOwned,
       activeSoundscape: activeSoundscape ?? this.activeSoundscape,
       activeWaxSeal: activeWaxSeal ?? this.activeWaxSeal,
@@ -289,6 +449,10 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   static const _kBgm = 'dvs_bgm';
   static const _kSfx = 'dvs_sfx';
   static const _kHaptics = 'dvs_haptics';
+  static const _kBgmVol = 'dvs_bgm_vol';
+  static const _kSfxVol = 'dvs_sfx_vol';
+  static const _kAmbientVol = 'dvs_ambient_vol';
+  static const _kHapticsLevel = 'dvs_haptics_level';
   static const _kFtue = 'dvs_ftue';
   static const _kInstallSalt = 'dvs_install_salt';
   static const _kOwnedThemes = 'dvs_owned_themes';
@@ -309,6 +473,10 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   static const _kShieldedDates = 'dvs_shielded_dates_utc';
   static const _kSeasonalSeals = 'dvs_seasonal_seals';
   static const _kAcousticOwned = 'dvs_acoustic_owned';
+  static const _kOwnedSoundscapes = 'dvs_owned_soundscapes';
+  static const _kOwnedFolios = 'dvs_owned_folios';
+  static const _kHintTokens = 'dvs_hint_tokens';
+  static const _kShieldCharges = 'dvs_shield_charges';
   static const _kWaxFrameOwned = 'dvs_wax_frame_owned';
   static const _kActiveSoundscape = 'dvs_active_soundscape';
   static const _kActiveWaxSeal = 'dvs_active_wax_seal';
@@ -365,6 +533,13 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
         bgmEnabled: prefs.getBool(_kBgm) ?? true,
         sfxEnabled: prefs.getBool(_kSfx) ?? true,
         hapticsEnabled: prefs.getBool(_kHaptics) ?? true,
+        bgmVolume: (prefs.getDouble(_kBgmVol) ?? 0.55).clamp(0.0, 1.0),
+        sfxVolume: (prefs.getDouble(_kSfxVol) ?? 0.85).clamp(0.0, 1.0),
+        ambientVolume: (prefs.getDouble(_kAmbientVol) ?? 0.56).clamp(0.0, 1.0),
+        hapticsLevel:
+            (prefs.getInt(_kHapticsLevel) ??
+                    ((prefs.getBool(_kHaptics) ?? true) ? 2 : 0))
+                .clamp(0, 3),
         ftueCompleted: prefs.getBool(_kFtue) ?? false,
         installSalt: salt,
         ownedThemes: owned,
@@ -390,6 +565,22 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
         claimedSeasonalSeals:
             (prefs.getStringList(_kSeasonalSeals) ?? const <String>[]).toSet(),
         acousticChamberOwned: prefs.getBool(_kAcousticOwned) ?? false,
+        ownedSoundscapes:
+            (prefs.getStringList(_kOwnedSoundscapes) ?? const <String>[])
+                .map(
+                  (n) => AmbientSoundscape.values.firstWhere(
+                    (e) => e.name == n,
+                    orElse: () => AmbientSoundscape.none,
+                  ),
+                )
+                .where((e) => e != AmbientSoundscape.none)
+                .toSet(),
+        ownedFolios: (prefs.getStringList(_kOwnedFolios) ?? const <String>[])
+            .map(int.tryParse)
+            .whereType<int>()
+            .toSet(),
+        hintTokens: (prefs.getInt(_kHintTokens) ?? 0).clamp(0, 999),
+        streakShieldCharges: (prefs.getInt(_kShieldCharges) ?? 0).clamp(0, 99),
         waxFramePackOwned: prefs.getBool(_kWaxFrameOwned) ?? false,
         activeSoundscape: AmbientSoundscape.values.firstWhere(
           (e) => e.name == prefs.getString(_kActiveSoundscape),
@@ -422,11 +613,20 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     state = state.copyWith(ownedThemes: nextOwned, themeMode: mode);
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kTheme, mode.name);
       await prefs.setStringList(
         _kOwnedThemes,
         nextOwned.map((m) => m.name).toList(),
       );
-      await prefs.setString(_kTheme, mode.name);
+    } catch (_) {}
+  }
+
+  Future<void> unlockAllThemes() async {
+    final all = AppThemeMode.values.toSet();
+    state = state.copyWith(ownedThemes: all);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_kOwnedThemes, all.map((m) => m.name).toList());
     } catch (_) {}
   }
 
@@ -447,6 +647,10 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
       bgmEnabled: state.bgmEnabled,
       sfxEnabled: state.sfxEnabled,
       hapticsEnabled: state.hapticsEnabled,
+      bgmVolume: state.bgmVolume,
+      sfxVolume: state.sfxVolume,
+      ambientVolume: state.ambientVolume,
+      hapticsLevel: state.hapticsLevel,
       ftueCompleted: false,
       installSalt: freshSalt,
       ownedThemes: state.ownedThemes,
@@ -456,6 +660,10 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
       starterOwned: state.starterOwned,
       adFreeUntilEpochMs: state.adFreeUntilEpochMs,
       acousticChamberOwned: state.acousticChamberOwned,
+      ownedSoundscapes: state.ownedSoundscapes,
+      ownedFolios: state.ownedFolios,
+      hintTokens: state.hintTokens,
+      streakShieldCharges: state.streakShieldCharges,
       waxFramePackOwned: state.waxFramePackOwned,
       activeSoundscape: state.activeSoundscape,
       activeWaxSeal: state.activeWaxSeal,
@@ -588,16 +796,49 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     bool? silence,
     bool? portrait,
   }) async {
+    final isCollector = collector ?? state.collectorOwned;
+    final allThemes = isCollector
+        ? AppThemeMode.values.toSet()
+        : state.ownedThemes;
+    final allSoundscapes = isCollector
+        ? AmbientSoundscapeMeta.playable.toSet()
+        : state.ownedSoundscapes;
+    final allFolios = isCollector ? {0, 1, 2, 3, 4, 5} : state.ownedFolios;
     state = state.copyWith(
-      collectorOwned: collector ?? state.collectorOwned,
-      silenceOwned: silence ?? state.silenceOwned,
-      portraitOwned: portrait ?? state.portraitOwned,
+      collectorOwned: isCollector,
+      silenceOwned: (silence ?? state.silenceOwned) || isCollector,
+      portraitOwned: (portrait ?? state.portraitOwned) || isCollector,
+      ownedThemes: allThemes,
+      ownedSoundscapes: allSoundscapes,
+      ownedFolios: allFolios,
+      acousticChamberOwned: state.acousticChamberOwned || isCollector,
+      waxFramePackOwned: state.waxFramePackOwned || isCollector,
     );
     try {
       final prefs = await SharedPreferences.getInstance();
       if (collector != null) await prefs.setBool(_kCollector, collector);
-      if (silence != null) await prefs.setBool(_kSilence, silence);
-      if (portrait != null) await prefs.setBool(_kPortrait, portrait);
+      if (silence != null || isCollector) {
+        await prefs.setBool(_kSilence, true);
+      }
+      if (portrait != null || isCollector) {
+        await prefs.setBool(_kPortrait, true);
+      }
+      if (isCollector) {
+        await prefs.setStringList(
+          _kOwnedThemes,
+          allThemes.map((m) => m.name).toList(),
+        );
+        await prefs.setStringList(
+          _kOwnedSoundscapes,
+          allSoundscapes.map((e) => e.name).toList(),
+        );
+        await prefs.setStringList(
+          _kOwnedFolios,
+          allFolios.map((e) => e.toString()).toList(),
+        );
+        await prefs.setBool(_kAcousticOwned, true);
+        await prefs.setBool(_kWaxFrameOwned, true);
+      }
     } catch (_) {}
   }
 
@@ -626,10 +867,55 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   }
 
   Future<void> toggleHaptics(bool enabled) async {
-    state = state.copyWith(hapticsEnabled: enabled);
+    final level = enabled
+        ? (state.hapticsLevel == 0 ? 2 : state.hapticsLevel)
+        : 0;
+    state = state.copyWith(hapticsEnabled: enabled, hapticsLevel: level);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_kHaptics, enabled);
+      await prefs.setInt(_kHapticsLevel, level);
+    } catch (_) {}
+  }
+
+  Future<void> setBgmVolume(double volume) async {
+    final v = volume.clamp(0.0, 1.0);
+    final enabled = v > 0.01;
+    state = state.copyWith(bgmVolume: v, bgmEnabled: enabled);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_kBgmVol, v);
+      await prefs.setBool(_kBgm, enabled);
+    } catch (_) {}
+  }
+
+  Future<void> setSfxVolume(double volume) async {
+    final v = volume.clamp(0.0, 1.0);
+    final enabled = v > 0.01;
+    state = state.copyWith(sfxVolume: v, sfxEnabled: enabled);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_kSfxVol, v);
+      await prefs.setBool(_kSfx, enabled);
+    } catch (_) {}
+  }
+
+  Future<void> setAmbientVolume(double volume) async {
+    final v = volume.clamp(0.0, 1.0);
+    state = state.copyWith(ambientVolume: v);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_kAmbientVol, v);
+    } catch (_) {}
+  }
+
+  Future<void> setHapticsLevel(int level) async {
+    final clamped = level.clamp(0, 3);
+    state = state.copyWith(hapticsLevel: clamped, hapticsEnabled: clamped > 0);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_kHapticsLevel, clamped);
+      await prefs.setBool(_kHaptics, clamped > 0);
     } catch (_) {}
   }
 
@@ -668,10 +954,33 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   }
 
   Future<void> unlockAcousticChamber() async {
-    state = state.copyWith(acousticChamberOwned: true);
+    final all = AmbientSoundscapeMeta.playable.toSet();
+    state = state.copyWith(acousticChamberOwned: true, ownedSoundscapes: all);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_kAcousticOwned, true);
+      await prefs.setStringList(
+        _kOwnedSoundscapes,
+        all.map((e) => e.name).toList(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> unlockSoundscape(AmbientSoundscape scape) async {
+    if (scape == AmbientSoundscape.none) return;
+    final next = {...state.ownedSoundscapes, scape};
+    final allOwned = AmbientSoundscapeMeta.playable.every(next.contains);
+    state = state.copyWith(
+      ownedSoundscapes: next,
+      acousticChamberOwned: state.acousticChamberOwned || allOwned,
+    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _kOwnedSoundscapes,
+        next.map((e) => e.name).toList(),
+      );
+      if (allOwned) await prefs.setBool(_kAcousticOwned, true);
     } catch (_) {}
   }
 
@@ -681,6 +990,61 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kActiveSoundscape, scape.name);
     } catch (_) {}
+  }
+
+  Future<void> unlockFolio(int folioIndex) async {
+    final next = {...state.ownedFolios, folioIndex};
+    state = state.copyWith(ownedFolios: next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _kOwnedFolios,
+        next.map((e) => e.toString()).toList(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> addHintTokens(int count) async {
+    if (count <= 0) return;
+    final next = (state.hintTokens + count).clamp(0, 999);
+    state = state.copyWith(hintTokens: next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_kHintTokens, next);
+    } catch (_) {}
+  }
+
+  Future<bool> consumeHintToken() async {
+    if (state.hintTokens <= 0) return false;
+    final next = state.hintTokens - 1;
+    state = state.copyWith(hintTokens: next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_kHintTokens, next);
+    } catch (_) {}
+    return true;
+  }
+
+  Future<void> addStreakShieldCharges(int count) async {
+    if (count <= 0) return;
+    final next = (state.streakShieldCharges + count).clamp(0, 99);
+    state = state.copyWith(streakShieldCharges: next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_kShieldCharges, next);
+    } catch (_) {}
+  }
+
+  Future<bool> consumeStreakShieldCharge() async {
+    if (state.streakShieldCharges <= 0) return false;
+    final next = state.streakShieldCharges - 1;
+    state = state.copyWith(streakShieldCharges: next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_kShieldCharges, next);
+    } catch (_) {}
+    await activateStreakShield();
+    return true;
   }
 
   Future<void> unlockWaxFramePack() async {

@@ -8,10 +8,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/assets/dvs_assets.dart';
 import '../../core/audio/audio_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../data/packs/bundled_pack_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 
@@ -125,9 +127,9 @@ class _CodexFolioScreenState extends ConsumerState<CodexFolioScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           TouchLink(
-                            onTap: () => context.pop(),
+                            onTap: () => context.safePop(),
                             child: Text(
-                              '<- Chronicle',
+                              '<- ${AppLocalizations.of(context)!.hubChronicle}',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,

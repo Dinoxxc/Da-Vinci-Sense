@@ -123,4 +123,181 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ascendPath => 'Aufstieg I -> XXI';
+
+  @override
+  String get actionBack => 'Zurück';
+
+  @override
+  String get actionCancel => 'Abbrechen';
+
+  @override
+  String get actionContinue => 'Weiter';
+
+  @override
+  String get actionStart => 'Starten';
+
+  @override
+  String get actionPlay => 'Spielen';
+
+  @override
+  String get actionReset => 'Zurücksetzen';
+
+  @override
+  String get actionRead => 'Lesen';
+
+  @override
+  String get actionOpen => 'Öffnen';
+
+  @override
+  String get labelOn => 'Ein';
+
+  @override
+  String get labelOff => 'Aus';
+
+  @override
+  String get navAtelier => 'Atelier';
+
+  @override
+  String get navArchive => 'Archiv';
+
+  @override
+  String get navSanctuary => 'Refugium';
+
+  @override
+  String get navCompendium => 'Kompendium';
+
+  @override
+  String get navStudio => 'Studio';
+
+  @override
+  String get navPatronage => 'Mäzenat';
+
+  @override
+  String get settingsAmbient => 'Klangkammer';
+
+  @override
+  String get settingsTheme => 'Papier- & Tintenthema';
+
+  @override
+  String get settingsPrivacy => 'Datenschutz';
+
+  @override
+  String get settingsTerms => 'Nutzungsbedingungen';
+
+  @override
+  String get settingsSupport => 'Hilfe & FAQ';
+
+  @override
+  String get settingsAbout => 'Über & Mitwirkende';
+
+  @override
+  String get settingsConsent => 'Werbung & Datenschutz';
+
+  @override
+  String get settingsResetProgress => 'Fortschritt zurücksetzen';
+
+  @override
+  String get mindUndiscovered => 'Unentdeckter Geist';
+
+  @override
+  String get mindAwakening => 'Erwachender Geist';
+
+  @override
+  String get mindHarmonized => 'Geist im Einklang';
+
+  @override
+  String get mindAwakeningSilence => 'Erwachen in Stille';
+
+  @override
+  String get mindPortraitLink => 'Persönliches Geistporträt';
+
+  @override
+  String get mindTwentyFour => '24 Geister';
+
+  @override
+  String get atelierTwentyFourThemes => '24 Themen';
+
+  @override
+  String get chronicleAct1 => 'Akt I · Das Erwachen';
+
+  @override
+  String get chronicleAct2 => 'Akt II · Die Aufklärung';
+
+  @override
+  String get chronicleAct3 => 'Akt III · Die Transzendenz';
+
+  @override
+  String get chronicleLocked => 'Gesperrt';
+
+  @override
+  String get chronicleUnlocked => 'Freigeschaltet';
+
+  @override
+  String get infinitumZen => 'Zen-Modus';
+
+  @override
+  String get infinitumEndless => 'Endlosmodus';
+
+  @override
+  String get infinitumMadness => 'Geistesrausch';
+
+  @override
+  String get infinitumTrials => 'Meisterprüfungen';
+
+  @override
+  String get infinitumChallengeCode => 'Herausforderungscode';
+
+  @override
+  String get infinitumDuel => 'Duell im Wechsel';
+
+  @override
+  String get playerHint => 'Hinweis';
+
+  @override
+  String get playerSkip => 'Überspringen';
+
+  @override
+  String get playerTryAgain => 'Sieh noch einmal in Ruhe hin.';
+
+  @override
+  String get playerTapConfirm => 'Noch einmal tippen zum Besiegeln.';
+
+  @override
+  String get playerSelectPair => 'Wähle zwei passende Tafeln.';
+
+  @override
+  String get almanacDailySun => 'Tagessonne';
+
+  @override
+  String get almanacWeeklyStudy => 'Große Wochenstudie';
+
+  @override
+  String get almanacStreakShield => 'Serienschild';
+
+  @override
+  String get ftueEnterAtelier => 'Atelier betreten';
+
+  @override
+  String get ftueWelcome => 'Willkommen im Atelier';
+
+  @override
+  String get duelTitle => 'Duell im Wechsel';
+
+  @override
+  String get duelPlayer1 => 'Gelehrter I';
+
+  @override
+  String get duelPlayer2 => 'Gelehrter II';
+
+  @override
+  String get duelDraw => 'Unentschieden ebenbürtiger Geister';
+
+  @override
+  String get challengeTitle => 'Herausforderungscode';
+
+  @override
+  String get challengeGenerate => 'Code schmieden';
+
+  @override
+  String get challengePlay => 'Studie beginnen';
 }

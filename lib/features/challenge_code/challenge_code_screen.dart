@@ -9,10 +9,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/audio/audio_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 import '../experiment_player/primitive_painter.dart';
@@ -58,12 +60,14 @@ class _ChallengeCodeScreenState extends ConsumerState<ChallengeCodeScreen> {
     if (_sharingCard) return;
     setState(() => _sharingCard = true);
     try {
+      await WidgetsBinding.instance.endOfFrame;
       final boundary =
           _cardBoundaryKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
       if (boundary == null) return;
-      final image = await boundary.toImage(pixelRatio: 2.5);
+      final image = await boundary.toImage(pixelRatio: 2.8);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
       if (byteData == null) return;
       final bytes = byteData.buffer.asUint8List();
       await _keepsakeChannel.invokeMethod('shareImage', {
@@ -181,9 +185,9 @@ class _ChallengeCodeScreenState extends ConsumerState<ChallengeCodeScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        isId ? '<- Kembali' : '<- Back',
+                        '<- ${AppLocalizations.of(context)!.actionBack}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,
@@ -200,7 +204,7 @@ class _ChallengeCodeScreenState extends ConsumerState<ChallengeCodeScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  isId ? 'Kode Tantangan' : 'Challenge Code',
+                  AppLocalizations.of(context)!.challengeTitle,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 4),
@@ -223,63 +227,70 @@ class _ChallengeCodeScreenState extends ConsumerState<ChallengeCodeScreen> {
                       children: [
                         RepaintBoundary(
                           key: _cardBoundaryKey,
-                          child: ManuscriptCard(
-                            palette: p,
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                          child: ColoredBox(
+                            color: p.bgCanvas,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: ManuscriptCard(
+                                palette: p,
+                                showFlourish: true,
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'DA VINCI SENSE · CHALLENGE',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall,
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'DA VINCI SENSE · CHALLENGE',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall,
+                                        ),
+                                        Text(
+                                          _generatedCode,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
+                                                letterSpacing: 1.4,
+                                                color: p.accentSecondary,
+                                              ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      _generatedCode,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            letterSpacing: 1.4,
-                                            color: p.accentSecondary,
+                                    const SizedBox(height: 10),
+                                    SizedBox(
+                                      height: 120,
+                                      width: double.infinity,
+                                      child: CustomPaint(
+                                        size: Size.infinite,
+                                        painter: PrimitiveCanvasPainter(
+                                          puzzle: _previewPuzzleForCode(
+                                            _generatedCode,
                                           ),
+                                          palette: p,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Center(
+                                      child: Text(
+                                        isId
+                                            ? 'Bisakah kamu memecahkan hukum visual ini?'
+                                            : 'Can you deduce this visual law?',
+                                        style: TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 13.5,
+                                          color: p.inkSecondary,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
-                                SizedBox(
-                                  height: 120,
-                                  width: double.infinity,
-                                  child: CustomPaint(
-                                    size: Size.infinite,
-                                    painter: PrimitiveCanvasPainter(
-                                      puzzle: _previewPuzzleForCode(
-                                        _generatedCode,
-                                      ),
-                                      palette: p,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Center(
-                                  child: Text(
-                                    isId
-                                        ? 'Bisakah kamu memecahkan hukum visual ini?'
-                                        : 'Can you deduce this visual law?',
-                                    style: TextStyle(
-                                      fontFamily: 'CormorantGaramond',
-                                      fontStyle: FontStyle.italic,
-                                      fontSize: 13.5,
-                                      color: p.inkSecondary,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),

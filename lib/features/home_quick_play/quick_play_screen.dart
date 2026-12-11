@@ -57,6 +57,9 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
 
   Future<void> _startMixedDiscovery() async {
     final repo = await ref.read(packRepositoryProvider.future);
+    unawaited(
+      ref.read(audioControllerProvider).vibrate(DvsHapticPattern.sealClick),
+    );
     unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
     final loader = SessionPuzzleLoader(
       engine: ref.read(senseEngineProvider),
@@ -276,6 +279,75 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                               ],
                             ),
                             const Spacer(),
+                            if (!settings.starterOwned &&
+                                ((ref.watch(actSolvesProvider(1)).value ?? 0) +
+                                        (ref
+                                                .watch(actSolvesProvider(2))
+                                                .value ??
+                                            0) +
+                                        (ref
+                                                .watch(actSolvesProvider(3))
+                                                .value ??
+                                            0)) >=
+                                    5)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: () => setState(
+                                    () => _overlay = _QuickPlayOverlay.patron,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: p.bgSurface.withValues(
+                                        alpha: 0.72,
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: p.accentSecondary.withValues(
+                                          alpha: 0.55,
+                                        ),
+                                        width: 0.85,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            isId
+                                                ? 'Apprentice\'s Satchel · +150 Insight & Tema Cobalt'
+                                                : 'Apprentice\'s Satchel · +150 Insight & Cobalt Theme',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontFamily: 'CormorantGaramond',
+                                              fontStyle: FontStyle.italic,
+                                              fontSize: 13.5,
+                                              color: p.inkPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          '${StoreCatalog.shortPriceOf(StoreCatalog.skuStarterSatchel, isIndonesian: isId)} ->',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
+                                                color: p.accentSecondary,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                             Divider(
                               height: 1,
                               thickness: 0.7,
@@ -345,89 +417,102 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                TouchLink(
-                                  onTap: () => context.push('/infinitum'),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'ENDLESS',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(fontSize: 8.5),
-                                      ),
-                                      Text(
-                                        'II. Infinitum',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontFamily: 'CormorantGaramond',
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: p.inkPrimary,
+                                Flexible(
+                                  child: TouchLink(
+                                    onTap: () => context.push('/infinitum'),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'ENDLESS',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(fontSize: 8.5),
                                         ),
-                                      ),
-                                    ],
+                                        Text(
+                                          'II. Infinitum',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: 'CormorantGaramond',
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: p.inkPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                TouchLink(
-                                  onTap: () => context.push(
-                                    '/my-mind',
-                                    extra: 'archive',
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        'ARCHIVE',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(fontSize: 8.5),
-                                      ),
-                                      Text(
-                                        isId
-                                            ? 'Segel & Folio'
-                                            : 'Seals & Folios',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontFamily: 'CormorantGaramond',
-                                          fontStyle: FontStyle.italic,
-                                          fontSize: 16,
-                                          color: p.inkPrimary,
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: TouchLink(
+                                    onTap: () => context.push(
+                                      '/my-mind',
+                                      extra: 'archive',
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          l10n.navArchive.toUpperCase(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(fontSize: 8.5),
                                         ),
-                                      ),
-                                    ],
+                                        Text(
+                                          l10n.sealsAndFolios,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: 'CormorantGaramond',
+                                            fontStyle: FontStyle.italic,
+                                            fontSize: 16,
+                                            color: p.inkPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                TouchLink(
-                                  onTap: () => context.push('/my-mind'),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        'SANCTUARY',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(fontSize: 8.5),
-                                      ),
-                                      Text(
-                                        'III. My Mind',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontFamily: 'CormorantGaramond',
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: p.inkPrimary,
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: TouchLink(
+                                    onTap: () => context.push('/my-mind'),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          l10n.navSanctuary.toUpperCase(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(fontSize: 8.5),
                                         ),
-                                      ),
-                                    ],
+                                        Text(
+                                          'III. ${l10n.hubMyMind.split('&').first.trim()}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: 'CormorantGaramond',
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: p.inkPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -443,6 +528,8 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                     palette: p,
                     settings: settings,
                     ref: ref,
+                    onOpenPatronage: () =>
+                        setState(() => _overlay = _QuickPlayOverlay.patron),
                     onClose: () =>
                         setState(() => _overlay = _QuickPlayOverlay.none),
                   ),
@@ -456,14 +543,68 @@ class _QuickPlayScreenState extends ConsumerState<QuickPlayScreen>
                     collectorOwned: settings.collectorOwned,
                     silenceOwned: settings.silenceOwned,
                     portraitOwned: settings.portraitOwned,
-                    acousticOwned: settings.acousticChamberOwned,
+                    acousticOwned: settings.hasAllSoundscapes,
+                    allThemesOwned:
+                        settings.collectorOwned ||
+                        settings.ownedThemes.length >=
+                            AppThemeMode.values.length,
+                    ownsSoundscape: settings.ownsSoundscape,
                     waxFrameOwned: settings.waxFramePackOwned,
-                    onBuyAcoustic: () => ref
+                    onBuyAllThemes: () => ref
                         .read(appSettingsProvider.notifier)
-                        .unlockAcousticChamber(),
+                        .unlockAllThemes(),
+                    onPreviewSoundscape: (scape) => unawaited(
+                      ref
+                          .read(audioControllerProvider)
+                          .previewAmbientSample(scape),
+                    ),
+                    onBuySoundscape: (scape) async {
+                      await ref
+                          .read(appSettingsProvider.notifier)
+                          .unlockSoundscape(scape);
+                      await ref
+                          .read(appSettingsProvider.notifier)
+                          .setAmbientSoundscape(scape);
+                      unawaited(
+                        ref.read(audioControllerProvider).playAmbient(scape),
+                      );
+                    },
+                    onBuyAcoustic: () async {
+                      await ref
+                          .read(appSettingsProvider.notifier)
+                          .unlockAcousticChamber();
+                      await ref
+                          .read(appSettingsProvider.notifier)
+                          .setAmbientSoundscape(AmbientSoundscape.firenzeRain);
+                      unawaited(
+                        ref
+                            .read(audioControllerProvider)
+                            .playAmbient(AmbientSoundscape.firenzeRain),
+                      );
+                    },
                     onBuyWaxFrame: () => ref
                         .read(appSettingsProvider.notifier)
                         .unlockWaxFramePack(),
+                    onBuyInsightPouch: (amount) async {
+                      final now = DateTime.now().millisecondsSinceEpoch;
+                      await ref
+                          .read(databaseProvider)
+                          .applyWalletTransaction(
+                            profileId: 'local_default',
+                            idempotencyKey: 'insight_pouch_${amount}_$now',
+                            delta: amount,
+                            source: 'iap_insight_pouch',
+                            referenceId: 'pouch_$amount',
+                            nowEpochMs: now,
+                          );
+                    },
+                    onBuyStreakShieldPack: () => ref
+                        .read(appSettingsProvider.notifier)
+                        .addStreakShieldCharges(3),
+                    onBuyHintLedgerPack: () =>
+                        ref.read(appSettingsProvider.notifier).addHintTokens(5),
+                    hintTokens: settings.hintTokens,
+                    streakShieldCharges: settings.streakShieldCharges,
                     onBuyStarter: () async {
                       if (settings.starterOwned) return;
                       final now = DateTime.now().millisecondsSinceEpoch;
@@ -537,17 +678,20 @@ class _SettingsOverlay extends StatelessWidget {
   final DvsPalette palette;
   final AppSettingsState settings;
   final WidgetRef ref;
+  final VoidCallback onOpenPatronage;
   final VoidCallback onClose;
 
   const _SettingsOverlay({
     required this.palette,
     required this.settings,
     required this.ref,
+    required this.onOpenPatronage,
     required this.onClose,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isId = settings.localeCode == 'id';
     return Positioned.fill(
       child: Container(
@@ -560,7 +704,7 @@ class _SettingsOverlay extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isId ? 'Pengaturan' : 'Settings',
+                  l10n.settingsTitle,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 TouchLink(
@@ -658,75 +802,263 @@ class _SettingsOverlay extends StatelessWidget {
                     ),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId ? 'Musik Ruang' : 'Chamber Music',
+                      label: l10n.musicLabel,
                       value: settings.bgmEnabled
-                          ? (isId ? 'Aktif' : 'On')
-                          : (isId ? 'Mati' : 'Off'),
+                          ? '${(settings.bgmVolume * 100).round()}%'
+                          : l10n.labelOff,
                       onTap: () async {
                         final next = !settings.bgmEnabled;
-                        await ref
-                            .read(appSettingsProvider.notifier)
-                            .toggleBgm(next);
+                        if (next && settings.bgmVolume <= 0.01) {
+                          await ref
+                              .read(appSettingsProvider.notifier)
+                              .setBgmVolume(0.55);
+                        } else {
+                          await ref
+                              .read(appSettingsProvider.notifier)
+                              .toggleBgm(next);
+                        }
                         await ref
                             .read(audioControllerProvider)
                             .syncBgmPreference(next);
                       },
                     ),
-                    _EditorialSettingRow(
+                    _EditorialVolumeSlider(
                       palette: palette,
-                      label: isId ? 'Efek Suara' : 'Sound Effects',
-                      value: settings.sfxEnabled
-                          ? (isId ? 'Aktif' : 'On')
-                          : (isId ? 'Mati' : 'Off'),
-                      onTap: () => ref
-                          .read(appSettingsProvider.notifier)
-                          .toggleSfx(!settings.sfxEnabled),
-                    ),
-                    _EditorialSettingRow(
-                      palette: palette,
-                      label: isId ? 'Getar Taktil' : 'Tactile Haptics',
-                      value: settings.hapticsEnabled
-                          ? (isId ? 'Aktif' : 'On')
-                          : (isId ? 'Mati' : 'Off'),
-                      onTap: () => ref
-                          .read(appSettingsProvider.notifier)
-                          .toggleHaptics(!settings.hapticsEnabled),
-                    ),
-                    _EditorialSettingRow(
-                      palette: palette,
-                      label: isId
-                          ? 'Ruang Akustik (Ambient)'
-                          : 'Acoustic Chamber',
-                      value:
-                          !settings.acousticChamberOwned &&
-                              !settings.collectorOwned
-                          ? (isId ? 'Terkunci' : 'Locked')
-                          : switch (settings.activeSoundscape) {
-                              AmbientSoundscape.none => isId ? 'Mati' : 'Off',
-                              AmbientSoundscape.firenzeRain =>
-                                isId ? 'Hujan Firenze' : 'Firenze Rain',
-                              AmbientSoundscape.atelierHearth =>
-                                isId ? 'Perapian Studio' : 'Atelier Hearth',
-                              AmbientSoundscape.nocturneHall =>
-                                isId ? 'Katedral Sunyi' : 'Nocturne Hall',
-                            },
-                      onTap: () {
-                        if (!settings.acousticChamberOwned &&
-                            !settings.collectorOwned) {
-                          return;
-                        }
-                        final all = AmbientSoundscape.values;
-                        final next =
-                            all[(settings.activeSoundscape.index + 1) %
-                                all.length];
-                        ref
-                            .read(appSettingsProvider.notifier)
-                            .setAmbientSoundscape(next);
+                      value: settings.bgmEnabled ? settings.bgmVolume : 0.0,
+                      onChanged: (v) {
                         unawaited(
-                          ref.read(audioControllerProvider).playAmbient(next),
+                          ref
+                              .read(appSettingsProvider.notifier)
+                              .setBgmVolume(v),
+                        );
+                        unawaited(
+                          ref.read(audioControllerProvider).setBgmVolumeLive(v),
                         );
                       },
                     ),
+                    _EditorialSettingRow(
+                      palette: palette,
+                      label: l10n.sfxLabel,
+                      value: settings.sfxEnabled
+                          ? '${(settings.sfxVolume * 100).round()}%'
+                          : l10n.labelOff,
+                      onTap: () async {
+                        final next = !settings.sfxEnabled;
+                        if (next && settings.sfxVolume <= 0.01) {
+                          await ref
+                              .read(appSettingsProvider.notifier)
+                              .setSfxVolume(0.85);
+                        } else {
+                          await ref
+                              .read(appSettingsProvider.notifier)
+                              .toggleSfx(next);
+                        }
+                      },
+                    ),
+                    _EditorialVolumeSlider(
+                      palette: palette,
+                      value: settings.sfxEnabled ? settings.sfxVolume : 0.0,
+                      onChanged: (v) => unawaited(
+                        ref.read(appSettingsProvider.notifier).setSfxVolume(v),
+                      ),
+                      onChangeEnd: (v) {
+                        if (v > 0.01) {
+                          unawaited(
+                            ref
+                                .read(audioControllerProvider)
+                                .playSfx('sfx_switch_toggle.wav'),
+                          );
+                        }
+                      },
+                    ),
+                    _EditorialSettingRow(
+                      palette: palette,
+                      label: l10n.hapticsLabel,
+                      value: switch (settings.hapticsLevel) {
+                        0 => l10n.labelOff,
+                        1 => isId ? 'Ringan' : 'Light',
+                        2 => isId ? 'Sedang' : 'Medium',
+                        _ => isId ? 'Kuat' : 'Strong',
+                      },
+                      onTap: () {
+                        final next = (settings.hapticsLevel + 1) % 4;
+                        unawaited(
+                          ref
+                              .read(appSettingsProvider.notifier)
+                              .setHapticsLevel(next),
+                        );
+                        ref.read(audioControllerProvider).triggerHaptic(next);
+                      },
+                    ),
+                    _EditorialVolumeSlider(
+                      palette: palette,
+                      value: settings.hapticsLevel / 3.0,
+                      divisions: 3,
+                      onChanged: (v) {
+                        final lvl = (v * 3).round().clamp(0, 3);
+                        if (lvl != settings.hapticsLevel) {
+                          unawaited(
+                            ref
+                                .read(appSettingsProvider.notifier)
+                                .setHapticsLevel(lvl),
+                          );
+                          ref.read(audioControllerProvider).triggerHaptic(lvl);
+                        }
+                      },
+                    ),
+                    _EditorialSettingRow(
+                      palette: palette,
+                      label: l10n.settingsAmbient,
+                      value: !settings.hasAnyOwnedSoundscape
+                          ? '${l10n.chronicleLocked} ->'
+                          : (settings.activeSoundscape == AmbientSoundscape.none
+                                ? l10n.labelOff
+                                : settings.activeSoundscape.title(
+                                    isIndonesian: isId,
+                                  )),
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          backgroundColor: palette.bgSurface,
+                          title: Text(
+                            l10n.settingsAmbient,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          content: SizedBox(
+                            width: double.maxFinite,
+                            child: ListView(
+                              shrinkWrap: true,
+                              children: [
+                                ListTile(
+                                  dense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  title: Text(
+                                    l10n.labelOff,
+                                    style: TextStyle(
+                                      fontFamily: 'CormorantGaramond',
+                                      fontSize: 17,
+                                      fontWeight:
+                                          settings.activeSoundscape ==
+                                              AmbientSoundscape.none
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color:
+                                          settings.activeSoundscape ==
+                                              AmbientSoundscape.none
+                                          ? palette.accentSecondary
+                                          : palette.inkPrimary,
+                                    ),
+                                  ),
+                                  trailing:
+                                      settings.activeSoundscape ==
+                                          AmbientSoundscape.none
+                                      ? Icon(
+                                          Icons.check_rounded,
+                                          size: 18,
+                                          color: palette.accentSecondary,
+                                        )
+                                      : null,
+                                  onTap: () {
+                                    ref
+                                        .read(appSettingsProvider.notifier)
+                                        .setAmbientSoundscape(
+                                          AmbientSoundscape.none,
+                                        );
+                                    unawaited(
+                                      ref
+                                          .read(audioControllerProvider)
+                                          .playAmbient(AmbientSoundscape.none),
+                                    );
+                                    Navigator.of(ctx).pop();
+                                  },
+                                ),
+                                for (final scape
+                                    in AmbientSoundscapeMeta.playable)
+                                  ListTile(
+                                    dense: true,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    title: Text(
+                                      scape.title(isIndonesian: isId),
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontSize: 17,
+                                        fontWeight:
+                                            settings.activeSoundscape == scape
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color:
+                                            settings.activeSoundscape == scape
+                                            ? palette.accentSecondary
+                                            : (settings.ownsSoundscape(scape)
+                                                  ? palette.inkPrimary
+                                                  : palette.inkSecondary),
+                                      ),
+                                    ),
+                                    trailing: settings.activeSoundscape == scape
+                                        ? Icon(
+                                            Icons.check_rounded,
+                                            size: 18,
+                                            color: palette.accentSecondary,
+                                          )
+                                        : (!settings.ownsSoundscape(scape)
+                                              ? Text(
+                                                  StoreCatalog.shortPriceOf(
+                                                    scape.sku,
+                                                    isIndonesian: isId,
+                                                  ),
+                                                  style: TextStyle(
+                                                    fontFamily:
+                                                        'CormorantGaramond',
+                                                    fontStyle: FontStyle.italic,
+                                                    fontSize: 13.5,
+                                                    color:
+                                                        palette.accentSecondary,
+                                                  ),
+                                                )
+                                              : null),
+                                    onTap: () {
+                                      Navigator.of(ctx).pop();
+                                      if (!settings.ownsSoundscape(scape)) {
+                                        onOpenPatronage();
+                                        return;
+                                      }
+                                      ref
+                                          .read(appSettingsProvider.notifier)
+                                          .setAmbientSoundscape(scape);
+                                      unawaited(
+                                        ref
+                                            .read(audioControllerProvider)
+                                            .playAmbient(scape),
+                                      );
+                                    },
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (settings.hasAnyOwnedSoundscape)
+                      _EditorialVolumeSlider(
+                        palette: palette,
+                        value: settings.ambientVolume,
+                        onChanged: (v) {
+                          unawaited(
+                            ref
+                                .read(appSettingsProvider.notifier)
+                                .setAmbientVolume(v),
+                          );
+                          unawaited(
+                            ref
+                                .read(audioControllerProvider)
+                                .setAmbientVolumeLive(v),
+                          );
+                        },
+                      ),
                     const SizedBox(height: 22),
                     Text(
                       isId ? 'PRIVASI & EDISI' : 'PRIVACY & EDITION',
@@ -735,10 +1067,8 @@ class _SettingsOverlay extends StatelessWidget {
                     const SizedBox(height: 6),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId
-                          ? 'Preferensi Iklan & Privasi'
-                          : 'Ad & Privacy Consent',
-                      value: isId ? 'Kelola ->' : 'Manage ->',
+                      label: l10n.settingsConsent,
+                      value: '${l10n.actionOpen} ->',
                       onTap: () => showDialog<void>(
                         context: context,
                         builder: (ctx) => AlertDialog(
@@ -775,8 +1105,8 @@ class _SettingsOverlay extends StatelessWidget {
                     ),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId ? 'Kebijakan Privasi' : 'Privacy Policy',
-                      value: isId ? 'Baca ->' : 'Read ->',
+                      label: l10n.settingsPrivacy,
+                      value: '${l10n.actionRead} ->',
                       onTap: () => context.push(
                         '/legal',
                         extra: LegalDocType.privacyPolicy,
@@ -784,10 +1114,8 @@ class _SettingsOverlay extends StatelessWidget {
                     ),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId
-                          ? 'Ketentuan Layanan (EULA)'
-                          : 'Terms of Service (EULA)',
-                      value: isId ? 'Baca ->' : 'Read ->',
+                      label: l10n.settingsTerms,
+                      value: '${l10n.actionRead} ->',
                       onTap: () => context.push(
                         '/legal',
                         extra: LegalDocType.termsOfService,
@@ -795,8 +1123,8 @@ class _SettingsOverlay extends StatelessWidget {
                     ),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId ? 'Bantuan & FAQ' : 'Support & FAQ',
-                      value: isId ? 'Buka ->' : 'Open ->',
+                      label: l10n.settingsSupport,
+                      value: '${l10n.actionOpen} ->',
                       onTap: () => context.push(
                         '/legal',
                         extra: LegalDocType.supportFaq,
@@ -804,7 +1132,7 @@ class _SettingsOverlay extends StatelessWidget {
                     ),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId ? 'Tentang & Kredit' : 'About & Credits',
+                      label: l10n.settingsAbout,
                       value: 'v1.3.0 ->',
                       onTap: () => context.push(
                         '/legal',
@@ -813,8 +1141,8 @@ class _SettingsOverlay extends StatelessWidget {
                     ),
                     _EditorialSettingRow(
                       palette: palette,
-                      label: isId ? 'Atur Ulang Progres' : 'Reset Progress',
-                      value: isId ? 'Hapus ->' : 'Reset ->',
+                      label: l10n.settingsResetProgress,
+                      value: '${l10n.actionReset} ->',
                       onTap: () => _confirmResetProgress(context, isId),
                     ),
                   ],
@@ -874,6 +1202,47 @@ class _SettingsOverlay extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EditorialVolumeSlider extends StatelessWidget {
+  final DvsPalette palette;
+  final double value;
+  final int? divisions;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChangeEnd;
+
+  const _EditorialVolumeSlider({
+    required this.palette,
+    required this.value,
+    this.divisions,
+    required this.onChanged,
+    this.onChangeEnd,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 2.2,
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+          activeTrackColor: palette.accentPrimary,
+          inactiveTrackColor: palette.borderHairline.withValues(alpha: 0.55),
+          thumbColor: palette.accentSecondary,
+          overlayColor: palette.accentSecondary.withValues(alpha: 0.16),
+          tickMarkShape: SliderTickMarkShape.noTickMark,
+        ),
+        child: Slider(
+          value: value.clamp(0.0, 1.0),
+          divisions: divisions,
+          onChanged: onChanged,
+          onChangeEnd: onChangeEnd,
+        ),
       ),
     );
   }
@@ -942,13 +1311,23 @@ class _PatronageOverlay extends StatelessWidget {
   final bool silenceOwned;
   final bool portraitOwned;
   final bool acousticOwned;
+  final bool allThemesOwned;
+  final bool Function(AmbientSoundscape) ownsSoundscape;
   final bool waxFrameOwned;
   final VoidCallback onBuyStarter;
   final VoidCallback onBuyCollector;
   final VoidCallback onBuySilence;
   final VoidCallback onBuyPortrait;
+  final VoidCallback onBuyAllThemes;
+  final ValueChanged<AmbientSoundscape> onPreviewSoundscape;
+  final ValueChanged<AmbientSoundscape> onBuySoundscape;
   final VoidCallback onBuyAcoustic;
   final VoidCallback onBuyWaxFrame;
+  final ValueChanged<int> onBuyInsightPouch;
+  final VoidCallback onBuyStreakShieldPack;
+  final VoidCallback onBuyHintLedgerPack;
+  final int hintTokens;
+  final int streakShieldCharges;
   final VoidCallback onBrowseFolios;
   final VoidCallback onOpenAtelier;
   final VoidCallback onClaimRewarded;
@@ -964,13 +1343,23 @@ class _PatronageOverlay extends StatelessWidget {
     required this.silenceOwned,
     required this.portraitOwned,
     required this.acousticOwned,
+    required this.allThemesOwned,
+    required this.ownsSoundscape,
     required this.waxFrameOwned,
     required this.onBuyStarter,
     required this.onBuyCollector,
     required this.onBuySilence,
     required this.onBuyPortrait,
+    required this.onBuyAllThemes,
+    required this.onPreviewSoundscape,
+    required this.onBuySoundscape,
     required this.onBuyAcoustic,
     required this.onBuyWaxFrame,
+    required this.onBuyInsightPouch,
+    required this.onBuyStreakShieldPack,
+    required this.onBuyHintLedgerPack,
+    required this.hintTokens,
+    required this.streakShieldCharges,
     required this.onBrowseFolios,
     required this.onOpenAtelier,
     required this.onClaimRewarded,
@@ -1155,7 +1544,7 @@ class _PatronageOverlay extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'The Collector\'s Edition',
+                              'The Collector\'s Edition · ALL-IN PASS',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontWeight: FontWeight.w600,
@@ -1166,8 +1555,8 @@ class _PatronageOverlay extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               isIndonesian
-                                  ? 'Bebas iklan · Palet Atelier · Lost Experiments I · Personal Mind Portrait'
-                                  : 'Ad-free silence · Atelier palettes · Lost Experiments Pack I · Personal Mind Portrait',
+                                  ? 'Hemat >70% · Bebas Iklan · 24 Tema · 6 Collector\'s Folios (625 Studi Eksklusif) · 10 Suara Ambient · Mind Portrait PDF · Wax Seal Pack'
+                                  : 'Save >70% · Ad-Free · 24 Themes · 6 Collector\'s Folios (625 Exclusive Studies) · 10 Ambient Chambers · Mind Portrait PDF · Wax Seal Pack',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,
@@ -1228,6 +1617,23 @@ class _PatronageOverlay extends StatelessWidget {
                     ),
                     _PatronageItemRow(
                       palette: palette,
+                      title: isIndonesian
+                          ? 'Koleksi Master Atelier (Semua 24 Tema)'
+                          : 'Atelier Master Collection (All 24 Themes)',
+                      subtitle: isIndonesian
+                          ? 'Hemat >75% — buka seluruh 15 tema Premium & Masterwork sekaligus'
+                          : 'Save >75% — unlock all 15 Premium & Masterwork palettes together',
+                      trailing: allThemesOwned
+                          ? (isIndonesian ? 'Dimiliki' : 'Owned')
+                          : StoreCatalog.priceOf(
+                              StoreCatalog.skuAtelierMasterCollection,
+                              isIndonesian: isIndonesian,
+                            ),
+                      highlightTrailing: allThemesOwned,
+                      onTap: onBuyAllThemes,
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
                       title: 'Personal Mind Portrait',
                       subtitle: isIndonesian
                           ? 'Dossier kenang-kenangan & PDF cetak'
@@ -1241,12 +1647,121 @@ class _PatronageOverlay extends StatelessWidget {
                       highlightTrailing: portraitOwned,
                       onTap: onBuyPortrait,
                     ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'INSIGHT POUCHES · NO ADS NEEDED',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 4),
                     _PatronageItemRow(
                       palette: palette,
-                      title: 'The Acoustic Chamber',
+                      title: isIndonesian
+                          ? 'Scholar\'s Pouch (+150 Insight)'
+                          : 'Scholar\'s Pouch (+150 Insight)',
                       subtitle: isIndonesian
-                          ? '3 lanskap suara ambient Renaisans (Firenze Rain, Hearth, Nocturne)'
-                          : '3 Renaissance ambient soundscapes (Firenze Rain, Hearth, Nocturne)',
+                          ? 'Top-up cepat untuk Hint, Skip, Streak Shield & Madness Continue'
+                          : 'Instant top-up for Hints, Skips, Streak Shield & Madness Continue',
+                      trailing: StoreCatalog.priceOf(
+                        StoreCatalog.skuInsightPouchSmall,
+                        isIndonesian: isIndonesian,
+                      ),
+                      highlightTrailing: false,
+                      onTap: () => onBuyInsightPouch(150),
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: isIndonesian
+                          ? 'Master\'s Satchel (+500 Insight)'
+                          : 'Master\'s Satchel (+500 Insight)',
+                      subtitle: isIndonesian
+                          ? 'Hemat 22% — cukup untuk puluhan studi & 1 tema Apprentice'
+                          : 'Save 22% — ample reserve for studies & an Apprentice theme',
+                      trailing: StoreCatalog.priceOf(
+                        StoreCatalog.skuInsightPouchLarge,
+                        isIndonesian: isIndonesian,
+                      ),
+                      highlightTrailing: false,
+                      onTap: () => onBuyInsightPouch(500),
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: isIndonesian
+                          ? 'Archivist\'s Chest (+1.200 Insight)'
+                          : 'Archivist\'s Chest (+1,200 Insight)',
+                      subtitle: isIndonesian
+                          ? 'Hemat 33% — cadangan Insight jangka panjang tanpa iklan'
+                          : 'Save 33% — long-term Insight reserve with zero ads',
+                      trailing: StoreCatalog.priceOf(
+                        StoreCatalog.skuInsightChestLarge,
+                        isIndonesian: isIndonesian,
+                      ),
+                      highlightTrailing: false,
+                      onTap: () => onBuyInsightPouch(1200),
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: isIndonesian
+                          ? 'Solar Streak Shield Pack (3x)${streakShieldCharges > 0 ? " · Stok: $streakShieldCharges" : ""}'
+                          : 'Solar Streak Shield Pack (3x)${streakShieldCharges > 0 ? " · Stock: $streakShieldCharges" : ""}',
+                      subtitle: isIndonesian
+                          ? '3 perisai siap pakai untuk melindungi Daily Sun Streak di Almanak'
+                          : '3 stored shields to safeguard your Daily Sun streak anytime',
+                      trailing: StoreCatalog.priceOf(
+                        StoreCatalog.skuStreakShieldPack,
+                        isIndonesian: isIndonesian,
+                      ),
+                      highlightTrailing: false,
+                      onTap: onBuyStreakShieldPack,
+                    ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: isIndonesian
+                          ? 'Scholar\'s Hint Ledger (5x Token)${hintTokens > 0 ? " · Stok: $hintTokens" : ""}'
+                          : 'Scholar\'s Hint Ledger (5x Tokens)${hintTokens > 0 ? " · Stock: $hintTokens" : ""}',
+                      subtitle: isIndonesian
+                          ? '5 token petunjuk instan tanpa memotong saldo Insight'
+                          : '5 instant Hint tokens usable anytime without spending Insight',
+                      trailing: StoreCatalog.priceOf(
+                        StoreCatalog.skuHintLedgerPack,
+                        isIndonesian: isIndonesian,
+                      ),
+                      highlightTrailing: false,
+                      onTap: onBuyHintLedgerPack,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'ACOUSTIC CHAMBERS · 10 AMBIENT SOUNDSCAPES',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    for (final scape in AmbientSoundscapeMeta.playable)
+                      _PatronageItemRow(
+                        palette: palette,
+                        title: scape.title(isIndonesian: isIndonesian),
+                        subtitle: scape.subtitle(isIndonesian: isIndonesian),
+                        secondaryActionLabel: ownsSoundscape(scape)
+                            ? null
+                            : (isIndonesian ? 'Dengar 10d' : 'Sample 10s'),
+                        onSecondaryAction: ownsSoundscape(scape)
+                            ? null
+                            : () => onPreviewSoundscape(scape),
+                        trailing: ownsSoundscape(scape)
+                            ? (isIndonesian ? 'Dimiliki' : 'Owned')
+                            : StoreCatalog.priceOf(
+                                scape.sku,
+                                isIndonesian: isIndonesian,
+                              ),
+                        highlightTrailing: ownsSoundscape(scape),
+                        onTap: () => onBuySoundscape(scape),
+                      ),
+                    _PatronageItemRow(
+                      palette: palette,
+                      title: isIndonesian
+                          ? 'Paket Lengkap 10 Ruang Akustik'
+                          : 'Complete 10 Acoustic Chambers',
+                      subtitle: isIndonesian
+                          ? 'Hemat 49% — buka seluruh 10 suara ambient sekaligus'
+                          : 'Save 49% — unlock all 10 ambient chambers together',
                       trailing: acousticOwned || collectorOwned
                           ? (isIndonesian ? 'Dimiliki' : 'Owned')
                           : StoreCatalog.priceOf(
@@ -1334,6 +1849,8 @@ class _PatronageItemRow extends StatelessWidget {
   final String subtitle;
   final String trailing;
   final bool highlightTrailing;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
   final VoidCallback onTap;
 
   const _PatronageItemRow({
@@ -1342,6 +1859,8 @@ class _PatronageItemRow extends StatelessWidget {
     required this.subtitle,
     required this.trailing,
     required this.highlightTrailing,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
     required this.onTap,
   });
 
@@ -1387,7 +1906,36 @@ class _PatronageItemRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            if (secondaryActionLabel != null && onSecondaryAction != null) ...[
+              const SizedBox(width: 8),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: onSecondaryAction,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: palette.accentSecondary.withValues(alpha: 0.65),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    secondaryActionLabel!,
+                    style: TextStyle(
+                      fontFamily: 'CormorantGaramond',
+                      fontStyle: FontStyle.italic,
+                      fontSize: 12.5,
+                      color: palette.accentSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(width: 10),
             Text(
               trailing,
               style: TextStyle(

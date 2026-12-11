@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/assets/dvs_assets.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../data/packs/bundled_pack_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 
 final _compendiumPersonalitiesProvider =
@@ -56,6 +57,7 @@ class _CompendiumScreenState extends ConsumerState<CompendiumScreen> {
       child: Scaffold(
         body: ParchmentBackdrop(
           mode: settings.themeMode,
+          enableParticles: false,
           child: SafeArea(
             child: Stack(
               children: [
@@ -68,9 +70,9 @@ class _CompendiumScreenState extends ConsumerState<CompendiumScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           TouchLink(
-                            onTap: () => context.pop(),
+                            onTap: () => context.safePop(),
                             child: Text(
-                              isId ? '<- Kembali' : '<- Back',
+                              '<- ${AppLocalizations.of(context)!.actionBack}',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,
@@ -80,14 +82,15 @@ class _CompendiumScreenState extends ConsumerState<CompendiumScreen> {
                             ),
                           ),
                           Text(
-                            '24 EQUAL MINDS',
+                            AppLocalizations.of(context)!.mindTwentyFour
+                                .toUpperCase(),
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        isId ? 'Kompendium Pikiran' : 'Mind Compendium',
+                        AppLocalizations.of(context)!.navCompendium,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 2),

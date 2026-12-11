@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/assets/dvs_assets.dart';
 import '../../core/audio/audio_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
@@ -52,7 +53,6 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
     final l10n = AppLocalizations.of(context)!;
     final codicesAsync = ref.watch(codexRegistryProvider);
     final engine = ref.watch(senseEngineProvider);
-    final isId = settings.localeCode == 'id';
 
     return Scaffold(
       body: ParchmentBackdrop(
@@ -67,9 +67,9 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        '<- Atelier',
+                        '<- ${l10n.navAtelier}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,
@@ -97,7 +97,7 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     Text(
-                      isId ? 'Daki I -> XXI' : 'Ascend I -> XXI',
+                      l10n.ascendPath,
                       style: TextStyle(
                         fontFamily: 'CormorantGaramond',
                         fontStyle: FontStyle.italic,

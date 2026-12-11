@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/audio/audio_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../experiment_player/primitive_painter.dart';
 
@@ -88,7 +88,6 @@ class _PassAndPlayDuelScreenState extends ConsumerState<PassAndPlayDuelScreen> {
 
   void _handleOptionTap(String optionId) {
     final engine = ref.read(senseEngineProvider);
-    final settings = ref.read(appSettingsProvider);
     final audio = ref.read(audioControllerProvider);
     final puzzle = _puzzles[_roundIdx];
     final res = engine.puzzleValidator.validateAnswer(
@@ -97,7 +96,7 @@ class _PassAndPlayDuelScreenState extends ConsumerState<PassAndPlayDuelScreen> {
     );
 
     if (res.isCorrect) {
-      if (settings.hapticsEnabled) HapticFeedback.lightImpact();
+      unawaited(audio.vibrate(DvsHapticPattern.correct));
       unawaited(audio.playSfx('sfx_correct.wav'));
       if (_phase == _DuelPhase.playingP1) {
         _p1Score++;
@@ -105,7 +104,7 @@ class _PassAndPlayDuelScreenState extends ConsumerState<PassAndPlayDuelScreen> {
         _p2Score++;
       }
     } else {
-      if (settings.hapticsEnabled) HapticFeedback.mediumImpact();
+      unawaited(audio.vibrate(DvsHapticPattern.wrong));
       unawaited(audio.playSfx('sfx_wrong.wav'));
     }
 
@@ -144,9 +143,9 @@ class _PassAndPlayDuelScreenState extends ConsumerState<PassAndPlayDuelScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        isId ? '<- Keluar' : '<- Leave',
+                        '<- ${AppLocalizations.of(context)!.actionLeave}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,
@@ -156,7 +155,7 @@ class _PassAndPlayDuelScreenState extends ConsumerState<PassAndPlayDuelScreen> {
                       ),
                     ),
                     Text(
-                      'PASS & PLAY DUEL',
+                      AppLocalizations.of(context)!.duelTitle.toUpperCase(),
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ],

@@ -53,6 +53,14 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await customStatement('PRAGMA journal_mode = WAL');
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_pa_assess_result '
+        'ON puzzle_attempts (assessment_eligible, result)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_lp_status_revealed '
+        'ON level_progress (status, revealed)',
+      );
     },
   );
 

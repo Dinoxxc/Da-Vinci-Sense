@@ -19,6 +19,17 @@ import '../../features/my_mind_archive/lost_manuscript_screen.dart';
 import '../../features/my_mind_archive/my_mind_screen.dart';
 import '../../features/splash/splash_screen.dart';
 
+/// Safe back navigation helper that falls back to Atelier when stack is empty.
+extension SafePopExtension on BuildContext {
+  void safePop({String fallback = '/quick-play'}) {
+    if (canPop()) {
+      pop();
+    } else {
+      go(fallback);
+    }
+  }
+}
+
 /// Hub-and-Spoke router without persistent bottom navigation bar (v1.3.0).
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(

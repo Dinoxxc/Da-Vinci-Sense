@@ -122,4 +122,181 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ascendPath => 'आरोहण I -> XXI';
+
+  @override
+  String get actionBack => 'वापस';
+
+  @override
+  String get actionCancel => 'रद्द करें';
+
+  @override
+  String get actionContinue => 'जारी रखें';
+
+  @override
+  String get actionStart => 'शुरू करें';
+
+  @override
+  String get actionPlay => 'खेलें';
+
+  @override
+  String get actionReset => 'रीसेट';
+
+  @override
+  String get actionRead => 'पढ़ें';
+
+  @override
+  String get actionOpen => 'खोलें';
+
+  @override
+  String get labelOn => 'चालू';
+
+  @override
+  String get labelOff => 'बंद';
+
+  @override
+  String get navAtelier => 'चित्रशाला';
+
+  @override
+  String get navArchive => 'अभिलेख';
+
+  @override
+  String get navSanctuary => 'अंतर्धाम';
+
+  @override
+  String get navCompendium => 'संग्रह';
+
+  @override
+  String get navStudio => 'शिल्पशाला';
+
+  @override
+  String get navPatronage => 'संरक्षण';
+
+  @override
+  String get settingsAmbient => 'ध्वनि परिवेश';
+
+  @override
+  String get settingsTheme => 'कागज़ और स्याही थीम';
+
+  @override
+  String get settingsPrivacy => 'गोपनीयता नीति';
+
+  @override
+  String get settingsTerms => 'सेवा की शर्तें';
+
+  @override
+  String get settingsSupport => 'सहायता व प्रश्न';
+
+  @override
+  String get settingsAbout => 'परिचय व श्रेय';
+
+  @override
+  String get settingsConsent => 'विज्ञापन व गोपनीयता';
+
+  @override
+  String get settingsResetProgress => 'प्रगति रीसेट करें';
+
+  @override
+  String get mindUndiscovered => 'अनदेखा मन';
+
+  @override
+  String get mindAwakening => 'जागृत होता मन';
+
+  @override
+  String get mindHarmonized => 'संतुलित मन';
+
+  @override
+  String get mindAwakeningSilence => 'मौन में जागरण';
+
+  @override
+  String get mindPortraitLink => 'व्यक्तिगत मन चित्र';
+
+  @override
+  String get mindTwentyFour => '24 मन';
+
+  @override
+  String get atelierTwentyFourThemes => '24 थीम';
+
+  @override
+  String get chronicleAct1 => 'अंक I · जागरण';
+
+  @override
+  String get chronicleAct2 => 'अंक II · प्रबोधन';
+
+  @override
+  String get chronicleAct3 => 'अंक III · परात्परता';
+
+  @override
+  String get chronicleLocked => 'बंद';
+
+  @override
+  String get chronicleUnlocked => 'खुला';
+
+  @override
+  String get infinitumZen => 'ज़ेन मोड';
+
+  @override
+  String get infinitumEndless => 'अनंत यात्रा';
+
+  @override
+  String get infinitumMadness => 'तीव्र मस्तिष्क';
+
+  @override
+  String get infinitumTrials => 'दक्षता परीक्षा';
+
+  @override
+  String get infinitumChallengeCode => 'चुनौती कूट';
+
+  @override
+  String get infinitumDuel => 'द्वंद्व अभ्यास';
+
+  @override
+  String get playerHint => 'संकेत';
+
+  @override
+  String get playerSkip => 'छोड़ें';
+
+  @override
+  String get playerTryAgain => 'शांत मन से फिर देखें।';
+
+  @override
+  String get playerTapConfirm => 'उत्तर पक्का करने के लिए फिर स्पर्श करें।';
+
+  @override
+  String get playerSelectPair => 'दो मेल खाते चिह्न चुनें।';
+
+  @override
+  String get almanacDailySun => 'दैनिक सूर्य';
+
+  @override
+  String get almanacWeeklyStudy => 'साप्ताहिक महाअध्ययन';
+
+  @override
+  String get almanacStreakShield => 'क्रम रक्षक';
+
+  @override
+  String get ftueEnterAtelier => 'चित्रशाला में प्रवेश करें';
+
+  @override
+  String get ftueWelcome => 'चित्रशाला में स्वागत है';
+
+  @override
+  String get duelTitle => 'द्वंद्व अभ्यास';
+
+  @override
+  String get duelPlayer1 => 'विद्वान I';
+
+  @override
+  String get duelPlayer2 => 'विद्वान II';
+
+  @override
+  String get duelDraw => 'समान बुद्धि का बराबरी परिणाम';
+
+  @override
+  String get challengeTitle => 'चुनौती कूट';
+
+  @override
+  String get challengeGenerate => 'कूट बनाएं';
+
+  @override
+  String get challengePlay => 'अध्ययन शुरू करें';
 }

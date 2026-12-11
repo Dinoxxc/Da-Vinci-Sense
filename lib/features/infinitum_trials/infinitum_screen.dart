@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/assets/dvs_assets.dart';
 import '../../core/audio/audio_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
@@ -70,6 +71,9 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
     BgmMood mood,
   ) async {
     unawaited(ref.read(audioControllerProvider).playBgm(mood));
+    unawaited(
+      ref.read(audioControllerProvider).vibrate(DvsHapticPattern.sealClick),
+    );
     unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
     if (mounted) {
       context.push(
@@ -136,6 +140,9 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
   }
 
   void _selectModeTap(int idx) {
+    unawaited(
+      ref.read(audioControllerProvider).vibrate(DvsHapticPattern.detent),
+    );
     final targetMod = -idx * 90.0;
     final diff = ((((targetMod - _dialAngleDeg) % 360) + 540) % 360) - 180;
     _animateDialTo(_dialAngleDeg + diff, idx);
@@ -214,9 +221,9 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           TouchLink(
-                            onTap: () => context.pop(),
+                            onTap: () => context.safePop(),
                             child: Text(
-                              '<- Atelier',
+                              '<- ${l10n.navAtelier}',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,
@@ -544,7 +551,7 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
                           TouchLink(
                             onTap: () => context.push('/challenge-code'),
                             child: Text(
-                              isId ? 'Kode Tantangan' : 'Challenge Code',
+                              l10n.infinitumChallengeCode,
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,
@@ -560,7 +567,7 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
                           TouchLink(
                             onTap: () => context.push('/duel'),
                             child: Text(
-                              isId ? 'Duel 2 Pemain ->' : '2P Duel ->',
+                              '${l10n.infinitumDuel} ->',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,

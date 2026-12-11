@@ -877,14 +877,7 @@ class PrimitiveCanvasPainter extends CustomPainter {
   }
 
   void _paintGeometryRow(Canvas canvas, Size size, List elements) {
-    final count = elements.length;
-    final cellW = size.width / count;
-    final cy = size.height / 2;
-    final radius = math.min(
-      _kCanonicalShapeRadius,
-      math.min(cellW * 0.34, size.height * 0.34),
-    );
-
+    final layout = '${puzzle.canvasSpec['layout'] ?? ''}';
     final stroke = Paint()
       ..color = palette.inkPrimary
       ..style = PaintingStyle.stroke
@@ -892,6 +885,55 @@ class PrimitiveCanvasPainter extends CustomPainter {
     final gold = Paint()
       ..color = palette.accentSecondary
       ..style = PaintingStyle.fill;
+
+    if (layout == 'grid_3x3' && elements.length >= 9) {
+      final cellW = size.width / 3;
+      final cellH = size.height / 3;
+      final r = math.min(cellW * 0.30, cellH * 0.36);
+      final thinStroke = Paint()
+        ..color = palette.inkPrimary
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.65;
+      for (var i = 0; i < 9; i++) {
+        final col = i % 3;
+        final row = i ~/ 3;
+        final cx = cellW * (col + 0.5);
+        final cy = cellH * (row + 0.5);
+        final el = elements[i];
+        if (el is Map && el['shape'] == 'slot_missing') {
+          _drawCenteredText(
+            canvas,
+            '?',
+            Offset(cx, cy),
+            20,
+            palette.accentPrimary,
+          );
+          continue;
+        }
+        final shapeName = el is Map ? '${el['shape'] ?? 'hexagon'}' : 'hexagon';
+        final deg =
+            (el is Map
+                ? ((el['angle_deg'] ?? el['notch_deg']) as num?)?.toDouble()
+                : 0.0) ??
+            0.0;
+        _drawGeometricForm(canvas, Offset(cx, cy), r, shapeName, thinStroke);
+        final rad = (deg - 90) * math.pi / 180.0;
+        canvas.drawCircle(
+          Offset(cx + r * 0.68 * math.cos(rad), cy + r * 0.68 * math.sin(rad)),
+          3.6,
+          gold,
+        );
+      }
+      return;
+    }
+
+    final count = elements.length;
+    final cellW = size.width / count;
+    final cy = size.height / 2;
+    final radius = math.min(
+      _kCanonicalShapeRadius,
+      math.min(cellW * 0.34, size.height * 0.34),
+    );
 
     for (var i = 0; i < count; i++) {
       final cx = cellW * (i + 0.5);
@@ -1297,6 +1339,74 @@ class PrimitiveCanvasPainter extends CustomPainter {
       return;
     }
 
+    if (layout == 'mirror_row' && elements.length >= 4) {
+      final cy = size.height / 2;
+      final tileW = math.min(58.0, size.width * 0.19);
+      final tileH = math.min(54.0, size.height * 0.56);
+      final xs = [
+        size.width * 0.14,
+        size.width * 0.36,
+        size.width * 0.64,
+        size.width * 0.86,
+      ];
+      // Vertical gold dashed mirror axis in the exact center
+      final axisPaint = Paint()
+        ..color = palette.accentSecondary.withValues(alpha: 0.88)
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round;
+      for (var y = size.height * 0.14; y <= size.height * 0.82; y += 9.0) {
+        canvas.drawLine(
+          Offset(size.width * 0.50, y),
+          Offset(size.width * 0.50, y + 5.0),
+          axisPaint,
+        );
+      }
+      for (var i = 0; i < 4; i++) {
+        final el = elements[i] as Map;
+        final rect = Rect.fromCenter(
+          center: Offset(xs[i], cy),
+          width: tileW,
+          height: tileH,
+        );
+        final pat = '${el['pattern'] ?? 'horizontal'}';
+        if (pat == 'slot_missing') {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(rect, const Radius.circular(8)),
+            Paint()
+              ..color = palette.accentPrimary.withValues(alpha: 0.78)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6,
+          );
+          _drawCenteredText(
+            canvas,
+            '?',
+            rect.center,
+            22,
+            palette.accentPrimary,
+          );
+          continue;
+        }
+        final colorTok = '${el['color_token'] ?? 'cobalt'}';
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(8)),
+          Paint()
+            ..color = _sharedPigmentColor(
+              colorTok,
+              palette,
+            ).withValues(alpha: 0.36),
+        );
+        _drawClippedEngravingPattern(canvas, rect, pat, palette.inkPrimary);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(8)),
+          Paint()
+            ..color = palette.inkPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4,
+        );
+      }
+      return;
+    }
+
     final is3x3 = layout == 'grid_3x3' && elements.length >= 9;
     final cols = is3x3 ? 3 : 2;
     final rows = is3x3 ? 3 : 2;
@@ -1404,6 +1514,22 @@ class PrimitiveCanvasPainter extends CustomPainter {
             canvas.drawLine(
               Offset(midX + dx, y),
               Offset(midX + dx + 4.0, y),
+              axisPaint,
+            );
+          }
+        } else if (law == 'double_mirror') {
+          // Crossed X + Y dashed mirror axes for Folio I Double-Axis Reflection
+          for (var dy = -15.0; dy <= 11.0; dy += 8.0) {
+            canvas.drawLine(
+              Offset(midX, y + dy),
+              Offset(midX, y + dy + 4.5),
+              axisPaint,
+            );
+          }
+          for (var dx = -14.0; dx <= 10.0; dx += 8.0) {
+            canvas.drawLine(
+              Offset(midX + dx, y),
+              Offset(midX + dx + 4.5, y),
               axisPaint,
             );
           }

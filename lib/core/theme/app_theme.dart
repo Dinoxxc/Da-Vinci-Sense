@@ -120,8 +120,8 @@ class DvsPalette {
     bgSurface: Color(0xFFE5D4B0),
     inkPrimary: Color(0xFF382615),
     inkSecondary: Color(0xFF6A5036),
-    accentPrimary: Color(0xFF382615),
-    accentSecondary: Color(0xFF8E6528),
+    accentPrimary: Color(0xFF6B4423),
+    accentSecondary: Color(0xFF9A6D29),
     borderHairline: Color(0xFFB89F73),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
@@ -129,13 +129,13 @@ class DvsPalette {
   );
 
   static const nocturne = DvsPalette(
-    bgCanvas: Color(0xFF12151C),
-    bgSurface: Color(0xFF1C212C),
+    bgCanvas: Color(0xFF10141D),
+    bgSurface: Color(0xFF1B2230),
     inkPrimary: Color(0xFFEDE8DC),
-    inkSecondary: Color(0xFF9BA3B4),
-    accentPrimary: Color(0xFFD4A853),
-    accentSecondary: Color(0xFF5B8FB9),
-    borderHairline: Color(0xFF2E3545),
+    inkSecondary: Color(0xFF9BA5B8),
+    accentPrimary: Color(0xFFD8AF5A),
+    accentSecondary: Color(0xFF6BA3D6),
+    borderHairline: Color(0xFF313C52),
     stateCorrect: Color(0xFF52B788),
     stateWrong: Color(0xFFE06C75),
     brightness: Brightness.dark,
@@ -143,286 +143,286 @@ class DvsPalette {
 
   static const monochrome = DvsPalette(
     bgCanvas: Color(0xFFFFFFFF),
-    bgSurface: Color(0xFFF2F2F2),
+    bgSurface: Color(0xFFF3F3F3),
     inkPrimary: Color(0xFF000000),
-    inkSecondary: Color(0xFF404040),
+    inkSecondary: Color(0xFF454545),
     accentPrimary: Color(0xFF000000),
-    accentSecondary: Color(0xFF666666),
-    borderHairline: Color(0xFF000000),
+    accentSecondary: Color(0xFF595959),
+    borderHairline: Color(0xFF1F1F1F),
     stateCorrect: Color(0xFF000000),
     stateWrong: Color(0xFF000000),
     brightness: Brightness.light,
   );
 
   static const blueprint = DvsPalette(
-    bgCanvas: Color(0xFF0F2744),
-    bgSurface: Color(0xFF163459),
-    inkPrimary: Color(0xFFE6F1FF),
-    inkSecondary: Color(0xFF9EC0E6),
-    accentPrimary: Color(0xFFE6F1FF),
-    accentSecondary: Color(0xFF7CC6FE),
-    borderHairline: Color(0xFF2B4F7A),
+    bgCanvas: Color(0xFF0B223F),
+    bgSurface: Color(0xFF14355E),
+    inkPrimary: Color(0xFFEAF4FF),
+    inkSecondary: Color(0xFF9AC5F0),
+    accentPrimary: Color(0xFF62C8FF),
+    accentSecondary: Color(0xFF90D8FF),
+    borderHairline: Color(0xFF2D5E96),
     stateCorrect: Color(0xFF64DFDF),
     stateWrong: Color(0xFFFF8585),
     brightness: Brightness.dark,
   );
 
   static const imperium = DvsPalette(
-    bgCanvas: Color(0xFFFAF5EB),
-    bgSurface: Color(0xFFF2E8D5),
-    inkPrimary: Color(0xFF2B1B17),
-    inkSecondary: Color(0xFF6B534B),
-    accentPrimary: Color(0xFF7A1C24),
-    accentSecondary: Color(0xFFB68938),
-    borderHairline: Color(0xFFDCC9AE),
+    bgCanvas: Color(0xFFFBF2E8),
+    bgSurface: Color(0xFFF3E2D2),
+    inkPrimary: Color(0xFF2E1418),
+    inkSecondary: Color(0xFF73484E),
+    accentPrimary: Color(0xFF8C1D2C),
+    accentSecondary: Color(0xFFC28E36),
+    borderHairline: Color(0xFFD7B5A5),
     stateCorrect: Color(0xFF2D6A4F),
     stateWrong: Color(0xFF9B2C2C),
     brightness: Brightness.light,
   );
 
   static const jade = DvsPalette(
-    bgCanvas: Color(0xFFF2F7F4),
-    bgSurface: Color(0xFFE4EFE8),
-    inkPrimary: Color(0xFF172A22),
-    inkSecondary: Color(0xFF4B665A),
-    accentPrimary: Color(0xFF1E5641),
-    accentSecondary: Color(0xFF9E7B3B),
-    borderHairline: Color(0xFFC2D8CB),
-    stateCorrect: Color(0xFF1E5641),
+    bgCanvas: Color(0xFFE6F3EC),
+    bgSurface: Color(0xFFD4E9DD),
+    inkPrimary: Color(0xFF112C22),
+    inkSecondary: Color(0xFF3E6857),
+    accentPrimary: Color(0xFF146B4F),
+    accentSecondary: Color(0xFF2E8B6B),
+    borderHairline: Color(0xFF9CC8B3),
+    stateCorrect: Color(0xFF146B4F),
     stateWrong: Color(0xFF9B2C2C),
     brightness: Brightness.light,
   );
 
   static const amethyst = DvsPalette(
-    bgCanvas: Color(0xFF1B1626),
-    bgSurface: Color(0xFF261F36),
-    inkPrimary: Color(0xFFF2EBFA),
-    inkSecondary: Color(0xFFB5A8CC),
-    accentPrimary: Color(0xFFB892FF),
-    accentSecondary: Color(0xFFD4A853),
-    borderHairline: Color(0xFF3E3354),
+    bgCanvas: Color(0xFF181126),
+    bgSurface: Color(0xFF281D3E),
+    inkPrimary: Color(0xFFF5EEFF),
+    inkSecondary: Color(0xFFC0B0DC),
+    accentPrimary: Color(0xFFC295FF),
+    accentSecondary: Color(0xFFE0B45A),
+    borderHairline: Color(0xFF4B396E),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const obsidian = DvsPalette(
-    bgCanvas: Color(0xFF0B0B0D),
-    bgSurface: Color(0xFF16161A),
-    inkPrimary: Color(0xFFE5E5E5),
-    inkSecondary: Color(0xFF9A9AA3),
-    accentPrimary: Color(0xFFE5E5E5),
-    accentSecondary: Color(0xFFA0A0AB),
-    borderHairline: Color(0xFF2E2E36),
+    bgCanvas: Color(0xFF070709),
+    bgSurface: Color(0xFF15151B),
+    inkPrimary: Color(0xFFF2F2F5),
+    inkSecondary: Color(0xFFA0A0AD),
+    accentPrimary: Color(0xFFD8D8E2),
+    accentSecondary: Color(0xFF9494A6),
+    borderHairline: Color(0xFF2F2F3B),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFF87171),
     brightness: Brightness.dark,
   );
 
   static const aureum = DvsPalette(
-    bgCanvas: Color(0xFFF5EBD1),
-    bgSurface: Color(0xFFEAD9B0),
-    inkPrimary: Color(0xFF33220E),
-    inkSecondary: Color(0xFF694B24),
-    accentPrimary: Color(0xFF33220E),
-    accentSecondary: Color(0xFF9E7022),
-    borderHairline: Color(0xFFCFB57A),
+    bgCanvas: Color(0xFFF8EBC7),
+    bgSurface: Color(0xFFF0D99E),
+    inkPrimary: Color(0xFF342006),
+    inkSecondary: Color(0xFF754E14),
+    accentPrimary: Color(0xFFA86F10),
+    accentSecondary: Color(0xFFC68A1E),
+    borderHairline: Color(0xFFD2AA52),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const sienna = DvsPalette(
-    bgCanvas: Color(0xFFF3E3D3),
-    bgSurface: Color(0xFFE8CEB6),
-    inkPrimary: Color(0xFF3D2114),
-    inkSecondary: Color(0xFF73452E),
-    accentPrimary: Color(0xFF3D2114),
-    accentSecondary: Color(0xFFA34A28),
-    borderHairline: Color(0xFFCFA987),
+    bgCanvas: Color(0xFFF4D9C6),
+    bgSurface: Color(0xFFEBC3A8),
+    inkPrimary: Color(0xFF3B190B),
+    inkSecondary: Color(0xFF7D3C20),
+    accentPrimary: Color(0xFFB3441D),
+    accentSecondary: Color(0xFFC85D32),
+    borderHairline: Color(0xFFD49674),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const florentine = DvsPalette(
-    bgCanvas: Color(0xFFF4E8E6),
-    bgSurface: Color(0xFFEAD7D3),
-    inkPrimary: Color(0xFF3A2024),
-    inkSecondary: Color(0xFF70494E),
-    accentPrimary: Color(0xFF3A2024),
-    accentSecondary: Color(0xFF9E545A),
-    borderHairline: Color(0xFFD2B5AF),
+    bgCanvas: Color(0xFFF7E1E4),
+    bgSurface: Color(0xFFEECBD0),
+    inkPrimary: Color(0xFF3D1720),
+    inkSecondary: Color(0xFF7D3D4A),
+    accentPrimary: Color(0xFFA6344B),
+    accentSecondary: Color(0xFFC05368),
+    borderHairline: Color(0xFFD99FA9),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const slate = DvsPalette(
-    bgCanvas: Color(0xFF23282E),
-    bgSurface: Color(0xFF1B2026),
-    inkPrimary: Color(0xFFE4E8EC),
-    inkSecondary: Color(0xFF9BA5B0),
-    accentPrimary: Color(0xFFE4E8EC),
-    accentSecondary: Color(0xFF8BA4B8),
-    borderHairline: Color(0xFF38414C),
+    bgCanvas: Color(0xFF1A2028),
+    bgSurface: Color(0xFF27313D),
+    inkPrimary: Color(0xFFEBF0F5),
+    inkSecondary: Color(0xFFA3B2C2),
+    accentPrimary: Color(0xFF84B2D9),
+    accentSecondary: Color(0xFFA3C9E8),
+    borderHairline: Color(0xFF405064),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const olive = DvsPalette(
-    bgCanvas: Color(0xFFEBECE0),
-    bgSurface: Color(0xFFDFE0CE),
-    inkPrimary: Color(0xFF2C301E),
-    inkSecondary: Color(0xFF595F42),
-    accentPrimary: Color(0xFF2C301E),
-    accentSecondary: Color(0xFF707842),
-    borderHairline: Color(0xFFC2C4A8),
+    bgCanvas: Color(0xFFE4E9D2),
+    bgSurface: Color(0xFFD4DDBB),
+    inkPrimary: Color(0xFF252D14),
+    inkSecondary: Color(0xFF536133),
+    accentPrimary: Color(0xFF5D7326),
+    accentSecondary: Color(0xFF7D913B),
+    borderHairline: Color(0xFFAEC08B),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const sepia = DvsPalette(
-    bgCanvas: Color(0xFFEADBC4),
-    bgSurface: Color(0xFFDEC9AA),
-    inkPrimary: Color(0xFF2E1E10),
-    inkSecondary: Color(0xFF61462C),
-    accentPrimary: Color(0xFF2E1E10),
-    accentSecondary: Color(0xFF855824),
-    borderHairline: Color(0xFFC0A37B),
+    bgCanvas: Color(0xFFE2CCA9),
+    bgSurface: Color(0xFFD4B78B),
+    inkPrimary: Color(0xFF2B1808),
+    inkSecondary: Color(0xFF5E3B1C),
+    accentPrimary: Color(0xFF7A4414),
+    accentSecondary: Color(0xFF9C5D22),
+    borderHairline: Color(0xFFB38D5D),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const ivory = DvsPalette(
-    bgCanvas: Color(0xFFFAF7F0),
-    bgSurface: Color(0xFFF2ECE0),
-    inkPrimary: Color(0xFF2F2923),
-    inkSecondary: Color(0xFF6B6054),
-    accentPrimary: Color(0xFF2F2923),
-    accentSecondary: Color(0xFF967438),
-    borderHairline: Color(0xFFDFD5C2),
+    bgCanvas: Color(0xFFFCFBF8),
+    bgSurface: Color(0xFFF2EFE8),
+    inkPrimary: Color(0xFF24221F),
+    inkSecondary: Color(0xFF635E56),
+    accentPrimary: Color(0xFF7D653C),
+    accentSecondary: Color(0xFFA88952),
+    borderHairline: Color(0xFFDCD6C9),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const terracotta = DvsPalette(
-    bgCanvas: Color(0xFF301B16),
-    bgSurface: Color(0xFF261410),
-    inkPrimary: Color(0xFFF4E5DC),
-    inkSecondary: Color(0xFFCCAFA0),
-    accentPrimary: Color(0xFFF4E5DC),
-    accentSecondary: Color(0xFFD98559),
-    borderHairline: Color(0xFF4B2D25),
+    bgCanvas: Color(0xFF29140E),
+    bgSurface: Color(0xFF3E2017),
+    inkPrimary: Color(0xFFFAEAE0),
+    inkSecondary: Color(0xFFD9B29E),
+    accentPrimary: Color(0xFFE88454),
+    accentSecondary: Color(0xFFF2A679),
+    borderHairline: Color(0xFF633628),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const cobalt = DvsPalette(
-    bgCanvas: Color(0xFFE6ECF5),
-    bgSurface: Color(0xFFD6E0EE),
-    inkPrimary: Color(0xFF172338),
-    inkSecondary: Color(0xFF43587A),
-    accentPrimary: Color(0xFF172338),
-    accentSecondary: Color(0xFF2C528C),
-    borderHairline: Color(0xFFB4C4DB),
+    bgCanvas: Color(0xFFDCE7F7),
+    bgSurface: Color(0xFFC7D8F0),
+    inkPrimary: Color(0xFF10203B),
+    inkSecondary: Color(0xFF345282),
+    accentPrimary: Color(0xFF1B4EA3),
+    accentSecondary: Color(0xFF326CC4),
+    borderHairline: Color(0xFF93B0DC),
     stateCorrect: Color(0xFF2E6F56),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
 
   static const lapisLazuli = DvsPalette(
-    bgCanvas: Color(0xFF142038),
-    bgSurface: Color(0xFF0F182C),
-    inkPrimary: Color(0xFFF0EAD8),
-    inkSecondary: Color(0xFFB5B8C9),
-    accentPrimary: Color(0xFFF0EAD8),
-    accentSecondary: Color(0xFFD9B15F),
-    borderHairline: Color(0xFF28395C),
+    bgCanvas: Color(0xFF0C1A38),
+    bgSurface: Color(0xFF172D5C),
+    inkPrimary: Color(0xFFF7F1E1),
+    inkSecondary: Color(0xFFB3C3E6),
+    accentPrimary: Color(0xFFE5BA5B),
+    accentSecondary: Color(0xFF6EA0F2),
+    borderHairline: Color(0xFF2E4D8A),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const crimson = DvsPalette(
-    bgCanvas: Color(0xFF331216),
-    bgSurface: Color(0xFF260C10),
-    inkPrimary: Color(0xFFF5E8E2),
-    inkSecondary: Color(0xFFCBA9A4),
-    accentPrimary: Color(0xFFF5E8E2),
-    accentSecondary: Color(0xFFD9A760),
-    borderHairline: Color(0xFF522026),
+    bgCanvas: Color(0xFF2A0B10),
+    bgSurface: Color(0xFF42141C),
+    inkPrimary: Color(0xFFFAECE8),
+    inkSecondary: Color(0xFFDAA9AF),
+    accentPrimary: Color(0xFFE85D6E),
+    accentSecondary: Color(0xFFE5B567),
+    borderHairline: Color(0xFF6B2530),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const celadon = DvsPalette(
-    bgCanvas: Color(0xFF172824),
-    bgSurface: Color(0xFF111F1C),
-    inkPrimary: Color(0xFFE6F0EC),
-    inkSecondary: Color(0xFF9EB8B0),
-    accentPrimary: Color(0xFFE6F0EC),
-    accentSecondary: Color(0xFFC4A462),
-    borderHairline: Color(0xFF28423C),
+    bgCanvas: Color(0xFF0E241F),
+    bgSurface: Color(0xFF1A3A33),
+    inkPrimary: Color(0xFFEAF7F3),
+    inkSecondary: Color(0xFF9AC7BC),
+    accentPrimary: Color(0xFF5CC9A7),
+    accentSecondary: Color(0xFFD6B26B),
+    borderHairline: Color(0xFF2E5C52),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const midnight = DvsPalette(
-    bgCanvas: Color(0xFF101424),
-    bgSurface: Color(0xFF0B0E1A),
-    inkPrimary: Color(0xFFE5E8F4),
-    inkSecondary: Color(0xFF9BA4C4),
-    accentPrimary: Color(0xFFE5E8F4),
-    accentSecondary: Color(0xFF9EB6E8),
-    borderHairline: Color(0xFF252D4A),
+    bgCanvas: Color(0xFF0A0E24),
+    bgSurface: Color(0xFF161D42),
+    inkPrimary: Color(0xFFEBEEFA),
+    inkSecondary: Color(0xFFA1AEDB),
+    accentPrimary: Color(0xFF8CA8FF),
+    accentSecondary: Color(0xFFC2D1FF),
+    borderHairline: Color(0xFF2D396E),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const copper = DvsPalette(
-    bgCanvas: Color(0xFF261C17),
-    bgSurface: Color(0xFF1D1511),
-    inkPrimary: Color(0xFFF2E5DA),
-    inkSecondary: Color(0xFFBFA796),
-    accentPrimary: Color(0xFFF2E5DA),
-    accentSecondary: Color(0xFFD18B5B),
-    borderHairline: Color(0xFF423128),
+    bgCanvas: Color(0xFF211610),
+    bgSurface: Color(0xFF36241B),
+    inkPrimary: Color(0xFFF8EBE0),
+    inkSecondary: Color(0xFFD1B09B),
+    accentPrimary: Color(0xFFE08C55),
+    accentSecondary: Color(0xFFF0AD7A),
+    borderHairline: Color(0xFF593D2E),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const vellumNoir = DvsPalette(
-    bgCanvas: Color(0xFF1C1B19),
-    bgSurface: Color(0xFF151412),
-    inkPrimary: Color(0xFFEBE6DC),
-    inkSecondary: Color(0xFFA8A092),
-    accentPrimary: Color(0xFFEBE6DC),
-    accentSecondary: Color(0xFFC4A05A),
-    borderHairline: Color(0xFF33302B),
+    bgCanvas: Color(0xFF171614),
+    bgSurface: Color(0xFF262420),
+    inkPrimary: Color(0xFFF2ECE0),
+    inkSecondary: Color(0xFFB5AA98),
+    accentPrimary: Color(0xFFD4AC5B),
+    accentSecondary: Color(0xFFE3C47E),
+    borderHairline: Color(0xFF423E36),
     stateCorrect: Color(0xFF6EE7B7),
     stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
   );
 
   static const veronese = DvsPalette(
-    bgCanvas: Color(0xFFEAE7DC),
-    bgSurface: Color(0xFFDCD7C6),
-    inkPrimary: Color(0xFF242A24),
-    inkSecondary: Color(0xFF535E53),
-    accentPrimary: Color(0xFF242A24),
-    accentSecondary: Color(0xFF8F6A2C),
-    borderHairline: Color(0xFFBEB69D),
-    stateCorrect: Color(0xFF2E6F56),
+    bgCanvas: Color(0xFFD7EAE2),
+    bgSurface: Color(0xFFC2DFD3),
+    inkPrimary: Color(0xFF122922),
+    inkSecondary: Color(0xFF365E52),
+    accentPrimary: Color(0xFF0F6B54),
+    accentSecondary: Color(0xFF9C7228),
+    borderHairline: Color(0xFF8AB8A6),
+    stateCorrect: Color(0xFF0F6B54),
     stateWrong: Color(0xFF8E3228),
     brightness: Brightness.light,
   );
@@ -562,6 +562,40 @@ class AppTheme {
           side: BorderSide(color: p.borderHairline, width: 1.1),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.inkPrimary,
+          backgroundColor: p.bgSurface.withValues(alpha: 0.55),
+          side: BorderSide(color: p.borderHairline, width: 1.1),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: p.accentPrimary,
+          foregroundColor: p.brightness == Brightness.dark
+              ? p.bgCanvas
+              : Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: p.accentPrimary),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.bgSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.borderHairline, width: 1.1),
+        ),
+      ),
+      iconTheme: IconThemeData(color: p.inkPrimary),
     );
   }
 }
@@ -584,30 +618,37 @@ class ParchmentBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = DvsPalette.of(mode);
     final isMono = mode == AppThemeMode.monochrome;
+    final isBlueprint = mode == AppThemeMode.blueprint;
     final grainOpacity = isMono
         ? 0.0
-        : (p.brightness == Brightness.dark ? 0.16 : 0.28);
-    final draftingOpacity = isMono ? 0.03 : 0.06;
+        : (p.brightness == Brightness.dark ? 0.07 : 0.11);
+    final draftingOpacity = isMono ? 0.03 : (isBlueprint ? 0.14 : 0.065);
     final edgeTint = p.brightness == Brightness.dark
-        ? Colors.black.withValues(alpha: 0.32)
-        : const Color(0xFF9C7A47).withValues(alpha: isMono ? 0.04 : 0.16);
+        ? Colors.black.withValues(alpha: 0.42)
+        : (Color.lerp(p.bgSurface, p.accentPrimary, 0.24) ?? p.bgSurface)
+              .withValues(alpha: isMono ? 0.04 : 0.28);
+    final topGlow = p.brightness == Brightness.dark
+        ? p.accentPrimary.withValues(alpha: 0.14)
+        : p.accentSecondary.withValues(alpha: isMono ? 0.0 : 0.08);
 
     return Stack(
       children: [
         Positioned.fill(
           child: RepaintBoundary(
-            child: DecoratedBox(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeOutCubic,
               decoration: BoxDecoration(
                 color: p.bgCanvas,
                 gradient: RadialGradient(
-                  center: const Alignment(0.0, -0.18),
-                  radius: 1.08,
+                  center: const Alignment(0.0, -0.22),
+                  radius: 1.12,
                   colors: [
+                    Color.lerp(p.bgCanvas, topGlow, 0.45) ?? p.bgCanvas,
                     p.bgCanvas,
-                    Color.lerp(p.bgCanvas, p.bgSurface, 0.55) ?? p.bgCanvas,
-                    Color.lerp(p.bgSurface, edgeTint, 0.55) ?? p.bgSurface,
+                    Color.lerp(p.bgCanvas, edgeTint, 0.55) ?? p.bgCanvas,
                   ],
-                  stops: const [0.0, 0.68, 1.0],
+                  stops: const [0.0, 0.58, 1.0],
                 ),
               ),
               child: Stack(
@@ -618,6 +659,8 @@ class ParchmentBackdrop extends StatelessWidget {
                       opacity: grainOpacity,
                       child: Image.asset(
                         'assets/textures/parchment_grain_256.png',
+                        color: p.bgCanvas,
+                        colorBlendMode: BlendMode.color,
                         repeat: ImageRepeat.repeat,
                         fit: BoxFit.none,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -626,19 +669,20 @@ class ParchmentBackdrop extends StatelessWidget {
                   CustomPaint(
                     painter: _AgedVellumPatinaPainter(
                       fiberColor: p.inkSecondary.withValues(
-                        alpha: isMono ? 0.0 : 0.045,
+                        alpha: isMono ? 0.0 : 0.04,
                       ),
                       speckColor: p.accentSecondary.withValues(
-                        alpha: isMono ? 0.0 : 0.085,
+                        alpha: isMono ? 0.0 : 0.08,
                       ),
                       edgeShadowColor: edgeTint,
                     ),
                   ),
                   CustomPaint(
                     painter: _DraftingBackdropPainter(
-                      lineColor: p.inkSecondary.withValues(
-                        alpha: draftingOpacity,
-                      ),
+                      lineColor:
+                          (isBlueprint ? p.accentPrimary : p.inkSecondary)
+                              .withValues(alpha: draftingOpacity),
+                      showBlueprintGrid: isBlueprint,
                     ),
                   ),
                   if (!isMono)
@@ -937,8 +981,12 @@ class _ParticlesPainter extends CustomPainter {
 
 class _DraftingBackdropPainter extends CustomPainter {
   final Color lineColor;
+  final bool showBlueprintGrid;
 
-  const _DraftingBackdropPainter({required this.lineColor});
+  const _DraftingBackdropPainter({
+    required this.lineColor,
+    this.showBlueprintGrid = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -946,6 +994,20 @@ class _DraftingBackdropPainter extends CustomPainter {
       ..color = lineColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
+
+    if (showBlueprintGrid) {
+      final gridPaint = Paint()
+        ..color = lineColor.withValues(alpha: lineColor.a * 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.55;
+      const step = 28.0;
+      for (var x = 0.0; x <= size.width; x += step) {
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+      }
+      for (var y = 0.0; y <= size.height; y += step) {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+      }
+    }
 
     final cx = size.width * 0.5;
     final cy = size.height * 0.34;
@@ -959,6 +1021,7 @@ class _DraftingBackdropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DraftingBackdropPainter oldDelegate) {
-    return oldDelegate.lineColor != lineColor;
+    return oldDelegate.lineColor != lineColor ||
+        oldDelegate.showBlueprintGrid != showBlueprintGrid;
   }
 }

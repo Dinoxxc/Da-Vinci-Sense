@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/audio/audio_controller.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 
@@ -173,6 +175,23 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
     );
   }
 
+  Future<void> _rescueStreakWithStoredCharge({required bool isId}) async {
+    final used = await ref
+        .read(appSettingsProvider.notifier)
+        .consumeStreakShieldCharge();
+    if (!used) return;
+    unawaited(ref.read(audioControllerProvider).playSfx('sfx_correct.wav'));
+    unawaited(
+      ref.read(audioControllerProvider).vibrate(DvsHapticPattern.waxStamp),
+    );
+    if (!mounted) return;
+    setState(() {
+      _claimNotice = isId
+          ? 'Streak Shield dari cadangan digunakan! Rangkaian hari kemarin telah diselamatkan.'
+          : 'Stored Streak Shield activated! Yesterday\'s missed day has been restored.';
+    });
+  }
+
   Future<void> _rescueStreakWithShield({
     required bool viaInsight,
     required bool isId,
@@ -327,9 +346,9 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        '<- Atelier',
+                        '<- ${AppLocalizations.of(context)!.navAtelier}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,
@@ -347,7 +366,7 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  isId ? 'Almanak Surya' : 'Solar Almanac',
+                  AppLocalizations.of(context)!.almanacTitle,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 2),
@@ -507,6 +526,22 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 8),
+                                      if (settings.streakShieldCharges > 0) ...[
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: FlorentineButton(
+                                            palette: p,
+                                            label: isId
+                                                ? 'Pakai Streak Shield (${settings.streakShieldCharges} tersisa)'
+                                                : 'Use Stored Shield (${settings.streakShieldCharges} left)',
+                                            onPressed: () =>
+                                                _rescueStreakWithStoredCharge(
+                                                  isId: isId,
+                                                ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                      ],
                                       Row(
                                         children: [
                                           Expanded(
@@ -542,6 +577,29 @@ class _SolarAlmanacScreenState extends ConsumerState<SolarAlmanacScreen> {
                                       ),
                                     ],
                                   ),
+                                ),
+                              ] else if (settings.streakShieldCharges > 0) ...[
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.shield_outlined,
+                                      size: 14,
+                                      color: p.accentPrimary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      isId
+                                          ? 'Cadangan Solar Streak Shield: ${settings.streakShieldCharges}x siap pakai'
+                                          : 'Stored Solar Streak Shields: ${settings.streakShieldCharges}x ready',
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontStyle: FontStyle.italic,
+                                        fontSize: 13.5,
+                                        color: p.inkSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ],

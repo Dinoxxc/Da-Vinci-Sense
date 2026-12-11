@@ -39,13 +39,116 @@ class SessionPuzzleLoader {
     this.installSalt = 'local_default_salt',
   });
 
+  /// True 3-Act Chronicle progression:
+  /// - Act I (Codex 1..7, T1..T3): Foundational 1-tap studies introducing each primitive.
+  /// - Act II (Codex 8..14, T4..T7): Sequential pairs, double-tap, cross-belt gears & levers.
+  /// - Act III (Codex 15..21, T8..T10): 3x3 matrices, 6-gear chains & cross-primitive synthesis.
+  static List<String> _templatesForChronicleCodex(int codexNum) {
+    return switch (codexNum) {
+      // Act I · The Awakening (Foundational 1-Tap per primitive)
+      1 => const ['tpl_geo_multi_attr', 'tpl_geo_side_prog'],
+      2 => const ['tpl_let_poly_cipher', 'tpl_let_mirror_pair'],
+      3 => const ['tpl_num_poly_seq', 'tpl_num_alt_interleave'],
+      4 => const ['tpl_col_pattern_rule', 'tpl_col_matrix_mirror'],
+      5 => const ['tpl_typ_mirror_y_odd', 'tpl_typ_rot_90_odd'],
+      6 => const [
+        'tpl_sym_astro_cycle',
+        'tpl_sym_orbit_step',
+        'tpl_grp_gear_chain',
+      ],
+      7 => const [
+        'tpl_scl_balance_ratio',
+        'tpl_rhy_cadence_pair',
+        'tpl_rhy_double_accent',
+      ],
+      // Act II · The Enlightenment (Pairs, Double-Tap & Compound Laws)
+      8 => const [
+        'tpl_geo_pair_mirror',
+        'tpl_geo_dual_step',
+        'tpl_col_pair_match',
+      ],
+      9 => const ['tpl_let_skip_grow', 'tpl_num_fib_shift', 'tpl_num_pair_sum'],
+      10 => const [
+        'tpl_col_matrix_diag',
+        'tpl_col_pattern_rule',
+        'tpl_col_pair_match',
+      ],
+      11 => const [
+        'tpl_typ_glyph_law',
+        'tpl_typ_double_tap_odd',
+        'tpl_sym_pair_twin',
+      ],
+      12 => const [
+        'tpl_grp_gear_chain',
+        'tpl_grp_gear_parity',
+        'tpl_grp_gear_odd_count',
+      ],
+      13 => const [
+        'tpl_scl_balance_ratio',
+        'tpl_scl_double_pan',
+        'tpl_scl_pair_sum',
+      ],
+      14 => const [
+        'tpl_rhy_mirror_beat',
+        'tpl_rhy_cadence_pair',
+        'tpl_sym_constellation_sum',
+      ],
+      // Act III · The Transcendence (3x3 Matrices & Master Synthesis)
+      15 => const [
+        'tpl_num_matrix_3x3',
+        'tpl_col_pattern_rule',
+        'tpl_geo_dual_step',
+      ],
+      16 => const [
+        'tpl_grp_gear_parity',
+        'tpl_scl_double_pan',
+        'tpl_typ_double_tap_odd',
+      ],
+      17 => const [
+        'tpl_num_matrix_3x3',
+        'tpl_num_fib_shift',
+        'tpl_let_skip_grow',
+      ],
+      18 => const [
+        'tpl_col_pattern_rule',
+        'tpl_col_matrix_diag',
+        'tpl_rhy_mirror_beat',
+      ],
+      19 => const [
+        'tpl_typ_glyph_law',
+        'tpl_typ_double_tap_odd',
+        'tpl_geo_pair_mirror',
+      ],
+      20 => const [
+        'tpl_num_matrix_3x3',
+        'tpl_grp_gear_odd_count',
+        'tpl_scl_pair_sum',
+      ],
+      _ => const [
+        'tpl_num_matrix_3x3',
+        'tpl_col_pattern_rule',
+        'tpl_grp_gear_chain',
+        'tpl_scl_double_pan',
+        'tpl_typ_double_tap_odd',
+        'tpl_rhy_mirror_beat',
+        'tpl_geo_dual_step',
+      ],
+    };
+  }
+
   ActiveExperimentPayload loadChronicleSlot({
     required String codexId,
     required int slotIndex,
   }) {
     final codexNum = int.tryParse(codexId.split('_').last) ?? 1;
-    final templates = ProceduralPuzzleGenerator.allTemplateIds;
-    final tierIdx = ((codexNum - 1) ~/ 3 + (slotIndex ~/ 12)).clamp(0, 9);
+    final act = ((codexNum - 1) ~/ 7) + 1;
+    final templates = _templatesForChronicleCodex(codexNum);
+    // Strict tier envelope per Act: Act I (T1..T3), Act II (T4..T7), Act III (T8..T10)
+    final tierIdx = switch (act) {
+      1 => ((codexNum - 1) ~/ 3 + (slotIndex ~/ 25)).clamp(0, 2),
+      2 => (3 + ((codexNum - 8) ~/ 2) + (slotIndex ~/ 25)).clamp(3, 6),
+      _ => (7 + ((codexNum - 15) ~/ 3) + (slotIndex ~/ 30)).clamp(7, 9),
+    };
     final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
       installSalt: '$installSalt:$codexId',
       mode: 'chronicle_story',
@@ -58,7 +161,6 @@ class SessionPuzzleLoader {
       tier: DifficultyTier.values[tierIdx],
       forcedTemplateId: templateId,
     );
-    final act = ((codexNum - 1) ~/ 7) + 1;
     final storyPuzzle = PuzzleItem(
       id: 'story_a${act}_c${codexNum.toString().padLeft(2, '0')}_${slotIndex.toString().padLeft(3, '0')}',
       act: act,
@@ -193,6 +295,13 @@ class SessionPuzzleLoader {
     String entryPath = 'manual',
     String? forcedTemplateId,
   }) {
+    if (mode.startsWith('collector_folio_')) {
+      final folioIdx = int.tryParse(mode.split('_').last) ?? 0;
+      return loadCollectorFolioStudy(
+        folioIndex: folioIdx,
+        episodeCounter: episodeCounter,
+      );
+    }
     String? resolvedTemplateId = forcedTemplateId;
     int? trialSlot;
     if (mode.startsWith('mastery_trial_')) {
@@ -246,6 +355,57 @@ class SessionPuzzleLoader {
       mode: mode,
       canonicalSignature: generated.canonicalSignature,
       templateId: generated.templateId,
+    );
+  }
+
+  static const List<String> _collectorFolioTemplates = [
+    'tpl_folio_double_mirror', // Folio I · The Mirror Manuscript
+    'tpl_folio_magic_square', // Folio II · The Forbidden Numbers
+    'tpl_folio_paradox_lever', // Folio III · The Chamber of Paradox
+    'tpl_folio_geo_raven_3x3', // Folio IV · The Geometry of Chaos
+    'tpl_folio_caesar_wheel', // Folio V · The Silent Alphabet
+  ];
+
+  /// Loads an exclusive Collector's Folio study (Folio I..VI) using mechanics
+  /// not found in the free Chronicle/Quick Play pool.
+  ActiveExperimentPayload loadCollectorFolioStudy({
+    required int folioIndex,
+    required int episodeCounter,
+  }) {
+    final clamped = folioIndex.clamp(0, 5);
+    final mode = 'collector_folio_$clamped';
+    final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
+      installSalt: installSalt,
+      mode: mode,
+      episodeIndex: episodeCounter,
+    );
+    final String templateId;
+    final DifficultyTier tier;
+    if (clamped < _collectorFolioTemplates.length) {
+      templateId = _collectorFolioTemplates[clamped];
+      tier = DifficultyTier.values[(4 + (episodeCounter ~/ 8)).clamp(4, 8)];
+    } else {
+      // Folio VI · The Infinite Mind: Master Synthesis of all 5 exclusive mechanics (T8..T10)
+      final picker = SplitMix64(seed ^ 0x9E3779B97F4A7C15);
+      templateId =
+          _collectorFolioTemplates[picker.nextInt(
+            _collectorFolioTemplates.length,
+          )];
+      tier = DifficultyTier.values[(7 + (episodeCounter % 3)).clamp(7, 9)];
+    }
+    final generated = engine.proceduralGenerator.generate(
+      seed: seed,
+      tier: tier,
+      forcedTemplateId: templateId,
+    );
+    return ActiveExperimentPayload(
+      puzzle: generated.puzzle,
+      entryPath: 'manual',
+      mode: mode,
+      canonicalSignature:
+          null, // Premium expansion: 0 core reward per AGENTS.md §4.2
+      templateId: generated.templateId,
+      codexSlot: episodeCounter,
     );
   }
 

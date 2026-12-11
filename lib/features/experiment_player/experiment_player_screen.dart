@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,10 +9,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/assets/dvs_assets.dart';
 import '../../core/audio/audio_controller.dart';
+import '../../core/monetization/store_catalog.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/puzzle_copy_15.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 import 'primitive_painter.dart';
@@ -33,10 +38,11 @@ class ExperimentPlayerScreen extends ConsumerStatefulWidget {
 }
 
 class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late ActiveExperimentPayload _payload;
   late ExperimentSessionState _session;
   late final AnimationController _ahaController;
+  late final AnimationController _shakeController;
   final List<String> _selectedIds = [];
   String? _pendingDoubleTapId;
   bool _hintVisible = false;
@@ -46,12 +52,15 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
   int _sessionStreak = 0;
   int _episodeCounter = 1;
   int _madnessLives = 3;
+  bool _madnessAdContinueUsed = false;
 
   bool get _isMadness => _payload.mode == 'brain_madness';
   bool get _isZen => _payload.mode == 'zen';
   bool get _isEndless => _payload.mode == 'infinite_mixed';
   bool get _isTrial => _payload.mode.startsWith('mastery_trial_');
   bool get _isWeeklyGrand => _payload.mode == 'weekly_grand';
+  bool get _isFinalEnigma => _payload.mode.startsWith('final_enigma');
+  bool get _isSeasonalFolio => _payload.mode.startsWith('seasonal_');
 
   BgmMood _resolveMoodForPayload(ActiveExperimentPayload p) {
     if (p.mode == 'brain_madness') return BgmMood.madness;
@@ -77,6 +86,10 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
       vsync: this,
       duration: const Duration(milliseconds: 850),
     );
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+    );
     _payload = widget.initialPayload;
     _resetForPayload(_payload);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -93,11 +106,13 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
   @override
   void dispose() {
     _ahaController.dispose();
+    _shakeController.dispose();
     super.dispose();
   }
 
   void _resetForPayload(ActiveExperimentPayload next) {
     _ahaController.value = 0.0;
+    _shakeController.value = 0.0;
     _payload = next;
     _session = ExperimentSessionState(puzzleId: next.puzzle.id);
     _selectedIds.clear();
@@ -160,6 +175,20 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
           );
           break;
         }
+        if (_payload.mode.startsWith('collector_folio_')) {
+          final folioIdx = int.tryParse(_payload.mode.split('_').last) ?? 0;
+          final nextStudy = (_payload.codexSlot ?? 1) + 1;
+          if (nextStudy > 5 &&
+              !ref.read(appSettingsProvider).ownsFolio(folioIdx)) {
+            _showFolioPaywallSheet(folioIdx);
+            return;
+          }
+          next = loader.loadCollectorFolioStudy(
+            folioIndex: folioIdx,
+            episodeCounter: nextStudy,
+          );
+          break;
+        }
         if (_payload.mode == 'final_enigma') {
           final nextStage = ((_payload.codexSlot ?? 1) + 1).clamp(1, 3);
           next = loader.loadFinalEnigmaStage(nextStage);
@@ -200,10 +229,12 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
       if (_pendingDoubleTapId == optionId) {
         await _evaluateSelection(engine, [optionId], doubleTapConfirmed: true);
       } else {
+        unawaited(audio.vibrate(DvsHapticPattern.tick));
         unawaited(audio.playSfx('sfx_select_first.wav'));
         setState(() {
           _pendingDoubleTapId = optionId;
-          _feedbackBanner = null;
+          _feedbackBanner = AppLocalizations.of(context)!.playerTapConfirm;
+          _isCorrectFeedback = true;
         });
       }
       return;
@@ -216,8 +247,12 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
     }
     _selectedIds.add(optionId);
     if (_selectedIds.length < 2) {
+      unawaited(audio.vibrate(DvsHapticPattern.tick));
       unawaited(audio.playSfx('sfx_select_first.wav'));
-      setState(() {});
+      setState(() {
+        _feedbackBanner = AppLocalizations.of(context)!.playerSelectPair;
+        _isCorrectFeedback = true;
+      });
     } else {
       final pair = List<String>.from(_selectedIds);
       _selectedIds.clear();
@@ -239,7 +274,12 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
     );
 
     if (res.isCorrect) {
-      if (settings.hapticsEnabled) HapticFeedback.mediumImpact();
+      final correctPattern = _isFinalEnigma
+          ? DvsHapticPattern.grandResonance
+          : ((_isSeasonalFolio || ((_sessionStreak + 1) % 5 == 0))
+                ? DvsHapticPattern.waxStamp
+                : DvsHapticPattern.correct);
+      unawaited(audio.vibrate(correctPattern));
       unawaited(audio.playSfx('sfx_correct.wav', duckBgm: true));
       unawaited(_ahaController.forward(from: 0.0));
       if (_payload.puzzle.primitive == VisualPrimitive.rhythm) {
@@ -275,8 +315,9 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
       }
       if (mounted) _showExplanationSheet(wasSolved: true);
     } else {
-      if (settings.hapticsEnabled) HapticFeedback.heavyImpact();
+      unawaited(audio.vibrate(DvsHapticPattern.wrong));
       unawaited(audio.playSfx('sfx_wrong.wav'));
+      unawaited(_shakeController.forward(from: 0.0));
       final nextSession = _session.recordWrongAttempt();
       final isPenaltyExempt =
           _isZen ||
@@ -341,6 +382,7 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
 
     if (settings.hasDailyFreeHintAvailable) {
       await ref.read(appSettingsProvider.notifier).consumeDailyFreeHint();
+      unawaited(audio.vibrate(DvsHapticPattern.tick));
       unawaited(audio.playSfx('sfx_hint_reveal.wav'));
       if (mounted) {
         setState(() {
@@ -354,16 +396,32 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
       return;
     }
 
+    if (settings.hintTokens > 0) {
+      final used = await ref
+          .read(appSettingsProvider.notifier)
+          .consumeHintToken();
+      if (used) {
+        unawaited(audio.vibrate(DvsHapticPattern.tick));
+        unawaited(audio.playSfx('sfx_hint_reveal.wav'));
+        if (mounted) {
+          setState(() {
+            _hintVisible = true;
+            _isCorrectFeedback = true;
+            _feedbackBanner = isId
+                ? '1 Token Petunjuk digunakan (Sisa: ${settings.hintTokens - 1}).'
+                : '1 Hint Token used (${settings.hintTokens - 1} left).';
+          });
+        }
+        return;
+      }
+    }
+
     final balance = ref.read(walletBalanceProvider).value ?? 0;
     const cost = InsightEconomyRules.hintCost;
     if (balance < cost) {
+      unawaited(audio.vibrate(DvsHapticPattern.wrong));
       unawaited(audio.playSfx('sfx_wrong.wav'));
-      setState(() {
-        _isCorrectFeedback = false;
-        _feedbackBanner = isId
-            ? 'Insight tidak cukup (butuh $cost, saldo $balance).'
-            : 'Insufficient Insight (need $cost, have $balance).';
-      });
+      _showLowInsightSheet(neededCost: cost, forSkip: false);
       return;
     }
 
@@ -378,6 +436,7 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
           referenceId: _payload.puzzle.id,
           nowEpochMs: now,
         );
+    unawaited(audio.vibrate(DvsHapticPattern.tick));
     unawaited(audio.playSfx('sfx_hint_reveal.wav'));
     if (mounted) {
       setState(() {
@@ -391,20 +450,14 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
   }
 
   Future<void> _useSkip() async {
-    final settings = ref.read(appSettingsProvider);
-    final isId = settings.localeCode == 'id';
     final audio = ref.read(audioControllerProvider);
     final balance = ref.read(walletBalanceProvider).value ?? 0;
     const cost = InsightEconomyRules.skipCost;
 
     if (balance < cost) {
+      unawaited(audio.vibrate(DvsHapticPattern.wrong));
       unawaited(audio.playSfx('sfx_wrong.wav'));
-      setState(() {
-        _isCorrectFeedback = false;
-        _feedbackBanner = isId
-            ? 'Insight tidak cukup untuk Skip (butuh $cost, saldo $balance).'
-            : 'Insufficient Insight to skip (need $cost, have $balance).';
-      });
+      _showLowInsightSheet(neededCost: cost, forSkip: true);
       return;
     }
 
@@ -419,12 +472,264 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
           referenceId: _payload.puzzle.id,
           nowEpochMs: now,
         );
+    unawaited(audio.vibrate(DvsHapticPattern.tick));
     unawaited(audio.playSfx('sfx_page_turn.wav'));
     setState(() => _session = _session.markSkipped());
     await _persistOutcome(isSolved: false, revealed: true);
     if (mounted) {
       _showExplanationSheet(wasSolved: false);
     }
+  }
+
+  void _showLowInsightSheet({required int neededCost, required bool forSkip}) {
+    final settings = ref.read(appSettingsProvider);
+    final p = DvsPalette.of(settings.themeMode);
+    final isId = settings.localeCode == 'id';
+    final balance = ref.read(walletBalanceProvider).value ?? 0;
+    final canWatchAd = settings.rewardedRemainingToday > 0;
+    final showStarter = !settings.starterOwned;
+    final pouchPrice = StoreCatalog.priceOf(
+      showStarter
+          ? StoreCatalog.skuStarterSatchel
+          : StoreCatalog.skuInsightPouchSmall,
+      isIndonesian: isId,
+    );
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'INSIGHT LEDGER',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isId
+                  ? 'Butuh $neededCost Insight (Saldo: $balance)'
+                  : 'Need $neededCost Insight (Have: $balance)',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isId
+                  ? 'Pilih cara tercepat untuk melanjutkan kajian tanpa menunggu:'
+                  : 'Choose the quickest way to continue your study without waiting:',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            if (canWatchAd) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FlorentineButton(
+                  palette: p,
+                  icon: Icons.play_circle_outline_rounded,
+                  label: isId
+                      ? 'Tonton Iklan (+25 Insight · Sisa ${settings.rewardedRemainingToday}/hari)'
+                      : 'Watch Rewarded Ad (+25 Insight · ${settings.rewardedRemainingToday} left)',
+                  onPressed: () async {
+                    final slot = await ref
+                        .read(appSettingsProvider.notifier)
+                        .consumeDailyRewardedSlot();
+                    if (slot <= 0) return;
+                    final now = DateTime.now().millisecondsSinceEpoch;
+                    final dateUtc = AppSettingsState.todayUtcDate();
+                    await ref
+                        .read(databaseProvider)
+                        .applyWalletTransaction(
+                          profileId: 'local_default',
+                          idempotencyKey: 'rewarded_${dateUtc}_$slot',
+                          delta: 25,
+                          source: 'rewarded_ad',
+                          referenceId: forSkip ? 'skip_rescue' : 'hint_rescue',
+                          nowEpochMs: now,
+                        );
+                    if (!ctx.mounted) return;
+                    Navigator.of(ctx).pop();
+                    if (mounted) {
+                      setState(() {
+                        _isCorrectFeedback = true;
+                        _feedbackBanner = isId
+                            ? '+25 Insight ditambahkan. Silakan ketuk ${forSkip ? "Skip" : "Hint"} lagi.'
+                            : '+25 Insight added. Tap ${forSkip ? "Skip" : "Hint"} again.';
+                      });
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                label: Text(
+                  showStarter
+                      ? (isId
+                            ? 'Apprentice\'s Satchel (+150 Ins) · $pouchPrice'
+                            : 'Apprentice\'s Satchel (+150 Ins) · $pouchPrice')
+                      : (isId
+                            ? 'Scholar\'s Pouch (+150 Ins) · $pouchPrice'
+                            : 'Scholar\'s Pouch (+150 Ins) · $pouchPrice'),
+                ),
+                onPressed: () async {
+                  final now = DateTime.now().millisecondsSinceEpoch;
+                  await ref
+                      .read(databaseProvider)
+                      .applyWalletTransaction(
+                        profileId: 'local_default',
+                        idempotencyKey: showStarter
+                            ? 'starter_satchel_19k'
+                            : 'insight_pouch_150_$now',
+                        delta: 150,
+                        source: showStarter
+                            ? 'iap_starter_pack'
+                            : 'iap_insight_pouch',
+                        referenceId: showStarter
+                            ? 'apprentice_satchel'
+                            : 'pouch_150',
+                        nowEpochMs: now,
+                      );
+                  if (showStarter) {
+                    await ref
+                        .read(appSettingsProvider.notifier)
+                        .grantStarterPack();
+                  }
+                  if (!ctx.mounted) return;
+                  Navigator.of(ctx).pop();
+                  if (mounted) {
+                    setState(() {
+                      _isCorrectFeedback = true;
+                      _feedbackBanner = isId
+                          ? '+150 Insight diterima!'
+                          : '+150 Insight granted!';
+                    });
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showFolioPaywallSheet(int folioIdx) {
+    final settings = ref.read(appSettingsProvider);
+    final p = DvsPalette.of(settings.themeMode);
+    final isId = settings.localeCode == 'id';
+    final isMaster = folioIdx == 3 || folioIdx == 5;
+    final folioPrice = StoreCatalog.priceOf(
+      isMaster ? StoreCatalog.skuFolioMaster : StoreCatalog.skuFolioStandard,
+      isIndonesian: isId,
+    );
+    final collectorPrice = StoreCatalog.priceOf(
+      StoreCatalog.skuCollectorEdition,
+      isIndonesian: isId,
+    );
+
+    showModalBottomSheet<void>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: p.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'COLLECTOR\'S FOLIO · 5 FREE PREVIEW COMPLETE',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isId
+                  ? 'Buka Seluruh Kajian Eksklusif'
+                  : 'Unlock All Exclusive Studies',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isId
+                  ? 'Anda telah menyelesaikan 5 pratinjau gratis Folio ini. Buka edisi penuh untuk melanjutkan seluruh studi mekanik eksklusifnya.'
+                  : 'You have completed the 5 free preview studies of this Folio. Unlock the full volume to continue every exclusive study.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FlorentineButton(
+                palette: p,
+                icon: Icons.menu_book_rounded,
+                label: isId
+                    ? 'Buka Folio Penuh · $folioPrice'
+                    : 'Unlock Full Folio · $folioPrice',
+                onPressed: () async {
+                  await ref
+                      .read(appSettingsProvider.notifier)
+                      .unlockFolio(folioIdx);
+                  if (!ctx.mounted) return;
+                  Navigator.of(ctx).pop();
+                  await _loadNextExperiment();
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.workspace_premium_outlined, size: 18),
+                label: Text(
+                  isId
+                      ? 'Collector\'s Edition (Semua Folio + 10 Ambient) · $collectorPrice'
+                      : 'Collector\'s Edition (All Folios + 10 Ambients) · $collectorPrice',
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onPressed: () async {
+                  await ref
+                      .read(appSettingsProvider.notifier)
+                      .grantPatronageEntitlement(
+                        collector: true,
+                        silence: true,
+                        portrait: true,
+                      );
+                  if (!ctx.mounted) return;
+                  Navigator.of(ctx).pop();
+                  await _loadNextExperiment();
+                },
+              ),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  context.safePop();
+                },
+                child: Text(
+                  isId ? 'Kembali ke Arsip' : 'Back to Archive',
+                  style: TextStyle(color: p.inkSecondary),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showMadnessGameOverSheet() {
@@ -434,6 +739,14 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
     final balance = ref.read(walletBalanceProvider).value ?? 0;
     const continueCost = InsightEconomyRules.madnessContinueCost;
     final canContinue = balance >= continueCost;
+    final canAdContinue =
+        !_madnessAdContinueUsed && settings.rewardedRemainingToday > 0;
+    final nextMilestone = _sessionStreak < 5
+        ? 5
+        : (_sessionStreak < 10 ? 10 : (_sessionStreak < 20 ? 20 : 0));
+    final milestoneReward = nextMilestone == 5
+        ? 5
+        : (nextMilestone == 10 ? 15 : 30);
     showModalBottomSheet<void>(
       context: context,
       isDismissible: false,
@@ -466,6 +779,20 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                   : 'Streak reached: $_sessionStreak studies.',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
+            if (nextMilestone > 0 && _sessionStreak > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                isId
+                    ? '${nextMilestone - _sessionStreak} studi lagi menuju Milestone Streak $nextMilestone (+$milestoneReward Insight)!'
+                    : '${nextMilestone - _sessionStreak} more to reach Streak $nextMilestone Milestone (+$milestoneReward Insight)!',
+                style: TextStyle(
+                  fontFamily: 'CormorantGaramond',
+                  fontStyle: FontStyle.italic,
+                  fontSize: 14.5,
+                  color: p.accentSecondary,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
@@ -505,17 +832,51 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                     : null,
               ),
             ),
+            if (canAdContinue) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
+                  label: Text(
+                    isId
+                        ? 'Selamatkan Streak · Tonton Iklan (1x/sesi)'
+                        : 'Save Streak · Watch Rewarded Ad (1x/run)',
+                  ),
+                  onPressed: () async {
+                    final slot = await ref
+                        .read(appSettingsProvider.notifier)
+                        .consumeDailyRewardedSlot();
+                    if (slot <= 0 || !ctx.mounted) return;
+                    Navigator.of(ctx).pop();
+                    setState(() {
+                      _madnessAdContinueUsed = true;
+                      _madnessLives = 1;
+                      _feedbackBanner = isId
+                          ? 'Streak diselamatkan melalui iklan (+1 Nyawa).'
+                          : 'Streak saved via Rewarded Ad (+1 Life).';
+                      _isCorrectFeedback = true;
+                    });
+                  },
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(isId ? 'Mulai Ulang (Gratis)' : 'Restart (Free)'),
+                label: Text(
+                  isId
+                      ? 'Mulai Ulang dari 0 (Gratis)'
+                      : 'Restart from 0 (Free)',
+                ),
                 onPressed: () async {
                   Navigator.of(ctx).pop();
                   setState(() {
                     _madnessLives = 3;
                     _sessionStreak = 0;
+                    _madnessAdContinueUsed = false;
                   });
                   await _loadNextExperiment();
                 },
@@ -697,6 +1058,24 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
             madnessStreak: _isMadness ? _sessionStreak : null,
           );
 
+      if (_isMadness &&
+          (_sessionStreak == 5 ||
+              _sessionStreak == 10 ||
+              _sessionStreak == 20)) {
+        final bonus = _sessionStreak == 5
+            ? 5
+            : (_sessionStreak == 10 ? 15 : 30);
+        final dateUtc = AppSettingsState.todayUtcDate();
+        await db.applyWalletTransaction(
+          profileId: 'local_default',
+          idempotencyKey: 'madness_milestone_${dateUtc}_$_sessionStreak',
+          delta: bonus,
+          source: 'madness_milestone',
+          referenceId: 'streak_$_sessionStreak',
+          nowEpochMs: now,
+        );
+      }
+
       if (_payload.mode == 'daily_mystery') {
         await ref.read(appSettingsProvider.notifier).markDailySunCompleted();
       }
@@ -807,19 +1186,19 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                 const SizedBox(width: 10),
                 Text(
                   wasSolved
-                      ? (settings.localeCode == 'id'
-                            ? 'Penemuan Berhasil'
-                            : 'Discovery Complete')
-                      : (settings.localeCode == 'id'
-                            ? 'Solusi Ditampilkan'
-                            : 'Solution Revealed'),
+                      ? AppLocalizations.of(context)!.discoveryComplete
+                      : AppLocalizations.of(context)!.solutionRevealed,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              _payload.puzzle.explanation.resolve(settings.localeCode),
+              PuzzleCopy15.resolveExplanation(
+                _payload.puzzle,
+                settings.localeCode,
+                templateId: _payload.templateId,
+              ),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             if (widget.sessionKind == PlaySessionKind.chronicle &&
@@ -849,6 +1228,58 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
               ),
             ],
             const SizedBox(height: 20),
+            if (wasSolved &&
+                (_payload.mode == 'daily_mystery' ||
+                    (_isWeeklyGrand && (_payload.codexSlot ?? 1) >= 5)) &&
+                settings.rewardedRemainingToday > 0) ...[
+              StatefulBuilder(
+                builder: (bCtx, setBtnState) {
+                  final bonusAmt = _payload.mode == 'daily_mystery' ? 10 : 20;
+                  final isId = settings.localeCode == 'id';
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(
+                          Icons.play_circle_outline_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          isId
+                              ? 'Gandakan Hadiah (+$bonusAmt Insight · Iklan)'
+                              : 'Double Reward (+$bonusAmt Insight · Ad)',
+                        ),
+                        onPressed: () async {
+                          final slot = await ref
+                              .read(appSettingsProvider.notifier)
+                              .consumeDailyRewardedSlot();
+                          if (slot <= 0) return;
+                          final now = DateTime.now().millisecondsSinceEpoch;
+                          final periodKey = _payload.mode == 'daily_mystery'
+                              ? AppSettingsState.todayUtcDate()
+                              : AppSettingsState.currentUtcWeekKey();
+                          await ref
+                              .read(databaseProvider)
+                              .applyWalletTransaction(
+                                profileId: 'local_default',
+                                idempotencyKey:
+                                    'double_bonus_${_payload.mode}_$periodKey',
+                                delta: bonusAmt,
+                                source: 'rewarded_ad_2x',
+                                referenceId: _payload.mode,
+                                nowEpochMs: now,
+                              );
+                          if (!ctx.mounted) return;
+                          Navigator.of(ctx).pop();
+                          if (mounted) context.safePop();
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
             Builder(
               builder: (_) {
                 final isSingleShotDone =
@@ -867,12 +1298,8 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                         ? Icons.check_rounded
                         : Icons.arrow_forward_rounded,
                     label: isSingleShotDone
-                        ? (settings.localeCode == 'id'
-                              ? 'Selesai & Kembali'
-                              : 'Done & Return')
-                        : (settings.localeCode == 'id'
-                              ? 'Eksperimen Berikutnya'
-                              : 'Next Experiment'),
+                        ? AppLocalizations.of(context)!.doneAndReturn
+                        : AppLocalizations.of(context)!.nextExperiment,
                     onPressed: () async {
                       Navigator.of(ctx).pop();
                       if (isSingleShotDone) {
@@ -895,9 +1322,7 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                   context.pop();
                 },
                 child: Text(
-                  settings.localeCode == 'id'
-                      ? 'Kembali ke Hub'
-                      : 'Back to Hub',
+                  AppLocalizations.of(context)!.backToHub,
                   style: TextStyle(color: p.inkSecondary),
                 ),
               ),
@@ -943,9 +1368,9 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        settings.localeCode == 'id' ? '<- Kembali' : '<- Leave',
+                        '<- ${AppLocalizations.of(context)!.actionLeave}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,
@@ -971,45 +1396,96 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Semantics(
-                  label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: 148,
-                          width: double.infinity,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: RepaintBoundary(
-                              key: ValueKey(puzzle.id),
-                              child: AnimatedBuilder(
-                                animation: _ahaController,
-                                builder: (_, _) => CustomPaint(
-                                  size: Size.infinite,
-                                  painter: PrimitiveCanvasPainter(
-                                    puzzle: puzzle,
-                                    palette: p,
-                                    selectedOptionIds:
-                                        List<String>.unmodifiable(_selectedIds),
-                                    pendingDoubleTapId: _pendingDoubleTapId,
-                                    ahaProgress: _ahaController.value,
+                const SizedBox(height: 6),
+                Builder(
+                  builder: (_) {
+                    final double? progressRatio =
+                        widget.sessionKind == PlaySessionKind.chronicle
+                        ? ((_payload.codexSlot ?? 1) / 50.0).clamp(0.0, 1.0)
+                        : _payload.mode == 'final_enigma'
+                        ? ((_payload.codexSlot ?? 1) / 3.0).clamp(0.0, 1.0)
+                        : _isWeeklyGrand
+                        ? ((_payload.codexSlot ?? 1) / 5.0).clamp(0.0, 1.0)
+                        : _isTrial
+                        ? ((_payload.codexSlot ?? _episodeCounter) / 50.0)
+                              .clamp(0.0, 1.0)
+                        : _payload.mode.startsWith('collector_folio_')
+                        ? ((_payload.codexSlot ?? 1) / 5.0).clamp(0.0, 1.0)
+                        : null;
+                    if (progressRatio == null)
+                      return const SizedBox(height: 10);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: Container(
+                          height: 2.2,
+                          color: p.borderHairline.withValues(alpha: 0.35),
+                          alignment: Alignment.centerLeft,
+                          child: AnimatedFractionallySizedBox(
+                            duration: const Duration(milliseconds: 320),
+                            curve: Curves.easeOutCubic,
+                            widthFactor: progressRatio,
+                            child: Container(color: p.accentSecondary),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                AnimatedBuilder(
+                  animation: _shakeController,
+                  builder: (context, child) {
+                    final t = _shakeController.value;
+                    final dx = t > 0 && t < 1
+                        ? math.sin(t * 3 * math.pi) * (1.0 - t) * 9.0
+                        : 0.0;
+                    return Transform.translate(
+                      offset: Offset(dx, 0),
+                      child: child,
+                    );
+                  },
+                  child: Semantics(
+                    label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: 148,
+                            width: double.infinity,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: RepaintBoundary(
+                                key: ValueKey(puzzle.id),
+                                child: AnimatedBuilder(
+                                  animation: _ahaController,
+                                  builder: (_, _) => CustomPaint(
+                                    size: Size.infinite,
+                                    painter: PrimitiveCanvasPainter(
+                                      puzzle: puzzle,
+                                      palette: p,
+                                      selectedOptionIds:
+                                          List<String>.unmodifiable(
+                                            _selectedIds,
+                                          ),
+                                      pendingDoubleTapId: _pendingDoubleTapId,
+                                      ahaProgress: _ahaController.value,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        CustomPaint(
-                          size: const Size(double.infinity, 10),
-                          painter: _VitruvianScaleBarPainter(
-                            inkColor: p.inkPrimary.withValues(alpha: 0.45),
+                          const SizedBox(height: 6),
+                          CustomPaint(
+                            size: const Size(double.infinity, 10),
+                            painter: _VitruvianScaleBarPainter(
+                              inkColor: p.inkPrimary.withValues(alpha: 0.45),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -1035,7 +1511,11 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            puzzle.hint.resolve(settings.localeCode),
+                            PuzzleCopy15.resolveHint(
+                              puzzle,
+                              settings.localeCode,
+                              templateId: _payload.templateId,
+                            ),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ),
@@ -1194,10 +1674,10 @@ class _ExperimentPlayerScreenState extends ConsumerState<ExperimentPlayerScreen>
                           ),
                           label: Text(
                             settings.hasDailyFreeHintAvailable
-                                ? (settings.localeCode == 'id'
-                                      ? 'Hint · Gratis (1/hari)'
-                                      : 'Hint · Free (1/day)')
-                                : 'Hint · ${InsightEconomyRules.hintCost} Ins',
+                                ? AppLocalizations.of(context)!.freeHint
+                                : (settings.hintTokens > 0
+                                      ? '${AppLocalizations.of(context)!.playerHint} · ${settings.hintTokens}x'
+                                      : '${AppLocalizations.of(context)!.playerHint} · ${InsightEconomyRules.hintCost}'),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

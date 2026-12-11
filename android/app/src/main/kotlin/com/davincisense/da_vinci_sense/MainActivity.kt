@@ -2,6 +2,7 @@ package com.davincisense.da_vinci_sense
 
 import android.content.ClipData
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
@@ -12,6 +13,9 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.MediaStore
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
@@ -113,6 +117,13 @@ class MainActivity : FlutterActivity() {
                             Log.e("Keepsake", "exportPdf failed", e)
                             result.error("PDF_FAILED", e.message, null)
                         }
+                    }
+
+                    "vibrate" -> {
+                        val pattern = call.argument<String>("pattern") ?: "tick"
+                        val level = (call.argument<Int>("level") ?: 2).coerceIn(1, 3)
+                        performHapticVibration(pattern, level)
+                        result.success(true)
                     }
 
                     else -> result.notImplemented()
@@ -634,5 +645,67 @@ class MainActivity : FlutterActivity() {
             return uri
         }
         return null
+    }
+
+    @Suppress("DEPRECATION")
+    private fun performHapticVibration(pattern: String, level: Int) {
+        try {
+            val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+                vm.defaultVibrator
+            } else {
+                getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+            }
+            if (!vibrator.hasVibrator()) return
+
+            val scale = when (level) {
+                1 -> 0.45f
+                2 -> 0.75f
+                else -> 1.0f
+            }
+            fun amp(base: Int): Int = (base * scale).toInt().coerceIn(1, 255)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val effect = when (pattern) {
+                    "detent" -> VibrationEffect.createOneShot(12L, amp(95))
+                    "tick" -> VibrationEffect.createOneShot(16L, amp(130))
+                    "sealClick" -> VibrationEffect.createOneShot(22L, amp(175))
+                    "correct" -> VibrationEffect.createWaveform(
+                        longArrayOf(0L, 20L, 45L, 36L),
+                        intArrayOf(0, amp(155), 0, amp(235)),
+                        -1
+                    )
+                    "wrong" -> VibrationEffect.createWaveform(
+                        longArrayOf(0L, 30L, 55L, 30L),
+                        intArrayOf(0, amp(195), 0, amp(180)),
+                        -1
+                    )
+                    "waxStamp" -> VibrationEffect.createWaveform(
+                        longArrayOf(0L, 42L, 65L, 20L),
+                        intArrayOf(0, amp(235), 0, amp(140)),
+                        -1
+                    )
+                    "grandResonance" -> VibrationEffect.createWaveform(
+                        longArrayOf(0L, 20L, 45L, 32L, 55L, 52L),
+                        intArrayOf(0, amp(140), 0, amp(195), 0, amp(255)),
+                        -1
+                    )
+                    else -> VibrationEffect.createOneShot(16L, amp(130))
+                }
+                vibrator.vibrate(effect)
+            } else {
+                val ms = when (pattern) {
+                    "detent" -> 12L
+                    "tick" -> 16L
+                    "sealClick" -> 22L
+                    "wrong" -> 45L
+                    "waxStamp", "grandResonance" -> 55L
+                    else -> 24L
+                }
+                vibrator.vibrate(ms)
+            }
+        } catch (e: Exception) {
+            Log.w("Haptics", "Vibration failed: ${e.message}")
+        }
     }
 }

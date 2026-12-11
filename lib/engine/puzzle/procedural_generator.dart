@@ -252,6 +252,17 @@ class ProceduralPuzzleGenerator {
           tier: tier,
           prng: prng,
         );
+      // ── 5 Exclusive Collector's Folio Mechanics (The Lost Experiments) ───
+      case 'tpl_folio_double_mirror':
+        return _generateFolioDoubleMirror(seed: seed, tier: tier, prng: prng);
+      case 'tpl_folio_magic_square':
+        return _generateFolioMagicSquare(seed: seed, tier: tier, prng: prng);
+      case 'tpl_folio_paradox_lever':
+        return _generateFolioParadoxLever(seed: seed, tier: tier, prng: prng);
+      case 'tpl_folio_geo_raven_3x3':
+        return _generateFolioGeoRaven3x3(seed: seed, tier: tier, prng: prng);
+      case 'tpl_folio_caesar_wheel':
+        return _generateFolioCaesarWheel(seed: seed, tier: tier, prng: prng);
       default:
         throw ArgumentError.value(
           templateId,
@@ -725,31 +736,27 @@ class ProceduralPuzzleGenerator {
     required DifficultyTier tier,
     required SplitMix64 prng,
   }) {
+    // Strictly asymmetric glyphs across mirror_x, mirror_y, and rot_180
+    // (excludes S, Z, K, 3, 6, 9 which exhibit rotational or vertical symmetry).
     const glyphs = [
       'F',
       'G',
       'J',
-      'K',
       'L',
       'P',
       'Q',
       'R',
-      'S',
-      'Z',
       '2',
-      '3',
       '4',
       '5',
-      '6',
       '7',
-      '9',
       'a',
       'e',
       'g',
       'q',
       'r',
     ];
-    const laws = ['mirror_x', 'mirror_y', 'rot_180'];
+    const laws = ['mirror_x', 'mirror_y'];
     final gShuf = prng.shuffled(glyphs);
     final exGlyph = gShuf[0];
     final qGlyph = gShuf[1];
@@ -1586,11 +1593,13 @@ class ProceduralPuzzleGenerator {
       alphabet[start + 1],
       alphabet[25 - (start + 1)],
       alphabet[start + 2],
+      alphabet[25 - (start + 2)],
     ];
-    final ans = seq[4];
+    final ans = seq[5];
+    final ansIdx = 25 - (start + 2);
     final distractors = <String>{};
-    for (final off in [1, -1, 2, 3, -2]) {
-      final idx = (start + 2 + off) % 26;
+    for (final off in [1, -1, 2, -2, 3]) {
+      final idx = (ansIdx + off) % 26;
       final ch = alphabet[idx < 0 ? idx + 26 : idx];
       if (ch != ans) distractors.add(ch);
       if (distractors.length == 3) break;
@@ -1619,20 +1628,20 @@ class ProceduralPuzzleGenerator {
       interaction: InteractionType.singleTap,
       seed: seed,
       prompt: const LocalizedText(
-        en: 'Mirror pairs alternate from both ends of the alphabet.',
-        id: 'Pasangan cermin bergantian dari kedua ujung alfabet.',
+        en: 'Each letter pairs with its mirror from the opposite end of the alphabet.',
+        id: 'Setiap huruf berpasangan dengan cerminnya dari ujung alfabet yang berlawanan.',
       ),
       hint: LocalizedText(
-        en: 'Positions 1, 3, 5 step forward one letter at a time -> $ans.',
-        id: 'Posisi 1, 3, 5 maju satu huruf tiap langkah -> $ans.',
+        en: 'Mirror "${seq[4]}" from the opposite end of the alphabet -> $ans.',
+        id: 'Cerminkan "${seq[4]}" dari ujung alfabet yang berlawanan -> $ans.',
       ),
       explanation: LocalizedText(
-        en: 'Forward stream ${seq[0]} -> ${seq[2]} -> $ans pairs with mirror letters.',
-        id: 'Alur maju ${seq[0]} -> ${seq[2]} -> $ans berpasangan dengan cerminnya.',
+        en: '"${seq[4]}" mirrors directly to "$ans" across the A-Z axis.',
+        id: '"${seq[4]}" bercermin langsung ke "$ans" pada sumbu A-Z.',
       ),
       canvasSpec: {
         'layout': 'sequence_row',
-        'elements': [seq[0], seq[1], seq[2], seq[3], '?'],
+        'elements': [seq[0], seq[1], seq[2], seq[3], seq[4], '?'],
       },
       options: options,
       solution: PuzzleSolution(
@@ -1780,11 +1789,12 @@ class ProceduralPuzzleGenerator {
     final cB = cShuf[1];
     final pB = pShuf[1];
 
-    // Mirror: [A, B / A, ?] -> B; Diagonal: [A, B / B, ?] -> A.
-    final ansColor = diagonal ? cA : cB;
-    final ansPattern = diagonal ? pA : pB;
-    final otherColor = diagonal ? cB : cA;
-    final otherPattern = diagonal ? pB : pA;
+    // True Mirror Row: [A, B | B, ?] -> A (X . Y | Y . X);
+    // Diagonal 2x2: [A, B / B, ?] -> A.
+    final ansColor = cA;
+    final ansPattern = pA;
+    final otherColor = cB;
+    final otherPattern = pB;
 
     final rawOptions = prng.shuffled([
       (ansColor, ansPattern),
@@ -1821,31 +1831,27 @@ class ProceduralPuzzleGenerator {
       prompt: LocalizedText(
         en: diagonal
             ? 'Complete the diagonal symmetry of the 2x2 engraving plate.'
-            : 'Complete the row symmetry of the 2x2 engraving plate.',
-        id: diagonal
-            ? 'Lengkapi simetri diagonal pada pelat ukiran 2x2.'
-            : 'Lengkapi simetri baris pada pelat ukiran 2x2.',
+            : 'Complete the mirror reflection across the center axis (X · Y | Y · ?).',
+        id: diagonal ? 'Lengkapi simetri diagonal pada pelat ukiran 2x2.' : 'Lengkapi refleksi cermin melintasi sumbu tengah (X · Y | Y · ?).',
       ),
       hint: LocalizedText(
-        en: 'Match the engraving pattern ($ansPattern) required by symmetry.',
-        id: 'Cocokkan pola ukiran ($ansPattern) sesuai simetrinya.',
+        en: 'Mirror the left pair across the vertical axis -> $ansColor / $ansPattern.',
+        id: 'Cerminkan pasangan kiri melintasi garis tengah -> $ansColor / $ansPattern.',
       ),
       explanation: LocalizedText(
         en: diagonal
             ? 'Opposite corners match: $ansColor / $ansPattern.'
-            : 'Both rows follow the same pair: $ansColor / $ansPattern.',
+            : 'Mirroring X · Y across the axis yields Y · X ($ansColor / $ansPattern).',
         id: diagonal
             ? 'Sudut berlawanan saling cocok: $ansColor / $ansPattern.'
-            : 'Kedua baris mengikuti pasangan sama: $ansColor / $ansPattern.',
+            : 'Mencerminkan X · Y melintasi sumbu tengah menghasilkan Y · X ($ansColor / $ansPattern).',
       ),
       canvasSpec: {
-        'layout': 'grid_2x2',
+        'layout': diagonal ? 'grid_2x2' : 'mirror_row',
         'elements': [
           {'color_token': cA, 'pattern': pA},
           {'color_token': cB, 'pattern': pB},
-          diagonal
-              ? {'color_token': cB, 'pattern': pB}
-              : {'color_token': cA, 'pattern': pA},
+          {'color_token': cB, 'pattern': pB},
           {'color_token': 'none', 'pattern': 'slot_missing'},
         ],
       },
@@ -1885,20 +1891,14 @@ class ProceduralPuzzleGenerator {
       'F',
       'G',
       'J',
-      'K',
       'L',
       'P',
       'Q',
       'R',
-      'S',
-      'Z',
       '2',
-      '3',
       '4',
       '5',
-      '6',
       '7',
-      '9',
       'a',
       'e',
       'g',
@@ -2968,20 +2968,14 @@ class ProceduralPuzzleGenerator {
       'F',
       'G',
       'J',
-      'K',
       'L',
       'P',
       'Q',
       'R',
-      'S',
-      'Z',
       '2',
-      '3',
       '4',
       '5',
-      '6',
       '7',
-      '9',
       'a',
       'e',
       'g',
@@ -3063,6 +3057,499 @@ class ProceduralPuzzleGenerator {
       templateId: 'tpl_typ_double_tap_odd',
       canonicalSignature: _canonicalHash(
         'tpl_typ_double_tap_odd|$exGlyph|$qGlyph',
+      ),
+      uniqueValidOptionCount: validCount,
+    );
+  }
+
+  // ── 5 Exclusive Collector's Folio Generators (The Lost Experiments) ────────
+
+  /// Folio I — The Mirror Manuscript: Chained 2-axis mirror (X then Y -> rot_180).
+  GeneratedPuzzleResult _generateFolioDoubleMirror({
+    required int seed,
+    required DifficultyTier tier,
+    required SplitMix64 prng,
+  }) {
+    const glyphs = [
+      'F',
+      'G',
+      'J',
+      'L',
+      'P',
+      'Q',
+      'R',
+      '2',
+      '4',
+      '5',
+      '7',
+      'a',
+      'e',
+      'g',
+      'q',
+      'r',
+    ];
+    final gShuf = prng.shuffled(glyphs);
+    final exGlyph = gShuf[0];
+    final qGlyph = gShuf[1];
+    // Applying mirror_x followed by mirror_y produces exact 180-deg inversion (rot_180)
+    // which is visually distinct from upright, mirror_x, and mirror_y on all 16 asymmetric glyphs.
+    const targetTf = 'rot_180';
+    final candidateTfs = prng.shuffled([
+      'upright',
+      'mirror_x',
+      'mirror_y',
+      'rot_180',
+    ]);
+    final options = <PuzzleOption>[];
+    late String expectedId;
+    for (var i = 0; i < 4; i++) {
+      final tf = candidateTfs[i];
+      final id = 'fmir_$i';
+      if (tf == targetTf) expectedId = id;
+      options.add(
+        PuzzleOption(
+          optionId: id,
+          label: LocalizedText(en: '$qGlyph ($tf)', id: '$qGlyph ($tf)'),
+          shapeToken: '${qGlyph}_$tf',
+        ),
+      );
+    }
+
+    final puzzle = PuzzleItem(
+      id: 'folio1_dmir_${seed.abs()}',
+      act: 3,
+      codexId: 'folio_01',
+      tier: tier,
+      primitive: VisualPrimitive.typography,
+      interaction: InteractionType.singleTap,
+      seed: seed,
+      prompt: const LocalizedText(
+        en: 'Mirror the glyph horizontally AND vertically (double-axis reflection).',
+        id: 'Cerminkan huruf secara horizontal DAN vertikal (refleksi dua sumbu).',
+      ),
+      hint: LocalizedText(
+        en: 'Flip "$qGlyph" left-to-right, then flip it top-to-bottom.',
+        id: 'Balik "$qGlyph" kiri-kanan, lalu balik lagi atas-bawah.',
+      ),
+      explanation: LocalizedText(
+        en: 'Reflecting "$qGlyph" across both axes inverts it completely (180 degrees).',
+        id: 'Mencerminkan "$qGlyph" pada dua sumbu membaliknya penuh secara ganda.',
+      ),
+      canvasSpec: {
+        'layout': 'mirror_law',
+        'law': 'double_mirror',
+        'elements': [
+          {'glyph': exGlyph, 'transform': 'upright'},
+          {'glyph': exGlyph, 'transform': targetTf},
+          {'glyph': qGlyph, 'transform': 'upright'},
+          {'glyph': qGlyph, 'transform': 'slot_missing'},
+        ],
+      },
+      options: options,
+      solution: PuzzleSolution(
+        expectedOptionIds: [expectedId],
+        orderSensitive: false,
+        uniqueSolutionVerified: true,
+      ),
+      accessibility: const PuzzleAccessibility(
+        nonColorDifferentiator: true,
+        minTouchDp: 48,
+      ),
+    );
+    final validCount = solver.countMatchingOptions(
+      puzzle: puzzle,
+      matchesRule: (opt) => opt.shapeToken == '${qGlyph}_$targetTf',
+    );
+    if (validCount != 1) throw StateError('Non-unique folio double-mirror');
+    return GeneratedPuzzleResult(
+      puzzle: puzzle,
+      templateId: 'tpl_folio_double_mirror',
+      canonicalSignature: _canonicalHash(
+        'tpl_folio_double_mirror|$exGlyph|$qGlyph',
+      ),
+      uniqueValidOptionCount: validCount,
+    );
+  }
+
+  /// Folio II — The Forbidden Numbers: True 3x3 Renaissance Magic Square
+  /// (every row, column, and diagonal sums to the exact same magic constant).
+  GeneratedPuzzleResult _generateFolioMagicSquare({
+    required int seed,
+    required DifficultyTier tier,
+    required SplitMix64 prng,
+  }) {
+    // Base Lo Shu magic square (magic sum = 15), rotated/reflected + scaled
+    const baseLoShu = [8, 1, 6, 3, 5, 7, 4, 9, 2];
+    final mult = 1 + prng.nextInt(3 + (tier.index ~/ 3));
+    final offset = prng.nextInt(9 + tier.index * 2);
+    final flip = prng.nextInt(2) == 1;
+    final nums = <int>[
+      for (var i = 0; i < 9; i++) offset + baseLoShu[flip ? (8 - i) : i] * mult,
+    ];
+    final magicSum = nums[0] + nums[1] + nums[2];
+    final missingIdx = prng.nextInt(9);
+    final ans = nums[missingIdx];
+
+    final distractors = <int>{};
+    for (final off in [-mult, mult, -2, 2, 3, -3, mult * 2]) {
+      final c = ans + off;
+      if (c > 0 && c != ans) distractors.add(c);
+      if (distractors.length == 3) break;
+    }
+    final values = prng.shuffled([ans, ...distractors]);
+    final options = <PuzzleOption>[];
+    late String expectedId;
+    for (var i = 0; i < values.length; i++) {
+      final v = values[i];
+      final id = 'msq_$i';
+      if (v == ans) expectedId = id;
+      options.add(
+        PuzzleOption(
+          optionId: id,
+          label: LocalizedText(en: '$v', id: '$v'),
+          shapeToken: 'num_$v',
+        ),
+      );
+    }
+
+    final grid = [
+      for (var i = 0; i < 9; i++) i == missingIdx ? '?' : '${nums[i]}',
+    ];
+    final puzzle = PuzzleItem(
+      id: 'folio2_msq_${seed.abs()}',
+      act: 3,
+      codexId: 'folio_02',
+      tier: tier,
+      primitive: VisualPrimitive.numbers,
+      interaction: InteractionType.singleTap,
+      seed: seed,
+      prompt: const LocalizedText(
+        en: 'Magic Square: every row, column, and diagonal shares the exact same sum.',
+        id: 'Persegi Ajaib: setiap baris, kolom, dan diagonal memiliki jumlah yang sama persis.',
+      ),
+      hint: LocalizedText(
+        en: 'Each line totals $magicSum. Subtract the other two entries from $magicSum.',
+        id: 'Setiap garis berjumlah $magicSum. Kurangi $magicSum dengan dua angka lainnya.',
+      ),
+      explanation: LocalizedText(
+        en: '$ans restores the magic constant of $magicSum across row, column, and diagonal.',
+        id: '$ans melengkapi konstanta ajaib $magicSum di baris, kolom, dan diagonal.',
+      ),
+      canvasSpec: {'layout': 'grid_3x3', 'elements': grid},
+      options: options,
+      solution: PuzzleSolution(
+        expectedOptionIds: [expectedId],
+        orderSensitive: false,
+        uniqueSolutionVerified: true,
+      ),
+      accessibility: const PuzzleAccessibility(
+        nonColorDifferentiator: true,
+        minTouchDp: 48,
+      ),
+    );
+    final validCount = solver.countMatchingOptions(
+      puzzle: puzzle,
+      matchesRule: (opt) => opt.label.en == '$ans',
+    );
+    if (validCount != 1) throw StateError('Non-unique magic square');
+    return GeneratedPuzzleResult(
+      puzzle: puzzle,
+      templateId: 'tpl_folio_magic_square',
+      canonicalSignature: _canonicalHash(
+        'tpl_folio_magic_square|$mult|$offset|$missingIdx',
+      ),
+      uniqueValidOptionCount: validCount,
+    );
+  }
+
+  /// Folio III — The Chamber of Paradox: Dual-Block Compound Archimedes Lever
+  /// where both arms carry multiple weights at unequal distances.
+  GeneratedPuzzleResult _generateFolioParadoxLever({
+    required int seed,
+    required DifficultyTier tier,
+    required SplitMix64 prng,
+  }) {
+    final leftArm = 2 + prng.nextInt(3); // 2..4
+    final rightArm = 1 + prng.nextInt(3); // 1..3
+    // Exact Archimedes identity: (k * rightArm) * leftArm == (k * leftArm) * rightArm
+    final k = 2 + prng.nextInt(4 + (tier.index ~/ 2));
+    final leftTotal = k * rightArm;
+    final rightTotal = k * leftArm; // always >= 4 since k >= 2 and leftArm >= 2
+    final exactTorque = leftTotal * leftArm;
+
+    final leftA = leftTotal <= 2
+        ? 1
+        : 1 + prng.nextInt(leftTotal - 1); // 1..leftTotal-1
+    final leftB = leftTotal - leftA;
+    final knownRight = 1 + prng.nextInt(rightTotal - 2); // leaves >= 2 for ans
+    final adjustedAns = rightTotal - knownRight;
+
+    final distractors = <int>{};
+    for (final off in [-2, -1, 1, 2, 3, -3, 4]) {
+      final c = adjustedAns + off;
+      if (c > 0 && c != adjustedAns) distractors.add(c);
+      if (distractors.length == 3) break;
+    }
+    final values = prng.shuffled([adjustedAns, ...distractors]);
+    final options = <PuzzleOption>[];
+    late String expectedId;
+    for (var i = 0; i < values.length; i++) {
+      final v = values[i];
+      final id = 'plv_$i';
+      if (v == adjustedAns) expectedId = id;
+      options.add(
+        PuzzleOption(
+          optionId: id,
+          label: LocalizedText(en: '$v', id: '$v'),
+          shapeToken: 'weight_$v',
+        ),
+      );
+    }
+
+    final puzzle = PuzzleItem(
+      id: 'folio3_plv_${seed.abs()}',
+      act: 3,
+      codexId: 'folio_03',
+      tier: tier,
+      primitive: VisualPrimitive.scales,
+      interaction: InteractionType.singleTap,
+      seed: seed,
+      prompt: const LocalizedText(
+        en: 'Paradox Lever: balance unequal arms carrying twin counterweights.',
+        id: 'Tuas Paradoks: seimbangkan lengan tak sama yang menahan beban ganda.',
+      ),
+      hint: LocalizedText(
+        en: 'Left torque = ($leftA + $leftB) x $leftArm = $exactTorque. Match it on arm $rightArm.',
+        id: 'Torsi kiri = ($leftA + $leftB) x $leftArm = $exactTorque. Samakan pada lengan $rightArm.',
+      ),
+      explanation: LocalizedText(
+        en: '($knownRight + $adjustedAns) x $rightArm = $exactTorque balances ($leftA + $leftB) x $leftArm.',
+        id: '($knownRight + $adjustedAns) x $rightArm = $exactTorque menyeimbangkan ($leftA + $leftB) x $leftArm.',
+      ),
+      canvasSpec: {
+        'layout': 'balance_scale',
+        'elements': [
+          {
+            'left_arm': leftArm,
+            'right_arm': rightArm,
+            'left_blocks': ['$leftA', '$leftB'],
+            'right_blocks': ['$knownRight', '?'],
+          },
+        ],
+      },
+      options: options,
+      solution: PuzzleSolution(
+        expectedOptionIds: [expectedId],
+        orderSensitive: false,
+        uniqueSolutionVerified: true,
+      ),
+      accessibility: const PuzzleAccessibility(
+        nonColorDifferentiator: true,
+        minTouchDp: 48,
+      ),
+    );
+    final validCount = solver.countMatchingOptions(
+      puzzle: puzzle,
+      matchesRule: (opt) => opt.label.en == '$adjustedAns',
+    );
+    if (validCount != 1) throw StateError('Non-unique paradox lever');
+    return GeneratedPuzzleResult(
+      puzzle: puzzle,
+      templateId: 'tpl_folio_paradox_lever',
+      canonicalSignature: _canonicalHash(
+        'tpl_folio_paradox_lever|$leftArm|$rightArm|$leftA|$leftB|$knownRight',
+      ),
+      uniqueValidOptionCount: validCount,
+    );
+  }
+
+  /// Folio IV — The Geometry of Chaos: 3x3 Geometric Raven Matrix
+  /// (each row shares a Renaissance geometric form, each column shares a golden notch angle).
+  GeneratedPuzzleResult _generateFolioGeoRaven3x3({
+    required int seed,
+    required DifficultyTier tier,
+    required SplitMix64 prng,
+  }) {
+    const shapes = [
+      'triangle',
+      'square',
+      'pentagon',
+      'hexagon',
+      'octagon',
+      'star4',
+      'star5',
+      'crescent',
+      'arch',
+      'cross',
+      'vesica',
+    ];
+    final rowShapes = prng.shuffled(shapes).take(3).toList();
+    final colAngles = prng.shuffled([0, 90, 180, 270]).take(3).toList();
+    final ansShape = rowShapes[2];
+    final ansAngle = colAngles[2];
+
+    final elements = <Map<String, dynamic>>[];
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        if (r == 2 && c == 2) {
+          elements.add({'shape': 'slot_missing', 'angle_deg': 0});
+        } else {
+          elements.add({'shape': rowShapes[r], 'angle_deg': colAngles[c]});
+        }
+      }
+    }
+
+    final rawOpts = prng.shuffled([
+      '${ansShape}_$ansAngle',
+      '${ansShape}_${colAngles[0]}',
+      '${rowShapes[0]}_$ansAngle',
+      '${rowShapes[1]}_${colAngles[1]}',
+    ]);
+    final options = <PuzzleOption>[];
+    late String expectedId;
+    for (var i = 0; i < 4; i++) {
+      final tok = rawOpts[i];
+      final id = 'grv_$i';
+      if (tok == '${ansShape}_$ansAngle') expectedId = id;
+      options.add(
+        PuzzleOption(
+          optionId: id,
+          label: LocalizedText(en: tok, id: tok),
+          shapeToken: tok,
+        ),
+      );
+    }
+
+    final puzzle = PuzzleItem(
+      id: 'folio4_grv_${seed.abs()}',
+      act: 3,
+      codexId: 'folio_04',
+      tier: tier,
+      primitive: VisualPrimitive.geometry,
+      interaction: InteractionType.singleTap,
+      seed: seed,
+      prompt: const LocalizedText(
+        en: 'Each row shares a geometric form and each column shares a notch angle. Complete the 3x3 matrix.',
+        id: 'Setiap baris berbagi bentuk geometri dan setiap kolom berbagi sudut titik emas. Lengkapi matriks 3x3.',
+      ),
+      hint: LocalizedText(
+        en: 'Combine row 3\'s form ($ansShape) with column 3\'s angle ($ansAngle deg).',
+        id: 'Padukan bentuk baris ke-3 ($ansShape) dengan sudut kolom ke-3 ($ansAngle derajat).',
+      ),
+      explanation: LocalizedText(
+        en: 'Row 3 sets $ansShape and column 3 sets the $ansAngle-degree golden notch.',
+        id: 'Baris ke-3 menentukan $ansShape dan kolom ke-3 menentukan sudut titik emas $ansAngle derajat.',
+      ),
+      canvasSpec: {'layout': 'grid_3x3', 'elements': elements},
+      options: options,
+      solution: PuzzleSolution(
+        expectedOptionIds: [expectedId],
+        orderSensitive: false,
+        uniqueSolutionVerified: true,
+      ),
+      accessibility: const PuzzleAccessibility(
+        nonColorDifferentiator: true,
+        minTouchDp: 48,
+      ),
+    );
+    final validCount = solver.countMatchingOptions(
+      puzzle: puzzle,
+      matchesRule: (opt) => opt.shapeToken == '${ansShape}_$ansAngle',
+    );
+    if (validCount != 1) throw StateError('Non-unique geo raven 3x3');
+    return GeneratedPuzzleResult(
+      puzzle: puzzle,
+      templateId: 'tpl_folio_geo_raven_3x3',
+      canonicalSignature: _canonicalHash(
+        'tpl_folio_geo_raven_3x3|${rowShapes.join(",")}|${colAngles.join(",")}',
+      ),
+      uniqueValidOptionCount: validCount,
+    );
+  }
+
+  /// Folio V — The Silent Alphabet: Florentine Caesar Cipher Law
+  /// Deduce the constant alphabetic shift +k from an example pair, then encipher the target letter.
+  GeneratedPuzzleResult _generateFolioCaesarWheel({
+    required int seed,
+    required DifficultyTier tier,
+    required SplitMix64 prng,
+  }) {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    final shift = 2 + prng.nextInt(7); // +2..+8
+    final exIdx = prng.nextInt(15);
+    final qIdx = (exIdx + 3 + prng.nextInt(7)) % 18;
+    final exFrom = alphabet[exIdx];
+    final exTo = alphabet[(exIdx + shift) % 26];
+    final qFrom = alphabet[qIdx];
+    final ans = alphabet[(qIdx + shift) % 26];
+
+    final distractors = <String>{};
+    for (final off in [-2, -1, 1, 2, 3]) {
+      final ch = alphabet[(qIdx + shift + off + 26) % 26];
+      if (ch != ans) distractors.add(ch);
+      if (distractors.length == 3) break;
+    }
+    final letters = prng.shuffled([ans, ...distractors]);
+    final options = <PuzzleOption>[];
+    late String expectedId;
+    for (var i = 0; i < 4; i++) {
+      final ch = letters[i];
+      final id = 'csr_$i';
+      if (ch == ans) expectedId = id;
+      options.add(
+        PuzzleOption(
+          optionId: id,
+          label: LocalizedText(en: ch, id: ch),
+          shapeToken: 'letter_$ch',
+        ),
+      );
+    }
+
+    final puzzle = PuzzleItem(
+      id: 'folio5_csr_${seed.abs()}',
+      act: 3,
+      codexId: 'folio_05',
+      tier: tier,
+      primitive: VisualPrimitive.letters,
+      interaction: InteractionType.singleTap,
+      seed: seed,
+      prompt: const LocalizedText(
+        en: 'Deduce the Florentine cipher shift from the first pair, then encode the final letter.',
+        id: 'Temukan kunci geser sandi Firenze dari pasangan pertama, lalu sandikan huruf terakhir.',
+      ),
+      hint: LocalizedText(
+        en: '$exFrom shifts +$shift steps to $exTo. Shift $qFrom by +$shift -> $ans.',
+        id: '$exFrom bergeser +$shift langkah ke $exTo. Geser $qFrom sejauh +$shift -> $ans.',
+      ),
+      explanation: LocalizedText(
+        en: 'Applying the same +$shift Caesar shift turns $qFrom into $ans.',
+        id: 'Menerapkan pergeseran sandi +$shift yang sama mengubah $qFrom menjadi $ans.',
+      ),
+      canvasSpec: {
+        'layout': 'sequence_row',
+        'elements': ['$exFrom -> $exTo', '$qFrom -> ?'],
+      },
+      options: options,
+      solution: PuzzleSolution(
+        expectedOptionIds: [expectedId],
+        orderSensitive: false,
+        uniqueSolutionVerified: true,
+      ),
+      accessibility: const PuzzleAccessibility(
+        nonColorDifferentiator: true,
+        minTouchDp: 48,
+      ),
+    );
+    final validCount = solver.countMatchingOptions(
+      puzzle: puzzle,
+      matchesRule: (opt) => opt.label.en == ans,
+    );
+    if (validCount != 1) throw StateError('Non-unique caesar cipher');
+    return GeneratedPuzzleResult(
+      puzzle: puzzle,
+      templateId: 'tpl_folio_caesar_wheel',
+      canonicalSignature: _canonicalHash(
+        'tpl_folio_caesar_wheel|$exFrom|$qFrom|$shift',
       ),
       uniqueValidOptionCount: validCount,
     );

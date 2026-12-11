@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
+import '../../l10n/app_localizations.dart';
 
 enum LegalDocType {
   privacyPolicy,
@@ -67,6 +69,7 @@ class _LegalDocumentScreenState extends ConsumerState<LegalDocumentScreen> {
     return Scaffold(
       body: ParchmentBackdrop(
         mode: settings.themeMode,
+        enableParticles: false,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(26, 18, 26, 20),
@@ -77,9 +80,9 @@ class _LegalDocumentScreenState extends ConsumerState<LegalDocumentScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        isId ? '<- Kembali' : '<- Back',
+                        '<- ${AppLocalizations.of(context)!.actionBack}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/assets/dvs_assets.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
+import '../../l10n/app_localizations.dart';
 import 'my_mind_screen.dart';
 
 class _ManuscriptFragment {
@@ -199,6 +200,7 @@ class LostManuscriptScreen extends ConsumerWidget {
     return Scaffold(
       body: ParchmentBackdrop(
         mode: settings.themeMode,
+        enableParticles: false,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
@@ -209,9 +211,9 @@ class LostManuscriptScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TouchLink(
-                      onTap: () => context.pop(),
+                      onTap: () => context.safePop(),
                       child: Text(
-                        isId ? '<- Arsip' : '<- Archive',
+                        '<- ${AppLocalizations.of(context)!.navArchive}',
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
                           fontStyle: FontStyle.italic,

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -30,9 +29,8 @@ class _FtueScreenState extends ConsumerState<FtueScreen>
   Future<void> _tapMiniOption(int sides) async {
     if (_miniSolved || _entering) return;
     final audio = ref.read(audioControllerProvider);
-    final settings = ref.read(appSettingsProvider);
     if (sides == 6) {
-      if (settings.hapticsEnabled) HapticFeedback.mediumImpact();
+      unawaited(audio.vibrate(DvsHapticPattern.correct));
       unawaited(audio.playSfx('sfx_correct.wav'));
       setState(() {
         _miniSolved = true;
@@ -41,7 +39,7 @@ class _FtueScreenState extends ConsumerState<FtueScreen>
       await Future<void>.delayed(const Duration(milliseconds: 680));
       if (mounted) await _enterAtelier();
     } else {
-      if (settings.hapticsEnabled) HapticFeedback.lightImpact();
+      unawaited(audio.vibrate(DvsHapticPattern.wrong));
       unawaited(audio.playSfx('sfx_wrong.wav'));
       setState(() => _miniWrong = true);
     }
@@ -65,6 +63,9 @@ class _FtueScreenState extends ConsumerState<FtueScreen>
   Future<void> _enterAtelier() async {
     if (_entering) return;
     _entering = true;
+    unawaited(
+      ref.read(audioControllerProvider).vibrate(DvsHapticPattern.sealClick),
+    );
     unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
     unawaited(ref.read(audioControllerProvider).playBgm(BgmMood.atelier));
     await ref.read(appSettingsProvider.notifier).completeFtue();

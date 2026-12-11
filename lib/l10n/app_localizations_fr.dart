@@ -123,4 +123,181 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ascendPath => 'Ascension I -> XXI';
+
+  @override
+  String get actionBack => 'Retour';
+
+  @override
+  String get actionCancel => 'Annuler';
+
+  @override
+  String get actionContinue => 'Continuer';
+
+  @override
+  String get actionStart => 'Commencer';
+
+  @override
+  String get actionPlay => 'Jouer';
+
+  @override
+  String get actionReset => 'Réinitialiser';
+
+  @override
+  String get actionRead => 'Lire';
+
+  @override
+  String get actionOpen => 'Ouvrir';
+
+  @override
+  String get labelOn => 'Activé';
+
+  @override
+  String get labelOff => 'Désactivé';
+
+  @override
+  String get navAtelier => 'Atelier';
+
+  @override
+  String get navArchive => 'Archives';
+
+  @override
+  String get navSanctuary => 'Sanctuaire';
+
+  @override
+  String get navCompendium => 'Compendium';
+
+  @override
+  String get navStudio => 'Studio';
+
+  @override
+  String get navPatronage => 'Mécénat';
+
+  @override
+  String get settingsAmbient => 'Chambre Acoustique';
+
+  @override
+  String get settingsTheme => 'Thème Papier & Encre';
+
+  @override
+  String get settingsPrivacy => 'Politique de Confidentialité';
+
+  @override
+  String get settingsTerms => 'Conditions d\'Utilisation';
+
+  @override
+  String get settingsSupport => 'Aide & FAQ';
+
+  @override
+  String get settingsAbout => 'À Propos & Crédits';
+
+  @override
+  String get settingsConsent => 'Publicité & Confidentialité';
+
+  @override
+  String get settingsResetProgress => 'Réinitialiser la Progression';
+
+  @override
+  String get mindUndiscovered => 'Esprit Inexploré';
+
+  @override
+  String get mindAwakening => 'Esprit en Éveil';
+
+  @override
+  String get mindHarmonized => 'Esprit Harmonisé';
+
+  @override
+  String get mindAwakeningSilence => 'Éveil en Silence';
+
+  @override
+  String get mindPortraitLink => 'Portrait Mental Personnel';
+
+  @override
+  String get mindTwentyFour => '24 Esprits';
+
+  @override
+  String get atelierTwentyFourThemes => '24 Thèmes';
+
+  @override
+  String get chronicleAct1 => 'Acte I · L\'Éveil';
+
+  @override
+  String get chronicleAct2 => 'Acte II · Les Lumières';
+
+  @override
+  String get chronicleAct3 => 'Acte III · La Transcendance';
+
+  @override
+  String get chronicleLocked => 'Verrouillé';
+
+  @override
+  String get chronicleUnlocked => 'Déverrouillé';
+
+  @override
+  String get infinitumZen => 'Mode Zen';
+
+  @override
+  String get infinitumEndless => 'Mode Sans Fin';
+
+  @override
+  String get infinitumMadness => 'Vertige Mental';
+
+  @override
+  String get infinitumTrials => 'Épreuves de Maîtrise';
+
+  @override
+  String get infinitumChallengeCode => 'Code de Défi';
+
+  @override
+  String get infinitumDuel => 'Duel à Deux';
+
+  @override
+  String get playerHint => 'Indice';
+
+  @override
+  String get playerSkip => 'Passer';
+
+  @override
+  String get playerTryAgain => 'Observez de nouveau avec calme.';
+
+  @override
+  String get playerTapConfirm => 'Touchez une seconde fois pour sceller.';
+
+  @override
+  String get playerSelectPair => 'Choisissez deux pièces assorties.';
+
+  @override
+  String get almanacDailySun => 'Soleil du Jour';
+
+  @override
+  String get almanacWeeklyStudy => 'Grande Étude Hebdomadaire';
+
+  @override
+  String get almanacStreakShield => 'Bouclier de Série';
+
+  @override
+  String get ftueEnterAtelier => 'Entrer dans l\'Atelier';
+
+  @override
+  String get ftueWelcome => 'Bienvenue dans l\'Atelier';
+
+  @override
+  String get duelTitle => 'Duel à Deux';
+
+  @override
+  String get duelPlayer1 => 'Érudit I';
+
+  @override
+  String get duelPlayer2 => 'Érudit II';
+
+  @override
+  String get duelDraw => 'Égalité d\'Esprits';
+
+  @override
+  String get challengeTitle => 'Code de Défi';
+
+  @override
+  String get challengeGenerate => 'Forger un Code';
+
+  @override
+  String get challengePlay => 'Ouvrir l\'Étude';
 }

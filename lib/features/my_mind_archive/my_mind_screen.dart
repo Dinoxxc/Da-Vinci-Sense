@@ -13,10 +13,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/assets/dvs_assets.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/monetization/store_catalog.dart';
+import '../../core/router/app_router.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
+import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 
@@ -134,6 +136,7 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
     final packAsync = ref.watch(packRepositoryProvider);
     final sealsAsync = ref.watch(grantedSealsProvider);
     final grantedSeals = sealsAsync.value ?? const <String>{};
+    final l10n = AppLocalizations.of(context)!;
     final isId = settings.localeCode == 'id';
 
     final dto = mindAsync.value;
@@ -144,11 +147,11 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
     final identityTitle = meta != null
         ? meta.title.resolve(settings.localeCode)
         : (dto?.readiness == ReadinessState.unknown
-              ? (isId ? 'Pikiran Belum Terungkap' : 'Undiscovered Mind')
-              : (isId ? 'Dalam Kebangkitan' : 'Awakening Mind'));
+              ? l10n.mindUndiscovered
+              : l10n.mindAwakening);
     final readinessLabel = dto?.readiness == ReadinessState.revealed
-        ? (isId ? 'IDENTITAS SELARAS' : 'HARMONIZED MIND')
-        : (isId ? 'BANGKIT DALAM HENING' : 'AWAKENING IN SILENCE');
+        ? l10n.mindHarmonized.toUpperCase()
+        : l10n.mindAwakeningSilence.toUpperCase();
     final dossier = ref.watch(mindDossierProvider).value;
     final epigraph = _epigraphForDimension(
       meta?.dimension,
@@ -193,9 +196,9 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           TouchLink(
-                            onTap: () => context.pop(),
+                            onTap: () => context.safePop(),
                             child: Text(
-                              '<- Atelier',
+                              '<- ${l10n.navAtelier}',
                               style: TextStyle(
                                 fontFamily: 'CormorantGaramond',
                                 fontStyle: FontStyle.italic,
@@ -315,7 +318,7 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                                 () => _overlay = _MindOverlay.keepsake,
                               ),
                               child: Text(
-                                isId ? 'Bagikan' : 'Share',
+                                l10n.actionShare,
                                 style: TextStyle(
                                   fontFamily: 'CormorantGaramond',
                                   fontStyle: FontStyle.italic,
@@ -335,9 +338,7 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                                 () => _overlay = _MindOverlay.portrait,
                               ),
                               child: Text(
-                                isId
-                                    ? 'Potret Pikiran Personal ->'
-                                    : 'Personal Mind Portrait ->',
+                                '${l10n.mindPortraitLink} ->',
                                 style: TextStyle(
                                   fontFamily: 'CormorantGaramond',
                                   fontStyle: FontStyle.italic,
@@ -368,12 +369,12 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'ARCHIVE',
+                                  l10n.navArchive.toUpperCase(),
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(fontSize: 8.5),
                                 ),
                                 Text(
-                                  isId ? 'Segel & Folio' : 'Seals & Folio',
+                                  l10n.sealsAndFolios,
                                   style: TextStyle(
                                     fontFamily: 'CormorantGaramond',
                                     fontStyle: FontStyle.italic,
@@ -390,12 +391,12 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
-                                  'COMPENDIUM',
+                                  l10n.navCompendium.toUpperCase(),
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(fontSize: 8.5),
                                 ),
                                 Text(
-                                  isId ? '24 Pikiran' : '24 Minds',
+                                  l10n.mindTwentyFour,
                                   style: TextStyle(
                                     fontFamily: 'CormorantGaramond',
                                     fontStyle: FontStyle.italic,
@@ -413,12 +414,12 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  'STUDIO',
+                                  l10n.navStudio.toUpperCase(),
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(fontSize: 8.5),
                                 ),
                                 Text(
-                                  isId ? '24 Tema' : '24 Themes',
+                                  l10n.atelierTwentyFourThemes,
                                   style: TextStyle(
                                     fontFamily: 'CormorantGaramond',
                                     fontStyle: FontStyle.italic,
@@ -450,6 +451,7 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                     palette: p,
                     isIndonesian: isId,
                     folio: _collectorFolios[_selectedFolioIndex],
+                    isOwned: settings.ownsFolio(_selectedFolioIndex),
                     onPreviewStudy: () async {
                       final repo = await ref.read(
                         packRepositoryProvider.future,
@@ -458,12 +460,16 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                         engine: ref.read(senseEngineProvider),
                         db: ref.read(databaseProvider),
                         repo: repo,
+                        installSalt: ref.read(appSettingsProvider).installSalt,
                       );
-                      final payload = loader.loadNextInfinitum(
-                        mode:
-                            'folio_preview_${_collectorFolios[_selectedFolioIndex].roman}',
-                        episodeCounter: 1 + _selectedFolioIndex,
-                        tier: DifficultyTier.t3,
+                      final payload = loader.loadCollectorFolioStudy(
+                        folioIndex: _selectedFolioIndex,
+                        episodeCounter: 1,
+                      );
+                      unawaited(
+                        ref
+                            .read(audioControllerProvider)
+                            .vibrate(DvsHapticPattern.sealClick),
                       );
                       unawaited(
                         ref
@@ -481,8 +487,11 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                         );
                       }
                     },
-                    onUnlockFolio: () =>
-                        setState(() => _overlay = _MindOverlay.archive),
+                    onUnlockFolio: () async {
+                      await ref
+                          .read(appSettingsProvider.notifier)
+                          .unlockFolio(_selectedFolioIndex);
+                    },
                     onBackToArchive: () =>
                         setState(() => _overlay = _MindOverlay.archive),
                   ),
@@ -492,6 +501,9 @@ class _MyMindScreenState extends ConsumerState<MyMindScreen>
                     isIndonesian: isId,
                     personalityId: dto?.personalityId,
                     identityTitle: identityTitle,
+                    orientationLabel: (dto?.orientationKey ?? 'analytical')
+                        .toUpperCase(),
+                    dimensionRadii: dossier?.dimensionRadii,
                     epigraph: epigraph,
                     tendencies: tendencies,
                     waxFrameOwned:
@@ -1573,6 +1585,7 @@ class _FolioPreviewOverlay extends StatelessWidget {
   final DvsPalette palette;
   final bool isIndonesian;
   final _CollectorFolioSpec folio;
+  final bool isOwned;
   final VoidCallback onPreviewStudy;
   final VoidCallback onUnlockFolio;
   final VoidCallback onBackToArchive;
@@ -1581,6 +1594,7 @@ class _FolioPreviewOverlay extends StatelessWidget {
     required this.palette,
     required this.isIndonesian,
     required this.folio,
+    required this.isOwned,
     required this.onPreviewStudy,
     required this.onUnlockFolio,
     required this.onBackToArchive,
@@ -1608,12 +1622,63 @@ class _FolioPreviewOverlay extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${folio.studies} Studies · 5 Free',
+              isOwned
+                  ? (isIndonesian
+                        ? '${folio.studies} Studi · Dimiliki Penuh'
+                        : '${folio.studies} Studies · Full Volume Owned')
+                  : '${folio.studies} Studies · 5 Free',
               style: TextStyle(
                 fontFamily: 'CormorantGaramond',
                 fontStyle: FontStyle.italic,
                 fontSize: 15,
                 color: palette.inkSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: palette.bgSurface.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: palette.borderHairline.withValues(alpha: 0.75),
+                  width: 0.8,
+                ),
+              ),
+              child: Text(
+                switch (folio.variant) {
+                  0 =>
+                    isIndonesian
+                        ? 'Mekanik Eksklusif: Refleksi Cermin Dua Sumbu (X + Y)'
+                        : 'Exclusive Mechanic: Double-Axis Mirror Reflection (X + Y)',
+                  1 =>
+                    isIndonesian
+                        ? 'Mekanik Eksklusif: Persegi Ajaib 3x3 (Magic Square)'
+                        : 'Exclusive Mechanic: Renaissance 3x3 Magic Square',
+                  2 =>
+                    isIndonesian
+                        ? 'Mekanik Eksklusif: Tuas Paradoks Beban Ganda'
+                        : 'Exclusive Mechanic: Dual-Block Paradox Lever',
+                  3 =>
+                    isIndonesian
+                        ? 'Mekanik Eksklusif: Matriks Geometri Raven 3x3'
+                        : 'Exclusive Mechanic: 3x3 Geometric Raven Matrix',
+                  4 =>
+                    isIndonesian
+                        ? 'Mekanik Eksklusif: Sandi Geser Firenze (Caesar Cipher)'
+                        : 'Exclusive Mechanic: Florentine Caesar Cipher Law',
+                  _ =>
+                    isIndonesian
+                        ? 'Mekanik Eksklusif: Sintesis Puncak 5 Hukum Folio (T8-T10)'
+                        : 'Exclusive Mechanic: Master Synthesis of All 5 Folio Laws (T8-T10)',
+                },
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'CormorantGaramond',
+                  fontStyle: FontStyle.italic,
+                  fontSize: 13.5,
+                  color: palette.inkPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 18),
@@ -1622,7 +1687,9 @@ class _FolioPreviewOverlay extends StatelessWidget {
               size: 64,
               onTap: onPreviewStudy,
               child: Text(
-                isIndonesian ? 'Pratinjau' : 'Preview',
+                isOwned
+                    ? (isIndonesian ? 'Kajian' : 'Study')
+                    : (isIndonesian ? 'Pratinjau' : 'Preview'),
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
                   fontStyle: FontStyle.italic,
@@ -1633,20 +1700,21 @@ class _FolioPreviewOverlay extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            TouchLink(
-              onTap: onUnlockFolio,
-              child: Text(
-                isIndonesian
-                    ? 'Buka Folio Penuh · ${StoreCatalog.priceOf(folio.studies >= 125 ? StoreCatalog.skuFolioMaster : StoreCatalog.skuFolioStandard, isIndonesian: true)}'
-                    : 'Unlock Full Folio · ${StoreCatalog.priceOf(folio.studies >= 125 ? StoreCatalog.skuFolioMaster : StoreCatalog.skuFolioStandard, isIndonesian: false)}',
-                style: TextStyle(
-                  fontFamily: 'CormorantGaramond',
-                  fontStyle: FontStyle.italic,
-                  fontSize: 15.5,
-                  color: palette.accentSecondary,
+            if (!isOwned)
+              TouchLink(
+                onTap: onUnlockFolio,
+                child: Text(
+                  isIndonesian
+                      ? 'Buka Folio Penuh · ${StoreCatalog.priceOf(folio.studies >= 125 ? StoreCatalog.skuFolioMaster : StoreCatalog.skuFolioStandard, isIndonesian: true)}'
+                      : 'Unlock Full Folio · ${StoreCatalog.priceOf(folio.studies >= 125 ? StoreCatalog.skuFolioMaster : StoreCatalog.skuFolioStandard, isIndonesian: false)}',
+                  style: TextStyle(
+                    fontFamily: 'CormorantGaramond',
+                    fontStyle: FontStyle.italic,
+                    fontSize: 15.5,
+                    color: palette.accentSecondary,
+                  ),
                 ),
               ),
-            ),
             TouchLink(
               onTap: onBackToArchive,
               child: Text(
@@ -1671,6 +1739,8 @@ class _KeepsakeOverlay extends StatefulWidget {
   final bool isIndonesian;
   final String? personalityId;
   final String identityTitle;
+  final String orientationLabel;
+  final List<double>? dimensionRadii;
   final String epigraph;
   final String tendencies;
   final bool waxFrameOwned;
@@ -1686,6 +1756,8 @@ class _KeepsakeOverlay extends StatefulWidget {
     required this.isIndonesian,
     required this.personalityId,
     required this.identityTitle,
+    required this.orientationLabel,
+    this.dimensionRadii,
     required this.epigraph,
     required this.tendencies,
     required this.waxFrameOwned,
@@ -1719,8 +1791,9 @@ class _KeepsakeOverlayState extends State<_KeepsakeOverlay> {
         debugPrint('[Keepsake] RenderRepaintBoundary is null');
         return;
       }
-      final image = await boundary.toImage(pixelRatio: 2.5);
+      final image = await boundary.toImage(pixelRatio: 3.0);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
       if (byteData == null) return;
       final bytes = byteData.buffer.asUint8List();
       final ts = DateTime.now().millisecondsSinceEpoch;
@@ -1807,182 +1880,339 @@ class _KeepsakeOverlayState extends State<_KeepsakeOverlay> {
               RepaintBoundary(
                 key: _plateKey,
                 child: SizedBox(
-                  width: 264,
+                  width: 300,
                   child: AspectRatio(
-                    aspectRatio: 4 / 5,
+                    aspectRatio: 4 / 5.35,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(8),
                         gradient: RadialGradient(
-                          center: const Alignment(0, -0.2),
-                          radius: 1.0,
-                          colors: [palette.bgCanvas, palette.bgSurface],
+                          center: const Alignment(0, -0.15),
+                          radius: 1.05,
+                          colors: [
+                            Color.lerp(
+                                  palette.bgCanvas,
+                                  palette.accentSecondary,
+                                  0.09,
+                                ) ??
+                                palette.bgCanvas,
+                            palette.bgCanvas,
+                            palette.bgSurface,
+                          ],
+                          stops: const [0.0, 0.56, 1.0],
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.28),
                             blurRadius: 24,
-                            offset: const Offset(0, 12),
+                            offset: const Offset(0, 10),
                           ),
                         ],
                       ),
                       child: Stack(
                         children: [
+                          // Centered Vitruvian astrolabe watermark
                           Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.all(6),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(2),
-                                  border: Border.all(
-                                    color: frameColor,
-                                    width: frameWidth,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 16,
-                            bottom: 16,
-                            child: Container(
-                              width: 26,
-                              height: 26,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _waxColor(widget.activeWaxSeal),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.45),
-                                  width: 1.0,
-                                ),
-                              ),
-                              child: Text(
-                                'DV',
-                                style: TextStyle(
-                                  fontFamily: 'CormorantGaramond',
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 9,
-                                  color: Colors.white.withValues(alpha: 0.92),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.all(11),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: palette.borderHairline.withValues(
-                                      alpha: 0.55,
+                            child: IgnorePointer(
+                              child: Center(
+                                child: Opacity(
+                                  opacity: 0.065,
+                                  child: SvgPicture.asset(
+                                    'assets/branding/hero_sacred_geometry.svg',
+                                    width: 224,
+                                    height: 224,
+                                    colorFilter: ColorFilter.mode(
+                                      palette.accentSecondary,
+                                      BlendMode.srcIn,
                                     ),
-                                    width: 0.6,
                                   ),
                                 ),
+                              ),
+                            ),
+                          ),
+                          // Precision mathematically symmetric double frame + 4 corner ornaments
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _KeepsakeFramePainter(
+                                outerColor: frameColor,
+                                innerColor: palette.borderHairline.withValues(
+                                  alpha: 0.72,
+                                ),
+                                outerWidth: frameWidth,
                               ),
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+                            padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
                                   'GEOMETRIA MENTIS',
+                                  textAlign: TextAlign.center,
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(
                                         fontSize: 8.5,
-                                        letterSpacing: 2.2,
+                                        letterSpacing: 2.6,
                                       ),
                                 ),
+                                const SizedBox(height: 5),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: frameColor.withValues(alpha: 0.50),
+                                      width: 0.75,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    widget.orientationLabel,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          fontSize: 7.5,
+                                          letterSpacing: 2.0,
+                                          color: palette.inkSecondary,
+                                        ),
+                                  ),
+                                ),
+                                const Spacer(flex: 2),
                                 SizedBox(
-                                  width: 112,
-                                  height: 112,
+                                  width: 118,
+                                  height: 118,
                                   child: Stack(
                                     alignment: Alignment.center,
                                     children: [
                                       CustomPaint(
-                                        size: const Size(112, 112),
-                                        painter: _ConstellationOctagonPainter(
+                                        size: const Size(118, 118),
+                                        painter: _KeepsakeConstellationPainter(
                                           inkColor: palette.inkPrimary,
                                           goldColor: palette.accentSecondary,
+                                          radii: widget.dimensionRadii,
                                         ),
                                       ),
-                                      SvgPicture.asset(
-                                        DvsAssets.mindPersonalityAsset(
-                                          widget.personalityId,
+                                      Container(
+                                        width: 56,
+                                        height: 56,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: palette.bgCanvas.withValues(
+                                            alpha: 0.90,
+                                          ),
+                                          border: Border.all(
+                                            color: frameColor.withValues(
+                                              alpha: 0.75,
+                                            ),
+                                            width: 0.95,
+                                          ),
                                         ),
-                                        width: 40,
-                                        height: 40,
-                                        colorFilter: ColorFilter.mode(
-                                          palette.inkPrimary,
-                                          BlendMode.srcIn,
+                                        child: SvgPicture.asset(
+                                          DvsAssets.mindPersonalityAsset(
+                                            widget.personalityId,
+                                          ),
+                                          width: 34,
+                                          height: 34,
+                                          colorFilter: ColorFilter.mode(
+                                            palette.inkPrimary,
+                                            BlendMode.srcIn,
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Column(
-                                  children: [
-                                    Text(
-                                      widget.identityTitle,
-                                      textAlign: TextAlign.center,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineMedium
-                                          ?.copyWith(fontSize: 26),
+                                const Spacer(flex: 2),
+                                Text(
+                                  widget.identityTitle,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                        fontSize: 25,
+                                        letterSpacing: -0.2,
+                                      ),
+                                ),
+                                const SizedBox(height: 6),
+                                SvgPicture.asset(
+                                  'assets/ui/ornament_editorial_divider.svg',
+                                  width: 92,
+                                  colorFilter: ColorFilter.mode(
+                                    frameColor.withValues(alpha: 0.85),
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                  ),
+                                  child: Text(
+                                    widget.epigraph,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: 'CormorantGaramond',
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 12.2,
+                                      height: 1.28,
+                                      color: palette.inkPrimary,
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      widget.epigraph,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: 'CormorantGaramond',
-                                        fontStyle: FontStyle.italic,
-                                        fontSize: 12.5,
-                                        color: palette.inkPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 5,
+                                  runSpacing: 4,
+                                  alignment: WrapAlignment.center,
+                                  children: [
+                                    for (final pill
+                                        in widget.tendencies
+                                            .split('·')
+                                            .map((s) => s.trim())
+                                            .where((s) => s.isNotEmpty)
+                                            .take(3))
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: palette.bgSurface.withValues(
+                                            alpha: 0.78,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                          border: Border.all(
+                                            color: palette.borderHairline
+                                                .withValues(alpha: 0.78),
+                                            width: 0.65,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          pill,
+                                          style: TextStyle(
+                                            fontFamily: 'CormorantGaramond',
+                                            fontStyle: FontStyle.italic,
+                                            fontSize: 10,
+                                            color: palette.inkPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const Spacer(flex: 2),
+                                // Centered Wax Seal flanking symmetrical hairline rules
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        height: 0.7,
+                                        color: palette.borderHairline
+                                            .withValues(alpha: 0.70),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Container(
+                                      width: 30,
+                                      height: 30,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: RadialGradient(
+                                          center: const Alignment(-0.3, -0.35),
+                                          colors: [
+                                            Color.lerp(
+                                                  _waxColor(
+                                                    widget.activeWaxSeal,
+                                                  ),
+                                                  Colors.white,
+                                                  0.22,
+                                                ) ??
+                                                _waxColor(widget.activeWaxSeal),
+                                            _waxColor(widget.activeWaxSeal),
+                                            Color.lerp(
+                                                  _waxColor(
+                                                    widget.activeWaxSeal,
+                                                  ),
+                                                  Colors.black,
+                                                  0.28,
+                                                ) ??
+                                                _waxColor(widget.activeWaxSeal),
+                                          ],
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.38,
+                                          ),
+                                          width: 1.0,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.24,
+                                            ),
+                                            blurRadius: 5,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Container(
+                                        width: 21,
+                                        height: 21,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.35,
+                                            ),
+                                            width: 0.65,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'DV',
+                                          style: TextStyle(
+                                            fontFamily: 'CormorantGaramond',
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 8.5,
+                                            letterSpacing: 0.4,
+                                            color: Colors.white.withValues(
+                                              alpha: 0.94,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Container(
+                                        height: 0.7,
+                                        color: palette.borderHairline
+                                            .withValues(alpha: 0.70),
                                       ),
                                     ),
                                   ],
                                 ),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.only(top: 8),
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      top: BorderSide(
-                                        color: palette.borderHairline
-                                            .withValues(alpha: 0.55),
-                                        width: 0.6,
+                                const SizedBox(height: 6),
+                                Text(
+                                  'DA VINCI SENSE · VERSA MORPH',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        fontSize: 7.2,
+                                        letterSpacing: 2.0,
                                       ),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        widget.tendencies,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontFamily: 'CormorantGaramond',
-                                          fontStyle: FontStyle.italic,
-                                          fontSize: 11,
-                                          color: palette.inkSecondary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        'DA VINCI SENSE · OBSERVE. THINK. DISCOVER.',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(
-                                              fontSize: 7.5,
-                                              letterSpacing: 1.6,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
                                 ),
                               ],
                             ),
@@ -2898,5 +3128,153 @@ class _AtelierThemesOverlay extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Renders a rich qualitative 8-dimension star constellation polygon for the Keepsake share card
+/// (purely artistic/visual silhouette — zero numeric scores per AGENTS.md §3.3).
+class _KeepsakeConstellationPainter extends CustomPainter {
+  final Color inkColor;
+  final Color goldColor;
+  final List<double>? radii;
+
+  const _KeepsakeConstellationPainter({
+    required this.inkColor,
+    required this.goldColor,
+    this.radii,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final maxR = size.width * 0.46;
+
+    final ringPaint = Paint()
+      ..color = inkColor.withValues(alpha: 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7;
+    canvas.drawCircle(c, maxR, ringPaint);
+    canvas.drawCircle(c, maxR * 0.68, ringPaint);
+
+    final spokePaint = Paint()
+      ..color = inkColor.withValues(alpha: 0.12)
+      ..strokeWidth = 0.6;
+    final normRadii = (radii != null && radii!.length == 8)
+        ? radii!
+        : const [0.76, 0.64, 0.82, 0.70, 0.68, 0.80, 0.66, 0.78];
+
+    final poly = Path();
+    final points = <Offset>[];
+    for (var i = 0; i < 8; i++) {
+      final a = (2 * math.pi * i / 8) - (math.pi / 2);
+      canvas.drawLine(
+        c,
+        Offset(c.dx + maxR * math.cos(a), c.dy + maxR * math.sin(a)),
+        spokePaint,
+      );
+      final r = maxR * normRadii[i].clamp(0.45, 0.96);
+      final pt = Offset(c.dx + r * math.cos(a), c.dy + r * math.sin(a));
+      points.add(pt);
+      if (i == 0) {
+        poly.moveTo(pt.dx, pt.dy);
+      } else {
+        poly.lineTo(pt.dx, pt.dy);
+      }
+    }
+    poly.close();
+
+    canvas.drawPath(
+      poly,
+      Paint()
+        ..color = goldColor.withValues(alpha: 0.18)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawPath(
+      poly,
+      Paint()
+        ..color = goldColor.withValues(alpha: 0.82)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.25,
+    );
+
+    final starPaint = Paint()..color = goldColor;
+    for (final pt in points) {
+      canvas.drawCircle(pt, 2.3, starPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _KeepsakeConstellationPainter oldDelegate) {
+    return oldDelegate.inkColor != inkColor ||
+        oldDelegate.goldColor != goldColor ||
+        oldDelegate.radii != radii;
+  }
+}
+
+/// Draws a mathematically symmetric Florentine Ex-Libris double frame
+/// with notched corner brackets and corner diamonds on all 4 corners.
+class _KeepsakeFramePainter extends CustomPainter {
+  final Color outerColor;
+  final Color innerColor;
+  final double outerWidth;
+
+  const _KeepsakeFramePainter({
+    required this.outerColor,
+    required this.innerColor,
+    required this.outerWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outerPaint = Paint()
+      ..color = outerColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = outerWidth;
+    final innerPaint = Paint()
+      ..color = innerColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.75;
+    final accentFill = Paint()
+      ..color = outerColor
+      ..style = PaintingStyle.fill;
+
+    // Outer & inner concentric frames
+    final outerRect = Rect.fromLTWH(8, 8, size.width - 16, size.height - 16);
+    final innerRect = Rect.fromLTWH(13, 13, size.width - 26, size.height - 26);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(outerRect, const Radius.circular(3)),
+      outerPaint,
+    );
+    canvas.drawRect(innerRect, innerPaint);
+
+    // Symmetric L-brackets & micro-diamonds on all 4 corners
+    const arm = 12.0;
+    const inset = 17.0;
+    const d = 2.6;
+    final corners = [
+      (Offset(inset, inset), 1.0, 1.0),
+      (Offset(size.width - inset, inset), -1.0, 1.0),
+      (Offset(size.width - inset, size.height - inset), -1.0, -1.0),
+      (Offset(inset, size.height - inset), 1.0, -1.0),
+    ];
+    for (final (origin, sx, sy) in corners) {
+      canvas.drawLine(origin, origin + Offset(arm * sx, 0), outerPaint);
+      canvas.drawLine(origin, origin + Offset(0, arm * sy), outerPaint);
+      // Small diamond jewel at corner
+      final diamond = Path()
+        ..moveTo(origin.dx, origin.dy - d)
+        ..lineTo(origin.dx + d, origin.dy)
+        ..lineTo(origin.dx, origin.dy + d)
+        ..lineTo(origin.dx - d, origin.dy)
+        ..close();
+      canvas.drawPath(diamond, accentFill);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _KeepsakeFramePainter oldDelegate) {
+    return oldDelegate.outerColor != outerColor ||
+        oldDelegate.innerColor != innerColor ||
+        oldDelegate.outerWidth != outerWidth;
   }
 }

@@ -122,4 +122,181 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ascendPath => '階梯 I -> XXI';
+
+  @override
+  String get actionBack => '戻る';
+
+  @override
+  String get actionCancel => 'キャンセル';
+
+  @override
+  String get actionContinue => '続ける';
+
+  @override
+  String get actionStart => '始める';
+
+  @override
+  String get actionPlay => 'プレイ';
+
+  @override
+  String get actionReset => '初期化';
+
+  @override
+  String get actionRead => '読む';
+
+  @override
+  String get actionOpen => '開く';
+
+  @override
+  String get labelOn => 'オン';
+
+  @override
+  String get labelOff => 'オフ';
+
+  @override
+  String get navAtelier => 'アトリエ';
+
+  @override
+  String get navArchive => '書庫';
+
+  @override
+  String get navSanctuary => '思索の聖域';
+
+  @override
+  String get navCompendium => '図録';
+
+  @override
+  String get navStudio => '工房';
+
+  @override
+  String get navPatronage => '支援';
+
+  @override
+  String get settingsAmbient => '環境音';
+
+  @override
+  String get settingsTheme => '紙とインクのテーマ';
+
+  @override
+  String get settingsPrivacy => 'プライバシーポリシー';
+
+  @override
+  String get settingsTerms => '利用規約';
+
+  @override
+  String get settingsSupport => 'サポートとFAQ';
+
+  @override
+  String get settingsAbout => 'このアプリについて';
+
+  @override
+  String get settingsConsent => '広告とプライバシー設定';
+
+  @override
+  String get settingsResetProgress => '進行をリセット';
+
+  @override
+  String get mindUndiscovered => '未開の知性';
+
+  @override
+  String get mindAwakening => '目覚めゆく知性';
+
+  @override
+  String get mindHarmonized => '調和した知性';
+
+  @override
+  String get mindAwakeningSilence => '静寂の中の覚醒';
+
+  @override
+  String get mindPortraitLink => '知性の肖像レポート';
+
+  @override
+  String get mindTwentyFour => '24の知性';
+
+  @override
+  String get atelierTwentyFourThemes => '24のテーマ';
+
+  @override
+  String get chronicleAct1 => '第一幕・覚醒';
+
+  @override
+  String get chronicleAct2 => '第二幕・啓蒙';
+
+  @override
+  String get chronicleAct3 => '第三幕・超越';
+
+  @override
+  String get chronicleLocked => '未解放';
+
+  @override
+  String get chronicleUnlocked => '解放済み';
+
+  @override
+  String get infinitumZen => '禅モード';
+
+  @override
+  String get infinitumEndless => '無限モード';
+
+  @override
+  String get infinitumMadness => '極限思考';
+
+  @override
+  String get infinitumTrials => '熟練の試練';
+
+  @override
+  String get infinitumChallengeCode => '挑戦コード';
+
+  @override
+  String get infinitumDuel => '交代対戦';
+
+  @override
+  String get playerHint => 'ヒント';
+
+  @override
+  String get playerSkip => 'スキップ';
+
+  @override
+  String get playerTryAgain => 'もう一度、静かに観察しましょう。';
+
+  @override
+  String get playerTapConfirm => 'もう一度タップして確定します。';
+
+  @override
+  String get playerSelectPair => '対になる2つを選んでください。';
+
+  @override
+  String get almanacDailySun => '日々の太陽';
+
+  @override
+  String get almanacWeeklyStudy => '週間大研究';
+
+  @override
+  String get almanacStreakShield => '連続記録シールド';
+
+  @override
+  String get ftueEnterAtelier => 'アトリエへ入る';
+
+  @override
+  String get ftueWelcome => 'アトリエへようこそ';
+
+  @override
+  String get duelTitle => '交代対戦';
+
+  @override
+  String get duelPlayer1 => '探求者 I';
+
+  @override
+  String get duelPlayer2 => '探求者 II';
+
+  @override
+  String get duelDraw => '対等な知性の引き分け';
+
+  @override
+  String get challengeTitle => '挑戦コード';
+
+  @override
+  String get challengeGenerate => 'コードを作成';
+
+  @override
+  String get challengePlay => '研究を始める';
 }

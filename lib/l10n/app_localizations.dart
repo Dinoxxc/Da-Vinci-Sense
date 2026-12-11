@@ -351,6 +351,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ascend I -> XXI'**
   String get ascendPath;
+
+  /// No description provided for @actionBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get actionBack;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @actionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get actionContinue;
+
+  /// No description provided for @actionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get actionStart;
+
+  /// No description provided for @actionPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get actionPlay;
+
+  /// No description provided for @actionReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get actionReset;
+
+  /// No description provided for @actionRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get actionRead;
+
+  /// No description provided for @actionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get actionOpen;
+
+  /// No description provided for @labelOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get labelOn;
+
+  /// No description provided for @labelOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get labelOff;
+
+  /// No description provided for @navAtelier.
+  ///
+  /// In en, this message translates to:
+  /// **'Atelier'**
+  String get navAtelier;
+
+  /// No description provided for @navArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get navArchive;
+
+  /// No description provided for @navSanctuary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanctuary'**
+  String get navSanctuary;
+
+  /// No description provided for @navCompendium.
+  ///
+  /// In en, this message translates to:
+  /// **'Compendium'**
+  String get navCompendium;
+
+  /// No description provided for @navStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get navStudio;
+
+  /// No description provided for @navPatronage.
+  ///
+  /// In en, this message translates to:
+  /// **'Patronage'**
+  String get navPatronage;
+
+  /// No description provided for @settingsAmbient.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambient Chamber'**
+  String get settingsAmbient;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper & Ink Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & FAQ'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About & Credits'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad & Privacy Consent'**
+  String get settingsConsent;
+
+  /// No description provided for @settingsResetProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Progress'**
+  String get settingsResetProgress;
+
+  /// No description provided for @mindUndiscovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Undiscovered Mind'**
+  String get mindUndiscovered;
+
+  /// No description provided for @mindAwakening.
+  ///
+  /// In en, this message translates to:
+  /// **'Awakening Mind'**
+  String get mindAwakening;
+
+  /// No description provided for @mindHarmonized.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmonized Mind'**
+  String get mindHarmonized;
+
+  /// No description provided for @mindAwakeningSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'Awakening in Silence'**
+  String get mindAwakeningSilence;
+
+  /// No description provided for @mindPortraitLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Mind Portrait'**
+  String get mindPortraitLink;
+
+  /// No description provided for @mindTwentyFour.
+  ///
+  /// In en, this message translates to:
+  /// **'24 Minds'**
+  String get mindTwentyFour;
+
+  /// No description provided for @atelierTwentyFourThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'24 Themes'**
+  String get atelierTwentyFourThemes;
+
+  /// No description provided for @chronicleAct1.
+  ///
+  /// In en, this message translates to:
+  /// **'Act I · The Awakening'**
+  String get chronicleAct1;
+
+  /// No description provided for @chronicleAct2.
+  ///
+  /// In en, this message translates to:
+  /// **'Act II · The Enlightenment'**
+  String get chronicleAct2;
+
+  /// No description provided for @chronicleAct3.
+  ///
+  /// In en, this message translates to:
+  /// **'Act III · The Transcendence'**
+  String get chronicleAct3;
+
+  /// No description provided for @chronicleLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get chronicleLocked;
+
+  /// No description provided for @chronicleUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get chronicleUnlocked;
+
+  /// No description provided for @infinitumZen.
+  ///
+  /// In en, this message translates to:
+  /// **'Zen Mode'**
+  String get infinitumZen;
+
+  /// No description provided for @infinitumEndless.
+  ///
+  /// In en, this message translates to:
+  /// **'Endless Mode'**
+  String get infinitumEndless;
+
+  /// No description provided for @infinitumMadness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brain Madness'**
+  String get infinitumMadness;
+
+  /// No description provided for @infinitumTrials.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery Trials'**
+  String get infinitumTrials;
+
+  /// No description provided for @infinitumChallengeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge Code'**
+  String get infinitumChallengeCode;
+
+  /// No description provided for @infinitumDuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play Duel'**
+  String get infinitumDuel;
+
+  /// No description provided for @playerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get playerHint;
+
+  /// No description provided for @playerSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get playerSkip;
+
+  /// No description provided for @playerTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe again, quietly.'**
+  String get playerTryAgain;
+
+  /// No description provided for @playerTapConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap once more to seal your answer.'**
+  String get playerTapConfirm;
+
+  /// No description provided for @playerSelectPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Select two matching tiles.'**
+  String get playerSelectPair;
+
+  /// No description provided for @almanacDailySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Sun'**
+  String get almanacDailySun;
+
+  /// No description provided for @almanacWeeklyStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Grand Study'**
+  String get almanacWeeklyStudy;
+
+  /// No description provided for @almanacStreakShield.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Shield'**
+  String get almanacStreakShield;
+
+  /// No description provided for @ftueEnterAtelier.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the Atelier'**
+  String get ftueEnterAtelier;
+
+  /// No description provided for @ftueWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to the Atelier'**
+  String get ftueWelcome;
+
+  /// No description provided for @duelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play Duel'**
+  String get duelTitle;
+
+  /// No description provided for @duelPlayer1.
+  ///
+  /// In en, this message translates to:
+  /// **'Scholar I'**
+  String get duelPlayer1;
+
+  /// No description provided for @duelPlayer2.
+  ///
+  /// In en, this message translates to:
+  /// **'Scholar II'**
+  String get duelPlayer2;
+
+  /// No description provided for @duelDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'An Equal Mind Draw'**
+  String get duelDraw;
+
+  /// No description provided for @challengeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge Code'**
+  String get challengeTitle;
+
+  /// No description provided for @challengeGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Forge Code'**
+  String get challengeGenerate;
+
+  /// No description provided for @challengePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Study'**
+  String get challengePlay;
 }
 
 class _AppLocalizationsDelegate
