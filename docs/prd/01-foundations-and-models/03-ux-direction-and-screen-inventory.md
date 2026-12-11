@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Document ID** | `DVS-001 · PRD` |
 | **Section** | `01 · Foundations & Models — UX Direction & Screen Inventory` |
-| **Document Version** | `v1.0.0` |
+| **Document Version** | `v1.3.0` |
 | **Status** | `[Locked]` Design Locked · Aligned |
 | **References** | `01-executive-summary-and-strategy.md`, `../04-appendices-and-traceability/01-requirements-and-acceptance-traceability.md`, `DVS-006 · GDS` |
 
@@ -88,7 +88,10 @@ Grayscale wireframes below use English for global UI examples. A preview toggle 
 
 Tap target areas must be `>= 48 dp` for standard controls; small puzzle clues must still maintain reasonable hit areas. Support text scaling on non-puzzle screens; size- or color-dependent puzzles lock relative proportions and provide accessibility alternatives without leaking answers. Android Back navigates back or pauses—never losing progress.
 
-The Chronicle library displays the three initial Codices alongside milestone locks, seal/completion badges, unresolved states, and *Coming Soon* for unreleased packs. Quick Play uses the identical gameplay screen with a Codex badge and local position; transitions allow returning to the Codex Library without losing progress. Mockups are conceptual; final flows reside in `DVS-006 · GDS`.
+The Chronicle library displays the `21` Codices along a continuous bottom-to-top cartographic path with strict sequential unlocking (`v1.3.0`: **Codex 1** initially unlocked, `+1` sequential Codex per `25` unique valid solves across `1 -> 21`), real-time per-Codex progress rings, seal/completion badges, and *Coming Soon* for unreleased packs.
+
+> [!NOTE]
+> **`v1.3.0` Production Navigation & Screen Alignment:** The root bottom navigation bar from `v1.0.0` concepts is superseded by the asymmetric **Hub-and-Spoke** architecture (`Quick Play / Atelier` hub connecting to `Chronicle`, `Infinitum`, `My Mind`, `Solar Almanac`, `Compendium`, `Challenge Code`, `Pass & Play 2P Duel`, and `Legal & Support`), prefixed by a branded Vitruvian `SplashScreen` and accompanied by `RevelationOverlay` celebration modals. All in-puzzle prompts above the visual canvas are omitted for clean text-free deduction.
 
 ---
 

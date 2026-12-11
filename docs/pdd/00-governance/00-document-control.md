@@ -4,8 +4,8 @@
 | :--- | :--- |
 | **Document ID** | `DVS-003 · PDD` |
 | **Document Title** | Puzzle Design Document (Puzzle Bank, Templates, Solver, & Calibration) |
-| **Active Version** | `v1.0.0` |
-| **Status** | `[Locked v1.0.0]` *(Duration & first-attempt calibration targets remain `provisional` pending G1/G2 playtesting)* |
+| **Active Version** | `v1.3.0` |
+| **Status** | `[Locked v1.3.0]` *(33 live verified templates; duration calibration targets remain `provisional` pending G1/G2 playtesting)* |
 | **Parent Authority** | `DVS-001 · PRD` (`§04, §20–21`), `DVS-002 · GDD` (`Ch. 07–09, 12, 14, 17, 23, 29, 36`) |
 | **Language** | Formal Business & Enterprise Engineering English |
 
@@ -26,3 +26,4 @@
 | :--- | :--- | :--- | :--- |
 | `v1.0.0` | `2026-12-01` | `[Locked]` | Established formal PDD baseline: JSON & manifest contracts, 5 primitives, 12 Gate G0 templates, 30 G0 puzzle blueprints, 15-category G4 roadmap, `T1`–`T10` calibration, and `G-06` solver QA. |
 | `v1.1.0` | `2026-12-02` | `[Locked]` | Expanded foundational visual primitives from `5` to `9` (`+ symbols, graphs, scales, rhythm`). |
+| `v1.3.0` | `2026-12-11` | `[Locked]` | Expanded live procedural generator to `33` unique-solution-verified templates across all `9` primitives (including `3x3 Matrix`, `Sequential Pair`, and `Double-Tap` variants), unified canonical glyph/tile sizing, and mapped all `9` Mastery Trials to their exact primitive pools (`docs/versions/v1.3.0.md`). |

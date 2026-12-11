@@ -3,7 +3,7 @@
 | Attribute | Formal Specification |
 | :--- | :--- |
 | **Section** | `01-tokens-and-themes` |
-| **Document Version** | `v1.0.0` |
+| **Document Version** | `v1.3.0` |
 | **References** | `PRD §10, §17`, `GDD Ch. 02, 07`, `AC-040` |
 
 ---
@@ -24,9 +24,14 @@ All semantic pairings enforce WCAG contrast compliance (`>= 4.5:1` normal text, 
 | `state.correct` | `#2D6A4F` *(Emerald Ink)* | `#52B788` *(Soft Mint)* | `#000000` *(+ Check SVG)* |
 | `state.wrong` | `#9B2C2C` *(Crimson Ink)* | `#E06C75` *(Soft Coral)* | `#000000` *(+ Cross SVG)* |
 
-## 2. Six Expansion Themes (*The Atelier*)
+## 2. Twenty-One Expansion Themes (`v1.3.0` · 3-Track *The Atelier*, `24` Total Palettes)
 
-| Theme | Primary Palette (`bg.canvas` / `accent.primary`) |
+All `24` palettes in `lib/core/theme/app_theme.dart` follow the 3-Track ownership model:
+- **Track 0 — Free Base (`3`):** *Renaissance* (default warm parchment), *Nocturne* (dark), *Monochrome* (accessibility).
+- **Track 1 — Apprentice (`6`, `450 Insight` or IAP):** *Blueprint*, *Imperium*, *Jade*, *Amethyst*, *Obsidian*, *Aureum*.
+- **Track 2 — Premium & Masterwork (`15`, IAP-Exclusive):** Including *Cobalt* (bundled in *The Apprentice's Satchel* Starter Offer) plus `14` curated Renaissance pigment and vellum palettes (`dvs_atelier_tier2` & `dvs_atelier_masterwork`).
+
+| Apprentice Theme | Primary Palette (`bg.canvas` / `accent.primary`) |
 | :--- | :--- |
 | **Blueprint** | `#0F2744` *(Technical Navy)* / `#E6F1FF` *(Drafting White)* |
 | **Imperium** | `#FAF5EB` *(Marble Ivory)* / `#7A1C24` *(Roman Crimson)* |

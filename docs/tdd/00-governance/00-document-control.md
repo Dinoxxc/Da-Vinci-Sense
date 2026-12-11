@@ -4,8 +4,8 @@
 | :--- | :--- |
 | **Document ID** | `DVS-005 · TDD` |
 | **Document Title** | Technical Design Document (Sense Engine, Drift/SQLite, Billing, & QA/CI-CD) |
-| **Active Version** | `v1.0.0` |
-| **Status** | `[Locked v1.0.0]` |
+| **Active Version** | `v1.3.0` |
+| **Status** | `[Locked v1.3.0]` |
 | **Parent Authority** | `DVS-001 · PRD` (`§15, §18–22`), `DVS-002 · GDD` (`Ch. 10, 17, 23, 35–36`) |
 | **Language** | Formal Business & Enterprise Engineering English |
 
@@ -24,3 +24,4 @@
 | Version | Date | Status | Summary |
 | :--- | :--- | :--- | :--- |
 | `v1.0.0` | `2026-12-01` | `[Locked]` | Established formal TDD baseline: 4-layer architecture, PRNG & DTO contracts, full Drift column-level schema, critical sequence flows, Opsi A billing & Auto Backup, and CI/CD pipeline. |
+| `v1.3.0` | `2026-12-11` | `[Locked]` | Added native Android `com.davincisense/keepsake` channel (PNG Gallery Save, Share Sheet, 13-page A4 Grand Dossier PDF), `Isolate.run` story pack parsing, `StoreCatalog` global SKU layer, Adaptive Icon, R8 ProGuard (`proguard-rules.pro`), `key.properties` release signing hook, and 5-pass QA hardening (`docs/versions/v1.3.0.md`). |

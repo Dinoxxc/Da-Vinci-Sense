@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Document ID** | `DVS-002 · GDD` |
 | **Section** | `02 · Systems & Specifications — Chronicle, Milestones & Quick Play` |
-| **Document Version** | `v1.0.0` |
+| **Document Version** | `v1.3.0` |
 | **References** | `DVS-001 · PRD` (`§04–08`, `§13`, `F-01–10`, `F-20–21`) · `FR-002`, `FR-003`, `FR-011`, `FR-031`, `FR-032`, `FR-036`, `FR-043`, `FR-044`, `FR-056`, `FR-057`, `FR-058`, `FR-059`, `FR-067`, `FR-068`, `FR-074` |
 
 ---
@@ -22,7 +22,7 @@ Chronicle is a finite narrative campaign featuring semi-linear exploration. Quic
 | **Act III** | `350` Story Experiments |
 | **Final Enigma** | `3` Stages |
 
-Each Act comprises `7` Codices of `50` Story Experiments each. The first `3` Codices of any unlocked Act are immediately eligible. Positions `4` through `7` unlock via aggregate milestone thresholds. Advancing to the next Act requires `350` valid solves and `7` Knowledge Seals; Act transitions present a narrative bridge rather than an additional puzzle gate.
+Each Act comprises `7` Codices of `50` Story Experiments each (`21` Codices = `1,050` Story Experiments total). As of **`v1.3.0`**, Chronicle uses **strict sequential milestone progression (`F-07`)**: only **Codex 1** is unlocked initially, and `+1` sequential Codex unlocks across `1 -> 21` for every `25` unique valid story solves (`eligibleTotalCodices = min(21, 1 + floor(totalValidSolves / 25))`). Completing `50` valid solves in a Codex grants its **Knowledge Seal**; completing `350` valid solves in an Act grants its **Act Seal** (`symbol_act_1..3`); and completing all 3 stages of **The Final Enigma** (`Gate I -> II -> III`, `0` Insight, `0` Ads) grants the **Enigma Seal**. Quick Play excludes both recent episodes and all previously solved Story IDs so completed studies never repeat.
 
 ### 1.2 Five Progression Layers
 

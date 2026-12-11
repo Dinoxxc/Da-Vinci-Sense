@@ -3,7 +3,8 @@
 
 | Project Parameter | Formal Specification |
 | :--- | :--- |
-| **Project Name** | Da Vinci Sense (*Working Title* — Hybrid Casual Mystery Puzzle) |
+| **Project Name** | Da Vinci Sense (*Hybrid Casual Mystery Puzzle* — Published by **Versa Morph**) |
+| **Support Contact** | `support@versamorph.id` |
 | **Brand Tagline** | *Observe. Think. Discover.* / *Finite Story. Infinite Knowledge. Equal Minds.* |
 | **Document ID** | `DVS-AGENT-RULEBOOK` |
 | **Document Version** | `1.3.0` |
@@ -21,7 +22,7 @@ Full commercial release scope (**Gate G4 · First Public Store Launch**):
 - **Story Campaign (Chronicle & Quick Play):** `3 Acts` (*The Awakening*, *The Enlightenment*, *The Transcendence*) × `7 Codices` × `50 Story Experiments` = `1,050 Story Experiments`, governed by sequential milestone progression (**Codex 1** unlocked initially, `+1` sequential Codex per `25` unique valid solves across `1 -> 21`).
 - **Collection & Finale:** `25 Collectible Seals` (`21 Knowledge + 3 Act + 1 Enigma`), `49 Unique Symbols`, `21 fragments` of *The Lost Manuscript*, culminating in `1 Final Enigma` (3 stages).
 - **Identity (*Geometria Mentis*):** `24` equal *Mind Personalities* (`8 dimensions × 3 orientations`), maintaining one active qualitative identity free of public numerical scores or rankings.
-- **Replayability & Expansion:** Combinatorial procedural generator (`27` verified templates across all `9` primitives, expandable toward `240`), `4` *Infinitum* modes (`Zen`, `Endless`, `Brain Madness`, `9` Primitive Mastery Trials), plus optional expansion *The Lost Experiments* (`625 puzzles`) and *The Atelier* (`24` paper-and-ink themes: `3` Free, `6` Apprentice `450 Insight`, `15` IAP-Exclusive).
+- **Replayability & Expansion:** Combinatorial procedural generator (`33` verified templates across all `9` primitives, including `3x3 Matrix`, `Sequential Pair`, and `Double-Tap` variants, expandable toward `240`), `4` *Infinitum* modes (`Zen`, `Endless`, `Brain Madness`, `9` Primitive Mastery Trials), **Solar Almanac** (28-day *Daily Sun* streak calendar, *Daily Curiosita*, 5-study *Weekly Grand Study* `+20 Insight`, 5 *Silent Milestones*), offline **Pass & Play 2-Player Duel**, deterministic offline **Challenge Codes**, **Mind Compendium** (`24` equal archetypes), **13-page Illustrated Grand Dossier PDF** (unlocked once *Geometria Mentis* reveals at `>= 40` studies), **The Apprentice's Satchel** Starter Offer (`+150 Insight`, *Cobalt*, `72h` interstitial-free), optional expansion *The Lost Experiments* (`625 puzzles`), and *The Atelier* (`24` paper-and-ink themes: `3` Free, `6` Apprentice `450 Insight`, `15` IAP-Exclusive).
 
 ### 1.1 System Topology (Offline-First 4-Layer Architecture & Four-Hub Experience)
 
@@ -162,12 +163,12 @@ Every AI Agent or engineering contributor operating within this repository is **
 
 | Document ID | Directory | Scope of Authority | Current Status |
 | :--- | :--- | :--- | :--- |
-| **`DVS-001 · PRD`** | `docs/prd/` | Product vision, staged scope, `76` Functional Requirements, release gates, commercial policy | `[Locked v1.0.0]` |
-| **`DVS-002 · GDD`** | `docs/gdd/` | Gameplay rules, FTUE, state machine, progression, *Geometria Mentis*, lore, edge cases, `AC-001`–`AC-040` | `[Locked v1.0.0]` |
-| **`DVS-003 · PDD`** | `docs/pdd/` | Puzzle JSON schema, `5` primitives, `240`-template portfolio, unique-solution solver, `T1`–`T10` calibration | `[Locked v1.0.0]` |
-| **`DVS-004 · GEDD`** | `docs/gedd/` | *Insight* & *XP* economy, IAP/cosmetic pricing, 3-profile simulations, `F-26` ad caps, expansion boundaries | `[Locked v1.0.0]` |
-| **`DVS-005 · TDD`** | `docs/tdd/` | 4-layer architecture, *Sense Engine*, Drift/SQLite column schemas, PRNG, billing/restore, QA & CI/CD | `[Locked v1.0.0]` |
-| **`DVS-006 · GDS`** | `docs/gds/` | Design tokens, typography, theme palettes, wireframes, component states, motion tokens, accessibility | `[Locked v1.0.0]` |
+| **`DVS-001 · PRD`** | `docs/prd/` | Product vision, staged scope, `76` Functional Requirements, release gates, commercial policy | `[Locked v1.3.0]` |
+| **`DVS-002 · GDD`** | `docs/gdd/` | Gameplay rules, FTUE, state machine, progression, *Geometria Mentis*, lore, edge cases, `AC-001`–`AC-040` | `[Locked v1.3.0]` |
+| **`DVS-003 · PDD`** | `docs/pdd/` | Puzzle JSON schema, `9` primitives, `33` live templates (roadmap `240`), unique-solution solver, `T1`–`T10` calibration | `[Locked v1.3.0]` |
+| **`DVS-004 · GEDD`** | `docs/gedd/` | *Insight* & *XP* economy (Combo A+B), 3-Track Atelier, Starter Offer, 9 global SKUs, `F-26` ad caps | `[Locked v1.3.0]` |
+| **`DVS-005 · TDD`** | `docs/tdd/` | 4-layer architecture, *Sense Engine*, Drift/SQLite schemas, PRNG, Android native Keepsake/PDF, R8, QA & CI/CD | `[Locked v1.3.0]` |
+| **`DVS-006 · GDS`** | `docs/gds/` | Design tokens, `CormorantGaramond` typography, `24` themes, Hub-and-Spoke wireframes, motion, accessibility | `[Locked v1.3.0]` |
 
 ### 4.2 Mode Eligibility & Operational Rules
 

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Document ID** | `DVS-001 · PRD` |
 | **Section** | `00 · Governance — Document Control` |
-| **Document Version** | `v1.0.0` *(Synchronized Baseline; Historic PRD `v1.7` Alignment)* |
+| **Document Version** | `v1.3.0` *(Synchronized Global Release Candidate; Historic PRD `v1.7` Alignment)* |
 | **Status** | `[Locked]` Design Locked · Aligned |
 | **References** | `01-scope-authority-and-glossary.md`, `DVS-002 · GDD`, `DVS-003 · PDD`, `DVS-004 · GEDD`, `DVS-005 · TDD`, `DVS-006 · GDS`, `docs/versions/` |
 
@@ -18,7 +18,8 @@ This document establishes the authoritative document identity, baseline status, 
 | :--- | :--- |
 | **Document ID** | `DVS-001 · PRD` |
 | **Historic PRD Revision** | `v1.7` *(GDD Alignment Edition)* |
-| **Synchronized Master Baseline** | `v1.0.0` |
+| **Synchronized Master Baseline** | `v1.3.0` |
+| **Publisher / Support** | **Versa Morph** (`support@versamorph.id`) |
 | **Status** | `Design Locked · Aligned` |
 
 ---
@@ -38,6 +39,9 @@ This document establishes the authoritative document identity, baseline status, 
 | `v1.6` | Final Product Refinement Edition | Addressed v1.5 audit: FTUE, release gates, separation of performance and identity, recovery, Infinitum access, reward/ad guardrails, optional Quick Play preferences, and post-game. Formulas written in offline MathML; core scope and commercial catalog maintained. |
 | `v1.7` | GDD Alignment Edition | Synchronized with DVS-002 GDD v1.0: 206 initial decisions + 15 final alignment entries (221 entries total), covering modes, FTUE, identity, mastery, rewards, ads, retention, and QA; preserved scope, formulas, and legacy IDs. Balancing details remain provisional; no implementation claims. |
 | `v1.0.0` | Synchronized Master Baseline | Unified all six master documents (`PRD`, `GDD`, `PDD`, `GEDD`, `TDD`, `GDS`) under the `v1.0.0` living SSOT baseline and Formal Business & Enterprise Engineering English standard. |
+| `v1.1.0` | Nine-Primitive Expansion | Expanded foundational visual primitives from `5` to `9` (`+ symbols, graphs, scales, rhythm`) and established the `1,050` Story Campaign baseline. |
+| `v1.2.0` | Vitruvian Hub-and-Spoke | Replaced bottom navbar with asymmetric Hub-and-Spoke navigation, Astrolabe Dial, and continuous cartographic Chronicle map. |
+| `v1.3.0` | Global Release Candidate | Synchronized strict sequential Chronicle (`1 -> 21` per `25` solves), 3-Track Economy + Combo A+B + Starter Offer + `9` global SKUs, `33` live procedural templates, Solar Almanac, Pass & Play 2P Duel, 13-page Grand Dossier PDF, 5 new screens, and **Versa Morph** global store compliance (`docs/versions/v1.3.0.md`). |
 
 > [!NOTE]
 > The revision history documents specification changes rather than feature release status. Launch scope, pricing, assessment formulas, difficulty balancing, and billing gates still require validation prior to implementation.
