@@ -96,6 +96,9 @@ class DvsAssets {
   static const String florentineEngravingBg =
       'assets/textures/florentine_engraving_bg.svg';
 
+  static const String enigmaSeal =
+      'assets/symbols/act_and_enigma/seal_enigma_final.svg';
+
   static String actSealAsset(int act) {
     return switch (act) {
       1 => 'assets/symbols/act_and_enigma/seal_act1_awakening.svg',

@@ -23,6 +23,40 @@ class InsightMutation {
   });
 }
 
+/// 3-Track Economy & Attempt Penalty Rules (v1.1 Hybrid Casual).
+class InsightEconomyRules {
+  static const int storySolveMaxReward = 5;
+  static const int proceduralSolveMaxReward = 5;
+  static const int dailyProceduralInsightCap = 30;
+  static const int rewardedAdGrant = 25;
+  static const int hintCost = 25;
+  static const int skipCost = 60;
+  static const int madnessContinueCost = 30;
+  static const int wrongAttemptPenalty = 2;
+  static const int apprenticeThemeCost = 450;
+
+  const InsightEconomyRules();
+
+  /// Diminishing solve reward (Combo A):
+  /// 0 wrong -> +5, 1 wrong -> +3, 2 wrong -> +1, 3+ wrong -> 0.
+  static int solveRewardForWrongAttempts(int wrongAttempts) {
+    if (wrongAttempts <= 0) return storySolveMaxReward;
+    if (wrongAttempts == 1) return 3;
+    if (wrongAttempts == 2) return 1;
+    return 0;
+  }
+
+  /// Wrong-attempt balance penalty (Combo B):
+  /// 1st wrong attempt is free; 2nd+ wrong attempt deducts 2 Insight (0 in Zen).
+  static int wrongPenaltyForAttempt({
+    required int wrongAttempts,
+    required bool isZenMode,
+  }) {
+    if (isZenMode || wrongAttempts < 2) return 0;
+    return wrongAttemptPenalty;
+  }
+}
+
 /// F-25 Insight Wallet rules:
 /// - Non-negative integer balances (B >= 0)
 /// - Zero silent debit clamping (insufficient balance throws StateError)
@@ -117,7 +151,7 @@ class AdGatekeeper {
   static const int maxInterstitialsPerUtcDay = 6;
   static const int maxRewardedPerUtcDay = 12;
   static const int maxEarnAdsPerUtcDay = 5;
-  static const int earnAdInsightGrant = 30;
+  static const int earnAdInsightGrant = 25;
   static const int minSecondsBetweenRewarded = 30;
 
   const AdGatekeeper();

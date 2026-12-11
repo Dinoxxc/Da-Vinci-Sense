@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../assets/dvs_assets.dart';
 import '../theme/app_theme.dart';
 
 /// Renaissance Minimalism folio card with double-hairline inset frame and corner flourishes.
@@ -386,11 +385,13 @@ String toRoman(int number) {
   return map[number] ?? '$number';
 }
 
-/// Visual theme swatch card for The Atelier (9 themes).
+/// Visual theme swatch card for The Atelier (24 curated paper & ink palettes).
 class AtelierSwatchCard extends StatelessWidget {
   final AppThemeMode mode;
   final DvsPalette activePalette;
   final bool selected;
+  final bool owned;
+  final bool isIndonesian;
   final VoidCallback onTap;
 
   const AtelierSwatchCard({
@@ -398,64 +399,118 @@ class AtelierSwatchCard extends StatelessWidget {
     required this.mode,
     required this.activePalette,
     required this.selected,
+    this.owned = true,
+    this.isIndonesian = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final label = mode.name[0].toUpperCase() + mode.name.substring(1);
+    final swatch = DvsPalette.of(mode);
+    final tag = owned
+        ? (mode == AppThemeMode.renaissance
+              ? 'DEFAULT'
+              : (isIndonesian ? 'DIMILIKI' : 'OWNED'))
+        : mode.shortTagFor(isIndonesian: isIndonesian).toUpperCase();
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(4),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: activePalette.bgCanvas,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: selected
-                ? activePalette.accentSecondary
-                : activePalette.borderHairline,
-            width: selected ? 1.8 : 1.0,
+                ? activePalette.inkPrimary
+                : activePalette.borderHairline.withValues(alpha: 0.7),
+            width: selected ? 1.5 : 0.75,
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(7),
-                child: SvgPicture.asset(
-                  DvsAssets.atelierThemes[mode]!,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(
+                    color: activePalette.borderHairline.withValues(alpha: 0.35),
+                    width: 0.5,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              colors: [swatch.bgCanvas, swatch.bgSurface],
+                            ),
+                          ),
+                          child: Text(
+                            'Aa',
+                            style: TextStyle(
+                              fontFamily: 'CormorantGaramond',
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              color: swatch.inkPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        height: 6,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: Container(color: swatch.inkPrimary),
+                            ),
+                            Expanded(
+                              flex: 1,
+                              child: Container(color: swatch.accentSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: activePalette.inkPrimary,
-                    ),
-                  ),
-                ),
-                if (selected)
-                  Icon(
-                    Icons.check_circle,
-                    size: 14,
-                    color: activePalette.accentSecondary,
-                  ),
-              ],
+            const SizedBox(height: 5),
+            Text(
+              mode.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'CormorantGaramond',
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                color: activePalette.inkPrimary,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              tag,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'CormorantGaramond',
+                fontSize: 8.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.2,
+                color: activePalette.accentSecondary,
+              ),
             ),
           ],
         ),

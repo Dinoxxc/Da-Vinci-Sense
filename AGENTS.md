@@ -6,9 +6,9 @@
 | **Project Name** | Da Vinci Sense (*Working Title* — Hybrid Casual Mystery Puzzle) |
 | **Brand Tagline** | *Observe. Think. Discover.* / *Finite Story. Infinite Knowledge. Equal Minds.* |
 | **Document ID** | `DVS-AGENT-RULEBOOK` |
-| **Document Version** | `1.0.0` |
+| **Document Version** | `1.3.0` |
 | **Effective Date** | December 2026 |
-| **Authoritative Baseline** | `DVS-001 · PRD` & `DVS-002 · GDD` (Design Locked · 18 November 2026; Synchronized `v1.0.0`) |
+| **Authoritative Baseline** | `DVS-001`–`DVS-006` (Synchronized `v1.3.0` via `docs/versions/v1.3.0.md`) |
 | **Access Classification** | Autonomous Agent & Engineering Operational Guidelines |
 
 ---
@@ -18,10 +18,10 @@
 **Da Vinci Sense** is an offline-first, singleplayer *Hybrid Casual Puzzle* mobile application centered on intellectual mystery, deductive reasoning, and visual perception, targeting Android first. Players engage with visual experiments constructed from nine foundational *visual primitives* (**geometry, letters, numbers, color, typography, symbols, graphs, scales, rhythm**) using accessible `1–2 tap` controls without mandatory timers or life penalties in primary modes.
 
 Full commercial release scope (**Gate G4 · First Public Store Launch**):
-- **Story Campaign (Chronicle & Quick Play):** `3 Acts` (*The Awakening*, *The Enlightenment*, *The Transcendence*) × `7 Codices` × `50 Story Experiments` = `1,050 Story Experiments`, governed by semi-linear progression (`3` initial Codices per Act, `+1` per `25` unique valid solves).
+- **Story Campaign (Chronicle & Quick Play):** `3 Acts` (*The Awakening*, *The Enlightenment*, *The Transcendence*) × `7 Codices` × `50 Story Experiments` = `1,050 Story Experiments`, governed by sequential milestone progression (**Codex 1** unlocked initially, `+1` sequential Codex per `25` unique valid solves across `1 -> 21`).
 - **Collection & Finale:** `25 Collectible Seals` (`21 Knowledge + 3 Act + 1 Enigma`), `49 Unique Symbols`, `21 fragments` of *The Lost Manuscript*, culminating in `1 Final Enigma` (3 stages).
 - **Identity (*Geometria Mentis*):** `24` equal *Mind Personalities* (`8 dimensions × 3 orientations`), maintaining one active qualitative identity free of public numerical scores or rankings.
-- **Replayability & Expansion:** Long-term portfolio of `240 Puzzle Templates` (`15 categories`), `12 Infinitum presets`, `7 Trials`, plus optional expansion *The Lost Experiments* (`625 puzzles`) and *The Atelier* (`9 visual themes`).
+- **Replayability & Expansion:** Combinatorial procedural generator (`27` verified templates across all `9` primitives, expandable toward `240`), `4` *Infinitum* modes (`Zen`, `Endless`, `Brain Madness`, `9` Primitive Mastery Trials), plus optional expansion *The Lost Experiments* (`625 puzzles`) and *The Atelier* (`24` paper-and-ink themes: `3` Free, `6` Apprentice `450 Insight`, `15` IAP-Exclusive).
 
 ### 1.1 System Topology (Offline-First 4-Layer Architecture & Four-Hub Experience)
 
@@ -112,9 +112,9 @@ Every AI Agent or engineering contributor operating within this repository is **
 - **100% Offline Core:** *FTUE*, *Chronicle*, *Quick Play*, *Infinitum*, *Archive*, *Compendium*, *Discovery Journal*, *My Mind*, and *Final Enigma* shall execute completely offline without accounts, logins, or dedicated game servers.
 - **Graceful Degradation:** If advertisements fail to load (*no-fill*), the device is offline, or consent is absent, player progression shall continue immediately without blocking.
 
-### 3.5 Zero-Deadlock & Eligibility vs. Availability Separation
-- **Zero-Balance Continuity:** Players holding `0 Insight` shall always retain free progression via free retries, *free hint* after `3` wrong attempts, *emergency skip* after `5` wrong attempts, and free *guided recovery*.
-- **Eligibility vs. Availability:** *Milestone unlocks* (`F-07`: `3` initial + `1` per `25` unique valid solves) are permanent and decoupled from released content pack availability. Unreleased content shall display an explicit *Coming Soon* state—never an empty puzzle or progression deadlock.
+### 3.5 Fair Continuity, 3-Track Economy, & Eligibility vs. Availability Separation
+- **Fair Continuity & Anti-Brute-Force Economy (`v1.3.0`):** Players retain 100% offline playability via free retries, `1x Free Hint` per UTC day, and up to `30 Insight/UTC day` from procedural modes (`+5 / +3 / +1 / 0` diminishing solve rewards by attempt; `-2 Insight` wrong-attempt penalty starting at the 2nd wrong attempt except in *Zen Mode*, floored at `0`). Additional Hints (`25 Insight`), Skips (`60 Insight`), and *Brain Madness* Continues (`30 Insight`) consume Insight; `15` Premium/Masterwork Atelier palettes and Patronage bundles remain IAP-exclusive.
+- **Eligibility vs. Availability:** *Milestone unlocks* (`F-07`: **Codex 1** initial + `1` sequential Codex per `25` unique valid solves across `1 -> 21`) are permanent and decoupled from released content pack availability. Unreleased content shall display an explicit *Coming Soon* state—never an empty puzzle or progression deadlock.
 - **Single Unified Story Record:** Each *stable story puzzle ID* played via either *Chronicle* or *Quick Play* records only one unique solve and one completion reward.
 
 ### 3.6 Formula Governance, Determinism, & Precision (`F-01`–`F-32`, `G-01`–`G-06`)
@@ -129,7 +129,7 @@ Every AI Agent or engineering contributor operating within this repository is **
 ### 3.8 Advertising & Monetization Guardrails (`F-26`)
 - **Automatic Interstitials:** Permitted strictly when **all** conditions hold: FTUE completed (FTUE is 100% ad-free), positioned at a *natural break* post-explanation, `>= 5` valid solves and `>= 120 seconds` active time since last fullscreen ad, and below caps (`3/session`, `6/UTC day`).
 - **Protected Moments:** Automatic ads are strictly prohibited at app launch, during active puzzles, on wrong answers, before/during solution explanations, during celebrations/revelations, and across *Zen*, *Brain Madness/Hardcore* (active), *Archive*, *My Mind*, and *Final Enigma*.
-- **Rewarded Ads Cap:** Maximum `12` successful rewarded grants per UTC day (including max `5` earn ads at `+30 Insight`), minimum `30s` active spacing, and per-action deduplication.
+- **Rewarded Ads Cap:** Maximum `12` successful rewarded grants per UTC day (including max `5` earn ads at `+25 Insight`), minimum `30s` active spacing, and per-action deduplication.
 
 ### 3.9 Documentation, Code, & UI Language Standards
 - **Documentation Language (`docs/` & `AGENTS.md`):** All project documentation (`docs/prd/`, `docs/gdd/`, `docs/pdd/`, `docs/gedd/`, `docs/tdd/`, `docs/gds/`, `docs/versions/`, and `AGENTS.md`) shall be authored in **Formal Business & Enterprise Engineering English** using one unified structural style.
@@ -174,9 +174,9 @@ Every AI Agent or engineering contributor operating within this repository is **
 | Game Mode | Story Credit | Insight Grant | XP Grant | Identity Evidence | Forced Interstitial |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Chronicle / Quick Play** | Yes (1x per ID) | Eligible | Eligible | Qualified *(Auto: non-V/X)* | Permitted *(Per `F-26`)* |
-| **Infinite Mixed / Presets** | No | Eligible *(Cap 100/UTC day)* | Eligible | Qualified *(Untimed)* | Permitted *(Per `F-26`)* |
-| **Zen Mode** | No | Eligible *(Cap 100/UTC day)* | Eligible | Conditional Comparable | **Prohibited** |
-| **Brain Madness / Hardcore** | No | Eligible *(Cap 100/UTC day)* | Eligible | No | **Prohibited while active** |
+| **Infinite Mixed / Presets** | No | Eligible *(Cap 30/UTC day)* | Eligible | Qualified *(Untimed)* | Permitted *(Per `F-26`)* |
+| **Zen Mode** | No | Eligible *(Cap 30/UTC day)* | Eligible | Conditional Comparable | **Prohibited** |
+| **Brain Madness / Hardcore** | No | Eligible *(Cap 30/UTC day)* | Eligible | No | **Prohibited while active** |
 | **Daily Mystery / Weekly** | No | Eligible *(1x/UTC period)* | Eligible | No | Permitted on results *(Per `F-26`)* |
 | **Mastery Trial** | No | Milestones Only | No | No | Permitted at end *(Per `F-26`)* |
 | **Challenge Code / Archived** | No | No | No | No | No |

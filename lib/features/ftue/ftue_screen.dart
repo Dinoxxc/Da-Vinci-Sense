@@ -21,6 +21,7 @@ class FtueScreen extends ConsumerStatefulWidget {
 class _FtueScreenState extends ConsumerState<FtueScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _orbitController;
+  bool _entering = false;
 
   @override
   void initState() {
@@ -38,6 +39,8 @@ class _FtueScreenState extends ConsumerState<FtueScreen>
   }
 
   Future<void> _enterAtelier() async {
+    if (_entering) return;
+    _entering = true;
     unawaited(ref.read(audioControllerProvider).playSfx('sfx_page_turn.wav'));
     unawaited(ref.read(audioControllerProvider).playBgm(BgmMood.atelier));
     await ref.read(appSettingsProvider.notifier).completeFtue();
@@ -49,14 +52,6 @@ class _FtueScreenState extends ConsumerState<FtueScreen>
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
-    ref.listen<bool>(appSettingsProvider.select((s) => s.ftueCompleted), (
-      _,
-      done,
-    ) {
-      if (done && context.mounted) {
-        context.go('/quick-play');
-      }
-    });
     final p = DvsPalette.of(settings.themeMode);
     final l10n = AppLocalizations.of(context)!;
 

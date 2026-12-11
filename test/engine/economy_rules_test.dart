@@ -3,6 +3,36 @@ import 'package:test/test.dart';
 
 void main() {
   group('InsightLedger & AdGatekeeper', () {
+    test('Combo A+B diminishing rewards and 2nd+ wrong-attempt penalties', () {
+      expect(InsightEconomyRules.solveRewardForWrongAttempts(0), equals(5));
+      expect(InsightEconomyRules.solveRewardForWrongAttempts(1), equals(3));
+      expect(InsightEconomyRules.solveRewardForWrongAttempts(2), equals(1));
+      expect(InsightEconomyRules.solveRewardForWrongAttempts(3), equals(0));
+
+      expect(
+        InsightEconomyRules.wrongPenaltyForAttempt(
+          wrongAttempts: 1,
+          isZenMode: false,
+        ),
+        equals(0),
+      );
+      expect(
+        InsightEconomyRules.wrongPenaltyForAttempt(
+          wrongAttempts: 2,
+          isZenMode: false,
+        ),
+        equals(2),
+      );
+      expect(
+        InsightEconomyRules.wrongPenaltyForAttempt(
+          wrongAttempts: 3,
+          isZenMode: true,
+        ),
+        equals(0),
+      );
+      expect(AdGatekeeper.earnAdInsightGrant, equals(25));
+    });
+
     test('F-25 prevents negative balance and enforces idempotency keys', () {
       final ledger = InsightLedger(initialBalance: 20);
       final grant1 = ledger.apply(idempotencyKey: 'solve_01', delta: 15);

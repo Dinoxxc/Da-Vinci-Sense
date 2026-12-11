@@ -42,7 +42,7 @@ void main() {
         expect(first.insightApplied, isTrue);
         expect(first.xpApplied, isTrue);
         expect(first.uniqueActSolves, equals(1));
-        expect(first.eligibleCodicesInAct, equals(3));
+        expect(first.eligibleCodicesInAct, equals(1));
 
         // Replay same puzzle -> zero duplicate Insight/XP/solve credit
         final replay = await db.commitStoryResolution(
@@ -134,7 +134,7 @@ void main() {
     );
 
     test(
-      'enforces 100 Insight/UTC day procedural cap and signature idempotency',
+      'enforces 30 Insight/UTC day procedural cap and signature idempotency',
       () async {
         final g1 = await db.commitProceduralOutcome(
           profileId: 'local_default',
@@ -143,11 +143,11 @@ void main() {
           tier: 2,
           assisted: false,
           dateUtc: '2026-12-02',
-          requestedInsight: 60,
+          requestedInsight: 20,
           idempotencyKey: 'proc_01',
           nowEpochMs: 1700000100000,
         );
-        expect(g1, equals(60));
+        expect(g1, equals(20));
 
         final dup = await db.commitProceduralOutcome(
           profileId: 'local_default',
@@ -156,7 +156,7 @@ void main() {
           tier: 2,
           assisted: false,
           dateUtc: '2026-12-02',
-          requestedInsight: 60,
+          requestedInsight: 20,
           idempotencyKey: 'proc_01_dup',
           nowEpochMs: 1700000105000,
         );
@@ -169,11 +169,11 @@ void main() {
           tier: 3,
           assisted: false,
           dateUtc: '2026-12-02',
-          requestedInsight: 60,
+          requestedInsight: 20,
           idempotencyKey: 'proc_02',
           nowEpochMs: 1700000110000,
         );
-        expect(g2, equals(40));
+        expect(g2, equals(10));
 
         final g3 = await db.commitProceduralOutcome(
           profileId: 'local_default',

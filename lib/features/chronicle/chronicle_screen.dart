@@ -35,9 +35,11 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
 
   void _scrollToBottomOnce() {
     if (_scrolledInitial) return;
-    _scrolledInitial = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
+      if (!mounted || _scrolledInitial) return;
+      if (_scrollController.hasClients &&
+          _scrollController.position.maxScrollExtent > 0) {
+        _scrolledInitial = true;
         _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
       }
     });
@@ -48,7 +50,7 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
     final settings = ref.watch(appSettingsProvider);
     final p = DvsPalette.of(settings.themeMode);
     final l10n = AppLocalizations.of(context)!;
-    final packAsync = ref.watch(packRepositoryProvider);
+    final codicesAsync = ref.watch(codexRegistryProvider);
     final engine = ref.watch(senseEngineProvider);
     final isId = settings.localeCode == 'id';
 
@@ -88,6 +90,7 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
                       l10n.hubChronicle,
@@ -106,49 +109,51 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
                 ),
                 const SizedBox(height: 6),
                 Expanded(
-                  child: packAsync.when(
-                    data: (repo) {
-                      final allCodices = [
-                        ...repo.getCodicesForAct(1),
-                        ...repo.getCodicesForAct(2),
-                        ...repo.getCodicesForAct(3),
-                      ];
+                  child: codicesAsync.when(
+                    data: (allCodices) {
+                      final sorted = [...allCodices]
+                        ..sort((a, b) {
+                          final actCmp = a.act.compareTo(b.act);
+                          return actCmp != 0
+                              ? actCmp
+                              : a.order.compareTo(b.order);
+                        });
                       _scrollToBottomOnce();
-                      return FadeScrollEdge(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            return SingleChildScrollView(
-                              controller: _scrollController,
-                              padding: const EdgeInsets.symmetric(vertical: 22),
-                              child: _CartographicAscensionMap(
-                                width: constraints.maxWidth,
-                                codices: allCodices,
-                                palette: p,
-                                engine: engine,
-                                localeCode: settings.localeCode,
-                                actSolves: {
-                                  1: ref.watch(actSolvesProvider(1)).value ?? 0,
-                                  2: ref.watch(actSolvesProvider(2)).value ?? 0,
-                                  3: ref.watch(actSolvesProvider(3)).value ?? 0,
-                                },
-                                onTapCodex: (codex, solvedInCodex) {
-                                  unawaited(
-                                    ref
-                                        .read(audioControllerProvider)
-                                        .playSfx('sfx_page_turn.wav'),
-                                  );
-                                  context.push(
-                                    '/codex',
-                                    extra: {
-                                      'codex': codex,
-                                      'solvedCount': solvedInCodex,
-                                    },
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.symmetric(vertical: 22),
+                            child: _CartographicAscensionMap(
+                              width: constraints.maxWidth,
+                              codices: sorted,
+                              palette: p,
+                              engine: engine,
+                              localeCode: settings.localeCode,
+                              totalValidSolves:
+                                  (ref.watch(actSolvesProvider(1)).value ?? 0) +
+                                  (ref.watch(actSolvesProvider(2)).value ?? 0) +
+                                  (ref.watch(actSolvesProvider(3)).value ?? 0),
+                              codexSolves:
+                                  ref.watch(codexSolvesMapProvider).value ??
+                                  const {},
+                              onTapCodex: (codex, solvedInCodex) {
+                                unawaited(
+                                  ref
+                                      .read(audioControllerProvider)
+                                      .playSfx('sfx_page_turn.wav'),
+                                );
+                                context.push(
+                                  '/codex',
+                                  extra: {
+                                    'codex': codex,
+                                    'solvedCount': solvedInCodex,
+                                  },
+                                );
+                              },
+                            ),
+                          );
+                        },
                       );
                     },
                     loading: () =>
@@ -171,7 +176,8 @@ class _CartographicAscensionMap extends StatelessWidget {
   final DvsPalette palette;
   final SenseEngine engine;
   final String localeCode;
-  final Map<int, int> actSolves;
+  final int totalValidSolves;
+  final Map<int, int> codexSolves;
   final void Function(CodexMetadata codex, int solvedInCodex) onTapCodex;
 
   const _CartographicAscensionMap({
@@ -180,7 +186,8 @@ class _CartographicAscensionMap extends StatelessWidget {
     required this.palette,
     required this.engine,
     required this.localeCode,
-    required this.actSolves,
+    required this.totalValidSolves,
+    required this.codexSolves,
     required this.onTapCodex,
   });
 
@@ -281,16 +288,26 @@ class _CartographicAscensionMap extends StatelessWidget {
         );
       }
 
-      final state = engine.progressionRules.resolveCodexState(
-        codexOrderInAct: codex.order,
-        uniqueValidSolves: actSolves[codex.act] ?? 0,
+      final globalOrder = i + 1;
+      final solvedInCodex = codexSolves[globalOrder] ?? 0;
+      final state = engine.progressionRules.resolveSequentialCodexState(
+        globalCodexOrder: globalOrder,
+        totalUniqueValidSolves: totalValidSolves,
         isContentPackReleased: true,
-        solvedInCodex: 0,
+        solvedInCodex: solvedInCodex,
       );
       final isLocked = state == CodexAvailabilityState.locked;
+      final isCompleted = state == CodexAvailabilityState.completed;
       final isRight = frac > 0.5;
       final sealAsset = DvsAssets.knowledgeSeals[i.clamp(0, 20)];
-      final titleText = '${i + 1}. ${codex.title.resolve(localeCode)}';
+      final titleText = '$globalOrder. ${codex.title.resolve(localeCode)}';
+      final statusText = isLocked
+          ? (localeCode == 'id' ? 'Terkunci' : 'Locked')
+          : isCompleted
+          ? (localeCode == 'id' ? 'Selesai' : 'Completed')
+          : solvedInCodex > 0
+          ? '$solvedInCodex / 50'
+          : (localeCode == 'id' ? 'Siap' : 'Ready');
 
       final nodeRow = Row(
         mainAxisSize: MainAxisSize.min,
@@ -299,7 +316,7 @@ class _CartographicAscensionMap extends StatelessWidget {
           _CodexMedallion(
             palette: palette,
             sealAsset: sealAsset,
-            progress: isLocked ? 0.0 : 0.0,
+            progress: isLocked ? 0.0 : (solvedInCodex / 50.0).clamp(0.0, 1.0),
             isLocked: isLocked,
           ),
           const SizedBox(width: 10),
@@ -323,9 +340,7 @@ class _CartographicAscensionMap extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  isLocked
-                      ? (localeCode == 'id' ? 'Terkunci' : 'Locked')
-                      : (localeCode == 'id' ? 'Siap' : 'Ready'),
+                  statusText,
                   style: TextStyle(
                     fontFamily: 'CormorantGaramond',
                     fontStyle: FontStyle.italic,
@@ -351,7 +366,7 @@ class _CartographicAscensionMap extends StatelessWidget {
             opacity: isLocked ? 0.42 : 1.0,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: isLocked ? null : () => onTapCodex(codex, 0),
+              onTap: isLocked ? null : () => onTapCodex(codex, solvedInCodex),
               child: nodeRow,
             ),
           ),

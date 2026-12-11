@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../assets/dvs_assets.dart';
+import '../monetization/store_catalog.dart';
 
 enum AppThemeMode {
   renaissance,
@@ -12,9 +13,81 @@ enum AppThemeMode {
   blueprint,
   imperium,
   jade,
+  sienna,
+  florentine,
+  slate,
+  olive,
+  sepia,
+  ivory,
+  terracotta,
+  cobalt,
   amethyst,
   obsidian,
   aureum,
+  lapisLazuli,
+  crimson,
+  celadon,
+  midnight,
+  copper,
+  vellumNoir,
+  veronese,
+}
+
+extension AppThemeModeMeta on AppThemeMode {
+  String get displayName {
+    switch (this) {
+      case AppThemeMode.lapisLazuli:
+        return 'Lapis Lazuli';
+      case AppThemeMode.vellumNoir:
+        return 'Vellum Noir';
+      default:
+        return name[0].toUpperCase() + name.substring(1);
+    }
+  }
+
+  bool get isFree =>
+      this == AppThemeMode.renaissance ||
+      this == AppThemeMode.nocturne ||
+      this == AppThemeMode.monochrome;
+
+  /// 6 Apprentice palettes (indices 3..8) can be unlocked via Insight (450) or IAP.
+  bool get isApprentice =>
+      index >= AppThemeMode.blueprint.index &&
+      index <= AppThemeMode.slate.index;
+
+  /// 15 Premium & Masterwork palettes (indices 9..23) are strictly IAP-exclusive.
+  bool get isIapOnly => index >= AppThemeMode.olive.index;
+
+  bool get isMasterwork => index >= AppThemeMode.amethyst.index;
+
+  bool get canUnlockWithInsight => isApprentice;
+
+  int get insightCost => isApprentice ? 450 : 0;
+
+  String shortTagFor({required bool isIndonesian}) {
+    if (this == AppThemeMode.renaissance) return 'Default';
+    if (isFree) return isIndonesian ? 'Gratis' : 'Free';
+    if (isApprentice) return '450 Ins';
+    return StoreCatalog.shortPriceOf(
+      isMasterwork
+          ? StoreCatalog.skuThemeMasterwork
+          : StoreCatalog.skuThemeStandard,
+      isIndonesian: isIndonesian,
+    );
+  }
+
+  String fullPriceLabelFor({required bool isIndonesian}) {
+    return StoreCatalog.priceOf(
+      isMasterwork
+          ? StoreCatalog.skuThemeMasterwork
+          : StoreCatalog.skuThemeStandard,
+      isIndonesian: isIndonesian,
+    );
+  }
+
+  String get shortTag => shortTagFor(isIndonesian: false);
+
+  String get fullPriceLabel => fullPriceLabelFor(isIndonesian: false);
 }
 
 class DvsPalette {
@@ -147,16 +220,211 @@ class DvsPalette {
   );
 
   static const aureum = DvsPalette(
-    bgCanvas: Color(0xFF18140E),
-    bgSurface: Color(0xFF241E15),
-    inkPrimary: Color(0xFFF5ECD8),
-    inkSecondary: Color(0xFFBBA985),
-    accentPrimary: Color(0xFFE6B84D),
-    accentSecondary: Color(0xFFC49234),
-    borderHairline: Color(0xFF3D3222),
+    bgCanvas: Color(0xFFF5EBD1),
+    bgSurface: Color(0xFFEAD9B0),
+    inkPrimary: Color(0xFF33220E),
+    inkSecondary: Color(0xFF694B24),
+    accentPrimary: Color(0xFF33220E),
+    accentSecondary: Color(0xFF9E7022),
+    borderHairline: Color(0xFFCFB57A),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const sienna = DvsPalette(
+    bgCanvas: Color(0xFFF3E3D3),
+    bgSurface: Color(0xFFE8CEB6),
+    inkPrimary: Color(0xFF3D2114),
+    inkSecondary: Color(0xFF73452E),
+    accentPrimary: Color(0xFF3D2114),
+    accentSecondary: Color(0xFFA34A28),
+    borderHairline: Color(0xFFCFA987),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const florentine = DvsPalette(
+    bgCanvas: Color(0xFFF4E8E6),
+    bgSurface: Color(0xFFEAD7D3),
+    inkPrimary: Color(0xFF3A2024),
+    inkSecondary: Color(0xFF70494E),
+    accentPrimary: Color(0xFF3A2024),
+    accentSecondary: Color(0xFF9E545A),
+    borderHairline: Color(0xFFD2B5AF),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const slate = DvsPalette(
+    bgCanvas: Color(0xFF23282E),
+    bgSurface: Color(0xFF1B2026),
+    inkPrimary: Color(0xFFE4E8EC),
+    inkSecondary: Color(0xFF9BA5B0),
+    accentPrimary: Color(0xFFE4E8EC),
+    accentSecondary: Color(0xFF8BA4B8),
+    borderHairline: Color(0xFF38414C),
     stateCorrect: Color(0xFF6EE7B7),
-    stateWrong: Color(0xFFE06C75),
+    stateWrong: Color(0xFFFCA5A5),
     brightness: Brightness.dark,
+  );
+
+  static const olive = DvsPalette(
+    bgCanvas: Color(0xFFEBECE0),
+    bgSurface: Color(0xFFDFE0CE),
+    inkPrimary: Color(0xFF2C301E),
+    inkSecondary: Color(0xFF595F42),
+    accentPrimary: Color(0xFF2C301E),
+    accentSecondary: Color(0xFF707842),
+    borderHairline: Color(0xFFC2C4A8),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const sepia = DvsPalette(
+    bgCanvas: Color(0xFFEADBC4),
+    bgSurface: Color(0xFFDEC9AA),
+    inkPrimary: Color(0xFF2E1E10),
+    inkSecondary: Color(0xFF61462C),
+    accentPrimary: Color(0xFF2E1E10),
+    accentSecondary: Color(0xFF855824),
+    borderHairline: Color(0xFFC0A37B),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const ivory = DvsPalette(
+    bgCanvas: Color(0xFFFAF7F0),
+    bgSurface: Color(0xFFF2ECE0),
+    inkPrimary: Color(0xFF2F2923),
+    inkSecondary: Color(0xFF6B6054),
+    accentPrimary: Color(0xFF2F2923),
+    accentSecondary: Color(0xFF967438),
+    borderHairline: Color(0xFFDFD5C2),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const terracotta = DvsPalette(
+    bgCanvas: Color(0xFF301B16),
+    bgSurface: Color(0xFF261410),
+    inkPrimary: Color(0xFFF4E5DC),
+    inkSecondary: Color(0xFFCCAFA0),
+    accentPrimary: Color(0xFFF4E5DC),
+    accentSecondary: Color(0xFFD98559),
+    borderHairline: Color(0xFF4B2D25),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const cobalt = DvsPalette(
+    bgCanvas: Color(0xFFE6ECF5),
+    bgSurface: Color(0xFFD6E0EE),
+    inkPrimary: Color(0xFF172338),
+    inkSecondary: Color(0xFF43587A),
+    accentPrimary: Color(0xFF172338),
+    accentSecondary: Color(0xFF2C528C),
+    borderHairline: Color(0xFFB4C4DB),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
+  );
+
+  static const lapisLazuli = DvsPalette(
+    bgCanvas: Color(0xFF142038),
+    bgSurface: Color(0xFF0F182C),
+    inkPrimary: Color(0xFFF0EAD8),
+    inkSecondary: Color(0xFFB5B8C9),
+    accentPrimary: Color(0xFFF0EAD8),
+    accentSecondary: Color(0xFFD9B15F),
+    borderHairline: Color(0xFF28395C),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const crimson = DvsPalette(
+    bgCanvas: Color(0xFF331216),
+    bgSurface: Color(0xFF260C10),
+    inkPrimary: Color(0xFFF5E8E2),
+    inkSecondary: Color(0xFFCBA9A4),
+    accentPrimary: Color(0xFFF5E8E2),
+    accentSecondary: Color(0xFFD9A760),
+    borderHairline: Color(0xFF522026),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const celadon = DvsPalette(
+    bgCanvas: Color(0xFF172824),
+    bgSurface: Color(0xFF111F1C),
+    inkPrimary: Color(0xFFE6F0EC),
+    inkSecondary: Color(0xFF9EB8B0),
+    accentPrimary: Color(0xFFE6F0EC),
+    accentSecondary: Color(0xFFC4A462),
+    borderHairline: Color(0xFF28423C),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const midnight = DvsPalette(
+    bgCanvas: Color(0xFF101424),
+    bgSurface: Color(0xFF0B0E1A),
+    inkPrimary: Color(0xFFE5E8F4),
+    inkSecondary: Color(0xFF9BA4C4),
+    accentPrimary: Color(0xFFE5E8F4),
+    accentSecondary: Color(0xFF9EB6E8),
+    borderHairline: Color(0xFF252D4A),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const copper = DvsPalette(
+    bgCanvas: Color(0xFF261C17),
+    bgSurface: Color(0xFF1D1511),
+    inkPrimary: Color(0xFFF2E5DA),
+    inkSecondary: Color(0xFFBFA796),
+    accentPrimary: Color(0xFFF2E5DA),
+    accentSecondary: Color(0xFFD18B5B),
+    borderHairline: Color(0xFF423128),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const vellumNoir = DvsPalette(
+    bgCanvas: Color(0xFF1C1B19),
+    bgSurface: Color(0xFF151412),
+    inkPrimary: Color(0xFFEBE6DC),
+    inkSecondary: Color(0xFFA8A092),
+    accentPrimary: Color(0xFFEBE6DC),
+    accentSecondary: Color(0xFFC4A05A),
+    borderHairline: Color(0xFF33302B),
+    stateCorrect: Color(0xFF6EE7B7),
+    stateWrong: Color(0xFFFCA5A5),
+    brightness: Brightness.dark,
+  );
+
+  static const veronese = DvsPalette(
+    bgCanvas: Color(0xFFEAE7DC),
+    bgSurface: Color(0xFFDCD7C6),
+    inkPrimary: Color(0xFF242A24),
+    inkSecondary: Color(0xFF535E53),
+    accentPrimary: Color(0xFF242A24),
+    accentSecondary: Color(0xFF8F6A2C),
+    borderHairline: Color(0xFFBEB69D),
+    stateCorrect: Color(0xFF2E6F56),
+    stateWrong: Color(0xFF8E3228),
+    brightness: Brightness.light,
   );
 
   static DvsPalette of(AppThemeMode mode) {
@@ -173,12 +441,42 @@ class DvsPalette {
         return imperium;
       case AppThemeMode.jade:
         return jade;
+      case AppThemeMode.sienna:
+        return sienna;
+      case AppThemeMode.florentine:
+        return florentine;
+      case AppThemeMode.slate:
+        return slate;
+      case AppThemeMode.olive:
+        return olive;
+      case AppThemeMode.sepia:
+        return sepia;
+      case AppThemeMode.ivory:
+        return ivory;
+      case AppThemeMode.terracotta:
+        return terracotta;
+      case AppThemeMode.cobalt:
+        return cobalt;
       case AppThemeMode.amethyst:
         return amethyst;
       case AppThemeMode.obsidian:
         return obsidian;
       case AppThemeMode.aureum:
         return aureum;
+      case AppThemeMode.lapisLazuli:
+        return lapisLazuli;
+      case AppThemeMode.crimson:
+        return crimson;
+      case AppThemeMode.celadon:
+        return celadon;
+      case AppThemeMode.midnight:
+        return midnight;
+      case AppThemeMode.copper:
+        return copper;
+      case AppThemeMode.vellumNoir:
+        return vellumNoir;
+      case AppThemeMode.veronese:
+        return veronese;
     }
   }
 }
@@ -204,23 +502,23 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: p.bgCanvas,
-      fontFamily: 'Inter',
+      fontFamily: 'CormorantGaramond',
       dividerColor: p.borderHairline,
       textTheme: TextTheme(
         displayLarge: TextStyle(
           fontFamily: 'CormorantGaramond',
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: p.inkPrimary,
-          fontSize: 34,
-          height: 1.12,
-          letterSpacing: -0.3,
+          fontSize: 36,
+          height: 1.08,
+          letterSpacing: -0.5,
         ),
         headlineMedium: TextStyle(
           fontFamily: 'CormorantGaramond',
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: p.inkPrimary,
           fontSize: 28,
-          height: 1.15,
+          height: 1.12,
         ),
         titleLarge: TextStyle(
           fontFamily: 'CormorantGaramond',
@@ -230,30 +528,30 @@ class AppTheme {
           height: 1.2,
         ),
         titleMedium: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'CormorantGaramond',
           fontWeight: FontWeight.w600,
           color: p.inkPrimary,
-          fontSize: 15.5,
+          fontSize: 17.5,
           letterSpacing: 0.1,
         ),
         bodyLarge: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'CormorantGaramond',
           color: p.inkPrimary,
-          fontSize: 15,
+          fontSize: 17,
           height: 1.45,
         ),
         bodyMedium: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'CormorantGaramond',
           color: p.inkSecondary,
-          fontSize: 13.5,
+          fontSize: 15.5,
           height: 1.4,
         ),
         labelSmall: TextStyle(
-          fontFamily: 'JetBrainsMono',
-          fontWeight: FontWeight.w500,
+          fontFamily: 'CormorantGaramond',
+          fontWeight: FontWeight.w600,
           color: p.accentSecondary,
           fontSize: 10.5,
-          letterSpacing: 1.6,
+          letterSpacing: 2.0,
         ),
       ),
       cardTheme: CardThemeData(
@@ -483,18 +781,26 @@ class _FloatingParticlesOverlayState extends State<FloatingParticlesOverlay>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 22),
+      duration: const Duration(seconds: 38),
     )..repeat();
     final rng = math.Random(1452);
-    _motes = List.generate(22, (i) {
+    _motes = List.generate(34, (i) {
+      final depth = rng.nextDouble(); // 0.0 = far soft dust, 1.0 = near speck
+      final thickness = 0.8 + depth * 1.1; // 0.8..1.9 px
       return _MoteSpec(
         xFraction: rng.nextDouble(),
         yOffset: rng.nextDouble(),
-        speed: 0.45 + rng.nextDouble() * 0.85,
-        radius: 1.1 + rng.nextDouble() * 2.1,
-        swayAmp: 0.015 + rng.nextDouble() * 0.03,
+        speed: depth < 0.55 ? 1.0 : 2.0,
+        thickness: thickness,
+        halfLength: 0.25 + rng.nextDouble() * 1.1,
+        tilt: rng.nextDouble() * math.pi,
+        spin: (rng.nextDouble() - 0.5) * 1.4,
+        swayAmp: 0.016 + rng.nextDouble() * 0.032,
+        driftX: (rng.nextDouble() - 0.35) * 0.14,
         phase: rng.nextDouble() * math.pi * 2,
-        useSecondary: i % 4 == 0,
+        twinkleFreq: (2 + (i % 3)).toDouble(),
+        depth: depth,
+        useSecondary: i % 5 == 0,
       );
     });
   }
@@ -511,6 +817,8 @@ class _FloatingParticlesOverlayState extends State<FloatingParticlesOverlay>
       animation: _controller,
       builder: (context, _) {
         return CustomPaint(
+          isComplex: false,
+          willChange: true,
           painter: _ParticlesPainter(
             progress: _controller.value,
             motes: _motes,
@@ -527,18 +835,30 @@ class _MoteSpec {
   final double xFraction;
   final double yOffset;
   final double speed;
-  final double radius;
+  final double thickness;
+  final double halfLength;
+  final double tilt;
+  final double spin;
   final double swayAmp;
+  final double driftX;
   final double phase;
+  final double twinkleFreq;
+  final double depth;
   final bool useSecondary;
 
   const _MoteSpec({
     required this.xFraction,
     required this.yOffset,
     required this.speed,
-    required this.radius,
+    required this.thickness,
+    required this.halfLength,
+    required this.tilt,
+    required this.spin,
     required this.swayAmp,
+    required this.driftX,
     required this.phase,
+    required this.twinkleFreq,
+    required this.depth,
     required this.useSecondary,
   });
 }
@@ -558,24 +878,52 @@ class _ParticlesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final dustPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
     for (final m in motes) {
       final life = (progress * m.speed + m.yOffset) % 1.0;
-      final alpha = math.sin(life * math.pi).clamp(0.0, 1.0);
-      if (alpha <= 0.02) continue;
+      final envelope = math.sin(life * math.pi).clamp(0.0, 1.0);
+      if (envelope <= 0.02) continue;
+
+      final twinkle =
+          0.52 +
+          0.48 *
+              math
+                  .sin((progress * m.twinkleFreq * math.pi * 2) + m.phase)
+                  .abs();
+      final opacity = envelope * twinkle * (0.16 + m.depth * 0.24);
+      if (opacity <= 0.015) continue;
 
       final y = (1.0 - life) * size.height;
-      final sway = math.sin(life * math.pi * 3 + m.phase) * m.swayAmp;
-      final x = ((m.xFraction + sway) * size.width).clamp(0.0, size.width);
+      final sway =
+          math.sin(life * math.pi * 2.0 + m.phase) * m.swayAmp +
+          math.cos(life * math.pi + m.phase * 0.7) * (m.swayAmp * 0.4);
+      final rawX = (m.xFraction + sway + life * m.driftX) % 1.0;
+      final x = (rawX < 0 ? rawX + 1.0 : rawX) * size.width;
+
+      final angle = m.tilt + life * m.spin * math.pi;
+      final dx = math.cos(angle) * m.halfLength;
+      final dy = math.sin(angle) * m.halfLength;
+      final p1 = Offset(x - dx, y - dy);
+      final p2 = Offset(x + dx, y + dy);
+
       final baseColor = m.useSecondary ? secondaryColor : primaryColor;
 
-      final haloPaint = Paint()
-        ..color = baseColor.withValues(alpha: alpha * 0.18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-      canvas.drawCircle(Offset(x, y), m.radius * 2.1, haloPaint);
+      // Soft outer wisp without GPU blur pass (butter-smooth 60fps).
+      if (m.depth < 0.45) {
+        dustPaint
+          ..color = baseColor.withValues(alpha: opacity * 0.28)
+          ..strokeWidth = m.thickness * 2.4;
+        canvas.drawLine(p1, p2, dustPaint);
+      }
 
-      final corePaint = Paint()
-        ..color = baseColor.withValues(alpha: alpha * 0.52);
-      canvas.drawCircle(Offset(x, y), m.radius, corePaint);
+      // Fine dust grain core.
+      dustPaint
+        ..color = baseColor.withValues(alpha: opacity)
+        ..strokeWidth = m.thickness;
+      canvas.drawLine(p1, p2, dustPaint);
     }
   }
 

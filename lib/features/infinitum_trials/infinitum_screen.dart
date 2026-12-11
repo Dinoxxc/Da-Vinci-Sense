@@ -58,11 +58,10 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
   }
 
   Future<SessionPuzzleLoader> _loader() async {
-    final repo = await ref.read(packRepositoryProvider.future);
     return SessionPuzzleLoader(
       engine: ref.read(senseEngineProvider),
       db: ref.read(databaseProvider),
-      repo: repo,
+      installSalt: ref.read(appSettingsProvider).installSalt,
     );
   }
 
@@ -194,230 +193,65 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
 
     final activeMode = modes[_modeIndex];
 
-    return Scaffold(
-      body: ParchmentBackdrop(
-        mode: settings.themeMode,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(26, 20, 26, 24),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TouchLink(
-                          onTap: () => context.pop(),
-                          child: Text(
-                            '<- Atelier',
-                            style: TextStyle(
-                              fontFamily: 'CormorantGaramond',
-                              fontStyle: FontStyle.italic,
-                              fontSize: 16,
-                              color: p.inkSecondary,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          'GAME MODES',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
-                    Text(
-                      l10n.hubInfinitum,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (var i = 0; i < modes.length; i++)
-                          GestureDetector(
-                            onTap: () => _selectModeTap(i),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 6,
-                                horizontal: 4,
-                              ),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: _modeIndex == i
-                                          ? p.inkPrimary
-                                          : Colors.transparent,
-                                      width: 1.0,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  modes[i].$1,
-                                  style: TextStyle(
-                                    fontFamily: 'CormorantGaramond',
-                                    fontStyle: _modeIndex == i
-                                        ? FontStyle.normal
-                                        : FontStyle.italic,
-                                    fontWeight: _modeIndex == i
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    fontSize: 16.5,
-                                    color: _modeIndex == i
-                                        ? p.inkPrimary
-                                        : p.inkSecondary.withValues(alpha: 0.6),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    // Interactive Rotatable Astrolabe Dial (224x224)
-                    GestureDetector(
-                      onPanStart: (details) {
-                        _snapController.stop();
-                        _dragStartPointerDeg = _pointerAngleDeg(
-                          details.localPosition,
-                          224,
-                        );
-                        _dragStartDialDeg = _dialAngleDeg;
-                      },
-                      onPanUpdate: (details) {
-                        final cur = _pointerAngleDeg(
-                          details.localPosition,
-                          224,
-                        );
-                        var delta = cur - _dragStartPointerDeg;
-                        if (delta > 180) delta -= 360;
-                        if (delta < -180) delta += 360;
-                        final nextAngle = _dragStartDialDeg + delta;
-                        final nearest = ((-nextAngle / 90).round() % 4 + 4) % 4;
-                        if (nearest != _modeIndex) {
-                          unawaited(HapticFeedback.selectionClick());
-                        }
-                        setState(() {
-                          _dialAngleDeg = nextAngle;
-                          _modeIndex = nearest;
-                        });
-                      },
-                      onPanEnd: (_) {
-                        final snappedStep = (_dialAngleDeg / 90).round();
-                        _animateDialTo(snappedStep * 90.0, -snappedStep);
-                      },
-                      child: SizedBox(
-                        width: 224,
-                        height: 224,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            CustomPaint(
-                              size: const Size(224, 224),
-                              painter: _AstrolabePointerPainter(
-                                inkColor: p.inkPrimary,
-                              ),
-                            ),
-                            Transform.rotate(
-                              angle: _dialAngleDeg * (math.pi / 180),
-                              child: CustomPaint(
-                                size: const Size(224, 224),
-                                painter: _AstrolabeDialRingPainter(
-                                  inkColor: p.inkPrimary,
-                                  fillColor: p.bgCanvas,
-                                ),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: _launchSelectedMode,
-                              child: Container(
-                                width: 108,
-                                height: 108,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: p.inkPrimary.withValues(alpha: 0.52),
-                                    width: 1.0,
-                                  ),
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      p.bgCanvas.withValues(alpha: 0.55),
-                                      p.bgSurface.withValues(alpha: 0.25),
-                                    ],
-                                  ),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SvgPicture.asset(
-                                      activeMode.$4,
-                                      width: 36,
-                                      height: 36,
-                                      colorFilter: ColorFilter.mode(
-                                        p.inkPrimary,
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      activeMode.$5,
-                                      style: TextStyle(
-                                        fontFamily: 'CormorantGaramond',
-                                        fontStyle: FontStyle.italic,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 16,
-                                        color: p.inkPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      activeMode.$2,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontSize: 24),
-                    ),
-                    const SizedBox(height: 4),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 250),
-                      child: Text(
-                        activeMode.$3,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFamily: 'CormorantGaramond',
-                          fontStyle: FontStyle.italic,
-                          fontSize: 14.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    if (_modeIndex == 0)
+    return PopScope(
+      canPop: !_trialsOverlayOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _trialsOverlayOpen) {
+          setState(() => _trialsOverlayOpen = false);
+        }
+      },
+      child: Scaffold(
+        body: ParchmentBackdrop(
+          mode: settings.themeMode,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(26, 20, 26, 24),
+                  child: Column(
+                    children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          for (final (idx, label) in [
-                            (0, 'Novice'),
-                            (1, 'Scholar'),
-                            (2, 'Master'),
-                          ])
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
+                          TouchLink(
+                            onTap: () => context.pop(),
+                            child: Text(
+                              '<- Atelier',
+                              style: TextStyle(
+                                fontFamily: 'CormorantGaramond',
+                                fontStyle: FontStyle.italic,
+                                fontSize: 16,
+                                color: p.inkSecondary,
                               ),
-                              child: GestureDetector(
-                                onTap: () =>
-                                    setState(() => _zenDepthIndex = idx),
+                            ),
+                          ),
+                          Text(
+                            'GAME MODES',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
+                      Text(
+                        l10n.hubInfinitum,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < modes.length; i++)
+                            GestureDetector(
+                              onTap: () => _selectModeTap(i),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                  horizontal: 4,
+                                ),
                                 child: Container(
                                   decoration: BoxDecoration(
                                     border: Border(
                                       bottom: BorderSide(
-                                        color: _zenDepthIndex == idx
+                                        color: _modeIndex == i
                                             ? p.inkPrimary
                                             : Colors.transparent,
                                         width: 1.0,
@@ -425,115 +259,330 @@ class _InfinitumScreenState extends ConsumerState<InfinitumScreen>
                                     ),
                                   ),
                                   child: Text(
-                                    label,
+                                    modes[i].$1,
                                     style: TextStyle(
                                       fontFamily: 'CormorantGaramond',
-                                      fontStyle: _zenDepthIndex == idx
+                                      fontStyle: _modeIndex == i
                                           ? FontStyle.normal
                                           : FontStyle.italic,
-                                      fontWeight: _zenDepthIndex == idx
+                                      fontWeight: _modeIndex == i
                                           ? FontWeight.w600
                                           : FontWeight.w400,
-                                      fontSize: 15,
-                                      color: _zenDepthIndex == idx
+                                      fontSize: 16.5,
+                                      color: _modeIndex == i
                                           ? p.inkPrimary
-                                          : p.inkSecondary,
+                                          : p.inkSecondary.withValues(
+                                              alpha: 0.6,
+                                            ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                         ],
-                      )
-                    else if (_modeIndex == 3)
-                      TouchLink(
-                        onTap: () => setState(() => _trialsOverlayOpen = true),
+                      ),
+                      const SizedBox(height: 10),
+                      // Interactive Rotatable Astrolabe Dial (224x224)
+                      GestureDetector(
+                        onPanStart: (details) {
+                          _snapController.stop();
+                          _dragStartPointerDeg = _pointerAngleDeg(
+                            details.localPosition,
+                            224,
+                          );
+                          _dragStartDialDeg = _dialAngleDeg;
+                        },
+                        onPanUpdate: (details) {
+                          final cur = _pointerAngleDeg(
+                            details.localPosition,
+                            224,
+                          );
+                          var delta = cur - _dragStartPointerDeg;
+                          if (delta > 180) delta -= 360;
+                          if (delta < -180) delta += 360;
+                          final nextAngle = _dragStartDialDeg + delta;
+                          final nearest =
+                              ((-nextAngle / 90).round() % 4 + 4) % 4;
+                          if (nearest != _modeIndex) {
+                            unawaited(HapticFeedback.selectionClick());
+                          }
+                          setState(() {
+                            _dialAngleDeg = nextAngle;
+                            _modeIndex = nearest;
+                          });
+                        },
+                        onPanEnd: (_) {
+                          final snappedStep = (_dialAngleDeg / 90).round();
+                          _animateDialTo(snappedStep * 90.0, -snappedStep);
+                        },
+                        child: SizedBox(
+                          width: 224,
+                          height: 224,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CustomPaint(
+                                size: const Size(224, 224),
+                                painter: _AstrolabePointerPainter(
+                                  inkColor: p.inkPrimary,
+                                ),
+                              ),
+                              Transform.rotate(
+                                angle: _dialAngleDeg * (math.pi / 180),
+                                child: CustomPaint(
+                                  size: const Size(224, 224),
+                                  painter: _AstrolabeDialRingPainter(
+                                    inkColor: p.inkPrimary,
+                                    fillColor: p.bgCanvas,
+                                  ),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: _launchSelectedMode,
+                                child: Container(
+                                  width: 108,
+                                  height: 108,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: p.inkPrimary.withValues(
+                                        alpha: 0.52,
+                                      ),
+                                      width: 1.0,
+                                    ),
+                                    gradient: RadialGradient(
+                                      colors: [
+                                        p.bgCanvas.withValues(alpha: 0.55),
+                                        p.bgSurface.withValues(alpha: 0.25),
+                                      ],
+                                    ),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        activeMode.$4,
+                                        width: 36,
+                                        height: 36,
+                                        colorFilter: ColorFilter.mode(
+                                          p.inkPrimary,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        activeMode.$5,
+                                        style: TextStyle(
+                                          fontFamily: 'CormorantGaramond',
+                                          fontStyle: FontStyle.italic,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                          color: p.inkPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        activeMode.$2,
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontSize: 24),
+                      ),
+                      const SizedBox(height: 4),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 250),
                         child: Text(
-                          isId
-                              ? '0 / 9 Laurels Diraih ->'
-                              : '0 / 9 Laurels Claimed ->',
+                          activeMode.$3,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontFamily: 'CormorantGaramond',
+                                fontStyle: FontStyle.italic,
+                                fontSize: 14.5,
+                              ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (_modeIndex == 0)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final (idx, label) in [
+                              (0, 'Novice'),
+                              (1, 'Scholar'),
+                              (2, 'Master'),
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _zenDepthIndex = idx),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: _zenDepthIndex == idx
+                                              ? p.inkPrimary
+                                              : Colors.transparent,
+                                          width: 1.0,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      label,
+                                      style: TextStyle(
+                                        fontFamily: 'CormorantGaramond',
+                                        fontStyle: _zenDepthIndex == idx
+                                            ? FontStyle.normal
+                                            : FontStyle.italic,
+                                        fontWeight: _zenDepthIndex == idx
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                        fontSize: 15,
+                                        color: _zenDepthIndex == idx
+                                            ? p.inkPrimary
+                                            : p.inkSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        )
+                      else if (_modeIndex == 3)
+                        TouchLink(
+                          onTap: () =>
+                              setState(() => _trialsOverlayOpen = true),
+                          child: Text(
+                            isId
+                                ? '0 / 9 Laurels Diraih ->'
+                                : '0 / 9 Laurels Claimed ->',
+                            style: TextStyle(
+                              fontFamily: 'CormorantGaramond',
+                              fontStyle: FontStyle.italic,
+                              fontSize: 14.5,
+                              color: p.accentSecondary,
+                            ),
+                          ),
+                        )
+                      else
+                        Text(
+                          _modeIndex == 1
+                              ? (isId
+                                    ? 'Mulai dari Tier I · Adaptif naik'
+                                    : 'Starts at Tier I · Adapts upward')
+                              : (isId
+                                    ? '3 Kesalahan · Rekor Streak'
+                                    : '3 Mistakes · Personal Best Streak'),
                           style: TextStyle(
                             fontFamily: 'CormorantGaramond',
                             fontStyle: FontStyle.italic,
-                            fontSize: 14.5,
+                            fontSize: 14,
                             color: p.accentSecondary,
                           ),
                         ),
-                      )
-                    else
-                      Text(
-                        _modeIndex == 1
-                            ? (isId
-                                  ? 'Mulai dari Tier I · Adaptif naik'
-                                  : 'Starts at Tier I · Adapts upward')
-                            : (isId
-                                  ? '3 Kesalahan · Rekor Streak'
-                                  : '3 Mistakes · Personal Best Streak'),
-                        style: TextStyle(
-                          fontFamily: 'CormorantGaramond',
-                          fontStyle: FontStyle.italic,
-                          fontSize: 14,
-                          color: p.accentSecondary,
+                      const Spacer(),
+                      Divider(
+                        height: 1,
+                        thickness: 0.7,
+                        color: p.borderHairline.withValues(alpha: 0.6),
+                      ),
+                      const SizedBox(height: 10),
+                      SvgPicture.asset(
+                        'assets/symbols/act_and_enigma/seal_enigma_final.svg',
+                        width: 26,
+                        height: 26,
+                        colorFilter: ColorFilter.mode(
+                          p.inkPrimary,
+                          BlendMode.srcIn,
                         ),
                       ),
-                    const Spacer(),
-                    Divider(
-                      height: 1,
-                      thickness: 0.7,
-                      color: p.borderHairline.withValues(alpha: 0.6),
-                    ),
-                    const SizedBox(height: 10),
-                    SvgPicture.asset(
-                      'assets/symbols/act_and_enigma/seal_enigma_final.svg',
-                      width: 26,
-                      height: 26,
-                      colorFilter: ColorFilter.mode(
-                        p.inkPrimary,
-                        BlendMode.srcIn,
+                      const SizedBox(height: 4),
+                      Text(
+                        'Final Enigma',
+                        style: TextStyle(
+                          fontFamily: 'CormorantGaramond',
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          color: p.inkPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Final Enigma',
-                      style: TextStyle(
-                        fontFamily: 'CormorantGaramond',
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        color: p.inkPrimary,
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final stage in [1, 2, 3])
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: TouchLink(
-                              onTap: () => _launchFinalEnigma(stage),
-                              child: Text(
-                                'Gate ${toRoman(stage)}',
-                                style: TextStyle(
-                                  fontFamily: 'CormorantGaramond',
-                                  fontStyle: FontStyle.italic,
-                                  fontSize: 15.5,
-                                  color: p.inkPrimary,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final stage in [1, 2, 3])
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: TouchLink(
+                                onTap: () => _launchFinalEnigma(stage),
+                                child: Text(
+                                  'Gate ${toRoman(stage)}',
+                                  style: TextStyle(
+                                    fontFamily: 'CormorantGaramond',
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: 15.5,
+                                    color: p.inkPrimary,
+                                  ),
                                 ),
                               ),
                             ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          TouchLink(
+                            onTap: () => context.push('/challenge-code'),
+                            child: Text(
+                              isId ? 'Kode Tantangan' : 'Challenge Code',
+                              style: TextStyle(
+                                fontFamily: 'CormorantGaramond',
+                                fontStyle: FontStyle.italic,
+                                fontSize: 14.5,
+                                color: p.accentSecondary,
+                              ),
+                            ),
                           ),
-                      ],
-                    ),
-                  ],
+                          Text(
+                            '  ·  ',
+                            style: TextStyle(color: p.inkSecondary),
+                          ),
+                          TouchLink(
+                            onTap: () => context.push('/duel'),
+                            child: Text(
+                              isId ? 'Duel 2 Pemain ->' : '2P Duel ->',
+                              style: TextStyle(
+                                fontFamily: 'CormorantGaramond',
+                                fontStyle: FontStyle.italic,
+                                fontSize: 14.5,
+                                color: p.accentSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (_trialsOverlayOpen)
-                _TrialsConstellationOverlay(
-                  palette: p,
-                  isIndonesian: isId,
-                  onClose: () => setState(() => _trialsOverlayOpen = false),
-                  onSelectTrial: _launchTrialPrimitive,
-                ),
-            ],
+                if (_trialsOverlayOpen)
+                  _TrialsConstellationOverlay(
+                    palette: p,
+                    isIndonesian: isId,
+                    onClose: () => setState(() => _trialsOverlayOpen = false),
+                    onSelectTrial: _launchTrialPrimitive,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

@@ -22,22 +22,28 @@ void main() {
     });
 
     test(
-      'F-07 unlocks 3 initial Codices per Act plus 1 per 25 solves up to 7',
+      'F-07 unlocks 1 initial Codex sequentially plus 1 per 25 solves up to 21',
       () {
-        expect(rules.eligibleCodicesInAct(0), equals(3));
-        expect(rules.eligibleCodicesInAct(24), equals(3));
-        expect(rules.eligibleCodicesInAct(25), equals(4));
-        expect(rules.eligibleCodicesInAct(50), equals(5));
-        expect(rules.eligibleCodicesInAct(75), equals(6));
-        expect(rules.eligibleCodicesInAct(100), equals(7));
+        expect(rules.eligibleCodicesInAct(0), equals(1));
+        expect(rules.eligibleCodicesInAct(24), equals(1));
+        expect(rules.eligibleCodicesInAct(25), equals(2));
+        expect(rules.eligibleCodicesInAct(50), equals(3));
+        expect(rules.eligibleCodicesInAct(150), equals(7));
         expect(rules.eligibleCodicesInAct(250), equals(7));
+
+        expect(rules.eligibleTotalCodices(0), equals(1));
+        expect(rules.eligibleTotalCodices(24), equals(1));
+        expect(rules.eligibleTotalCodices(25), equals(2));
+        expect(rules.eligibleTotalCodices(175), equals(8));
+        expect(rules.eligibleTotalCodices(500), equals(21));
+        expect(rules.eligibleTotalCodices(999), equals(21));
       },
     );
 
     test('separates Eligibility vs Availability with Coming Soon state', () {
       expect(
         rules.resolveCodexState(
-          codexOrderInAct: 4,
+          codexOrderInAct: 2,
           uniqueValidSolves: 25,
           isContentPackReleased: false,
           solvedInCodex: 0,
@@ -46,12 +52,30 @@ void main() {
       );
       expect(
         rules.resolveCodexState(
-          codexOrderInAct: 4,
+          codexOrderInAct: 2,
           uniqueValidSolves: 24,
           isContentPackReleased: true,
           solvedInCodex: 0,
         ),
         equals(CodexAvailabilityState.locked),
+      );
+      expect(
+        rules.resolveSequentialCodexState(
+          globalCodexOrder: 8,
+          totalUniqueValidSolves: 174,
+          isContentPackReleased: true,
+          solvedInCodex: 0,
+        ),
+        equals(CodexAvailabilityState.locked),
+      );
+      expect(
+        rules.resolveSequentialCodexState(
+          globalCodexOrder: 8,
+          totalUniqueValidSolves: 175,
+          isContentPackReleased: true,
+          solvedInCodex: 0,
+        ),
+        equals(CodexAvailabilityState.unlockedReady),
       );
       expect(
         rules.resolveCodexState(

@@ -38,7 +38,7 @@ class ResolutionCommitResult {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  static const int dailyProceduralInsightCap = 100;
+  static const int dailyProceduralInsightCap = 30;
 
   AppDatabase(super.e);
 
@@ -328,8 +328,58 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Deducts a wrong-attempt penalty up to [penaltyAmount] without ever going below 0.
+  /// Returns the actual non-negative amount deducted (0 if balance was already 0).
+  Future<int> applyWrongAttemptPenalty({
+    required String profileId,
+    required String idempotencyKey,
+    required int penaltyAmount,
+    required String referenceId,
+    required int nowEpochMs,
+  }) async {
+    if (penaltyAmount <= 0) return 0;
+    return transaction(() async {
+      await ensureLocalProfile(profileId: profileId, nowEpochMs: nowEpochMs);
+      final wallet = await (select(
+        insightWallets,
+      )..where((t) => t.profileId.equals(profileId))).getSingle();
+      if (wallet.balance <= 0) return 0;
+
+      final existingTx =
+          await (select(insightTransactions)
+                ..where((t) => t.idempotencyKey.equals(idempotencyKey)))
+              .getSingleOrNull();
+      if (existingTx != null) return 0;
+
+      final actualDebit = wallet.balance < penaltyAmount
+          ? wallet.balance
+          : penaltyAmount;
+      final nextBalance = wallet.balance - actualDebit;
+
+      await into(insightTransactions).insert(
+        InsightTransactionsCompanion.insert(
+          transactionId: 'tx_$idempotencyKey',
+          idempotencyKey: idempotencyKey,
+          delta: -actualDebit,
+          source: 'wrong_attempt_penalty',
+          referenceId: referenceId,
+          createdAt: nowEpochMs,
+        ),
+      );
+      await (update(
+        insightWallets,
+      )..where((t) => t.profileId.equals(profileId))).write(
+        InsightWalletsCompanion(
+          balance: Value(nextBalance),
+          updatedAt: Value(nowEpochMs),
+        ),
+      );
+      return actualDebit;
+    });
+  }
+
   /// Records a procedural outcome (Infinitum / Zen / Brain Madness) and enforces
-  /// the 100 Insight / UTC day cap atomically via idx_proc_date_reward.
+  /// the 30 Insight / UTC day cap atomically via idx_proc_date_reward.
   Future<int> commitProceduralOutcome({
     required String profileId,
     required String signature,
@@ -425,6 +475,28 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Grants an Act Seal or Final Enigma Seal idempotently.
+  Future<bool> grantSpecialSeal({
+    required String codexId,
+    required String sealId,
+    required int nowEpochMs,
+  }) async {
+    return transaction(() async {
+      final existing = await (select(
+        knowledgeSeals,
+      )..where((t) => t.sealId.equals(sealId))).getSingleOrNull();
+      if (existing != null) return false;
+      await into(knowledgeSeals).insert(
+        KnowledgeSealsCompanion.insert(
+          codexId: codexId,
+          sealId: sealId,
+          grantedAt: nowEpochMs,
+        ),
+      );
+      return true;
+    });
+  }
+
   Future<void> saveIdentitySnapshot({
     required String snapshotId,
     required String typeId,
@@ -493,6 +565,17 @@ class AppDatabase extends _$AppDatabase {
         .get();
   }
 
+  /// Returns all story puzzle IDs already validly solved (for Quick Play anti-repeat).
+  Future<Set<String>> getSolvedStoryPuzzleIds() async {
+    final rows =
+        await (select(levelProgresses)..where(
+              (t) =>
+                  t.status.isNotValue('unresolved') & t.revealed.equals(false),
+            ))
+            .get();
+    return rows.map((r) => r.puzzleId).toSet();
+  }
+
   /// Returns the current 1-based frontier slot (1..50) for [codexId].
   Future<int> getCodexFrontier(String codexId) async {
     final row = await (select(
@@ -524,5 +607,21 @@ class AppDatabase extends _$AppDatabase {
     return select(knowledgeSeals)
         .watch()
         .map((rows) => rows.map((r) => r.sealId).toSet());
+  }
+
+  /// Clears local gameplay progress atomically (used by Settings -> Reset Progress).
+  Future<void> resetAllProgress() async {
+    await transaction(() async {
+      await delete(puzzleAttempts).go();
+      await delete(levelProgresses).go();
+      await delete(codexProgresses).go();
+      await delete(insightTransactions).go();
+      await delete(insightWallets).go();
+      await delete(knowledgeXpLedgers).go();
+      await delete(proceduralOutcomes).go();
+      await delete(knowledgeSeals).go();
+      await delete(mindIdentityHistories).go();
+      await delete(selectionHistories).go();
+    });
   }
 }

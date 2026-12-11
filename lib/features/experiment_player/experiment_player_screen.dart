@@ -6,15 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/assets/dvs_assets.dart';
 import '../../core/audio/audio_controller.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/florentine_widgets.dart';
 import '../../engine/sense_engine.dart';
-import '../../l10n/app_localizations.dart';
 import '../app_state/app_providers.dart';
 import '../app_state/session_coordinator.dart';
 import 'primitive_painter.dart';
+import 'revelation_overlay.dart';
 
 class ExperimentPlayerScreen extends ConsumerStatefulWidget {
   final PlaySessionKind sessionKind;
@@ -43,12 +44,45 @@ class _ExperimentPlayerScreenState
   late DateTime _startedAt;
   int _sessionStreak = 0;
   int _episodeCounter = 1;
+  int _madnessLives = 3;
+
+  bool get _isMadness => _payload.mode == 'brain_madness';
+  bool get _isZen => _payload.mode == 'zen';
+  bool get _isEndless => _payload.mode == 'infinite_mixed';
+  bool get _isTrial => _payload.mode.startsWith('mastery_trial_');
+  bool get _isWeeklyGrand => _payload.mode == 'weekly_grand';
+
+  BgmMood _resolveMoodForPayload(ActiveExperimentPayload p) {
+    if (p.mode == 'brain_madness') return BgmMood.madness;
+    if (p.mode == 'zen') return BgmMood.zen;
+    if (p.mode.startsWith('final_enigma')) return BgmMood.enigma;
+    if (p.mode == 'infinite_mixed' || p.mode == 'weekly_grand') {
+      return BgmMood.canon;
+    }
+    if (widget.sessionKind == PlaySessionKind.chronicle) {
+      return switch (p.puzzle.act) {
+        1 => BgmMood.chamber,
+        2 => BgmMood.goldenRatio,
+        _ => BgmMood.nocturne,
+      };
+    }
+    return BgmMood.chamber;
+  }
 
   @override
   void initState() {
     super.initState();
     _payload = widget.initialPayload;
     _resetForPayload(_payload);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(
+          ref
+              .read(audioControllerProvider)
+              .playBgm(_resolveMoodForPayload(_payload)),
+        );
+      }
+    });
   }
 
   void _resetForPayload(ActiveExperimentPayload next) {
@@ -72,6 +106,7 @@ class _ExperimentPlayerScreenState
       engine: ref.read(senseEngineProvider),
       db: ref.read(databaseProvider),
       repo: repo,
+      installSalt: ref.read(appSettingsProvider).installSalt,
     );
     _episodeCounter++;
 
@@ -89,10 +124,44 @@ class _ExperimentPlayerScreenState
         next = await loader.loadNextQuickPlay(episodeCounter: _episodeCounter);
         break;
       case PlaySessionKind.infinitum:
+        if (_isWeeklyGrand) {
+          final currentSlot = _payload.codexSlot ?? 1;
+          final nextSlot = currentSlot >= 5 ? 1 : currentSlot + 1;
+          final weekKey = AppSettingsState.currentUtcWeekKey();
+          final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
+            installSalt: 'weekly_grand_v1',
+            mode: weekKey,
+            episodeIndex: nextSlot,
+          );
+          final tier = DifficultyTier.values[nextSlot.clamp(1, 5)];
+          final gen = ref
+              .read(senseEngineProvider)
+              .proceduralGenerator
+              .generate(seed: seed, tier: tier);
+          next = ActiveExperimentPayload(
+            puzzle: gen.puzzle,
+            mode: 'weekly_grand',
+            entryPath: 'weekly',
+            codexSlot: nextSlot,
+            canonicalSignature: gen.canonicalSignature,
+            templateId: gen.templateId,
+          );
+          break;
+        }
+        if (_payload.mode == 'final_enigma') {
+          final nextStage = ((_payload.codexSlot ?? 1) + 1).clamp(1, 3);
+          next = loader.loadFinalEnigmaStage(nextStage);
+          break;
+        }
+        final nextTierIdx = _isEndless
+            ? (_payload.puzzle.tier.index +
+                      (_sessionStreak > 0 && _sessionStreak % 2 == 0 ? 1 : 0))
+                  .clamp(0, DifficultyTier.values.length - 1)
+            : _payload.puzzle.tier.index;
         next = loader.loadNextInfinitum(
           mode: _payload.mode,
           episodeCounter: _episodeCounter,
-          tier: _payload.puzzle.tier,
+          tier: DifficultyTier.values[nextTierIdx],
         );
         break;
     }
@@ -167,23 +236,287 @@ class _ExperimentPlayerScreenState
         _isCorrectFeedback = true;
         _feedbackBanner = settings.localeCode == 'id' ? 'Tepat!' : 'Solved!';
       });
-      await _persistOutcome(isSolved: true, revealed: false);
+      final actualGranted = await _persistOutcome(
+        isSolved: true,
+        revealed: false,
+      );
+      if (mounted && actualGranted > 0) {
+        setState(() {
+          _feedbackBanner = settings.localeCode == 'id'
+              ? 'Tepat! +$actualGranted Insight'
+              : 'Solved! +$actualGranted Insight';
+        });
+      }
       if (mounted) _showExplanationSheet(wasSolved: true);
     } else {
       if (settings.hapticsEnabled) HapticFeedback.heavyImpact();
       unawaited(audio.playSfx('sfx_wrong.wav'));
+      final nextSession = _session.recordWrongAttempt();
+      final isPenaltyExempt =
+          _isZen ||
+          _payload.mode == 'challenge_code' ||
+          _payload.mode == 'final_enigma';
+      final penalty = InsightEconomyRules.wrongPenaltyForAttempt(
+        wrongAttempts: nextSession.wrongAttempts,
+        isZenMode: isPenaltyExempt,
+      );
+      var deducted = 0;
+      if (penalty > 0) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        deducted = await ref
+            .read(databaseProvider)
+            .applyWrongAttemptPenalty(
+              profileId: 'local_default',
+              idempotencyKey:
+                  'pen_${_payload.puzzle.id}_${nextSession.wrongAttempts}_$now',
+              penaltyAmount: penalty,
+              referenceId: _payload.puzzle.id,
+              nowEpochMs: now,
+            );
+      }
+      if (!mounted) return;
+      final penaltySuffix = deducted > 0 ? ' (-$deducted Insight)' : '';
+      if (_isMadness) {
+        final nextLives = (_madnessLives - 1).clamp(0, 3);
+        setState(() {
+          _madnessLives = nextLives;
+          _session = nextSession;
+          _pendingDoubleTapId = null;
+          _isCorrectFeedback = false;
+          _feedbackBanner = nextLives == 0
+              ? (settings.localeCode == 'id'
+                    ? '3 kesalahan — sesi berakhir.$penaltySuffix'
+                    : '3 mistakes — run ended.$penaltySuffix')
+              : (settings.localeCode == 'id'
+                    ? 'Belum tepat · Sisa $nextLives nyawa$penaltySuffix'
+                    : 'Not quite · $nextLives lives left$penaltySuffix');
+        });
+        if (nextLives == 0 && mounted) {
+          _showMadnessGameOverSheet();
+        }
+        return;
+      }
       setState(() {
-        _session = _session.recordWrongAttempt();
+        _session = nextSession;
         _pendingDoubleTapId = null;
         _isCorrectFeedback = false;
         _feedbackBanner = settings.localeCode == 'id'
-            ? 'Belum tepat. Amati kembali aturannya.'
-            : 'Not quite. Observe the pattern again.';
+            ? 'Belum tepat. Amati kembali aturannya.$penaltySuffix'
+            : 'Not quite. Observe the pattern again.$penaltySuffix';
       });
     }
   }
 
-  Future<void> _persistOutcome({
+  Future<void> _useHint() async {
+    if (_hintVisible) return;
+    final settings = ref.read(appSettingsProvider);
+    final isId = settings.localeCode == 'id';
+    final audio = ref.read(audioControllerProvider);
+
+    if (settings.hasDailyFreeHintAvailable) {
+      await ref.read(appSettingsProvider.notifier).consumeDailyFreeHint();
+      unawaited(audio.playSfx('sfx_hint_reveal.wav'));
+      if (mounted) {
+        setState(() {
+          _hintVisible = true;
+          _isCorrectFeedback = true;
+          _feedbackBanner = isId
+              ? 'Petunjuk harian gratis digunakan (1/hari).'
+              : 'Daily free hint used (1/day).';
+        });
+      }
+      return;
+    }
+
+    final balance = ref.read(walletBalanceProvider).value ?? 0;
+    const cost = InsightEconomyRules.hintCost;
+    if (balance < cost) {
+      unawaited(audio.playSfx('sfx_wrong.wav'));
+      setState(() {
+        _isCorrectFeedback = false;
+        _feedbackBanner = isId
+            ? 'Insight tidak cukup (butuh $cost, saldo $balance).'
+            : 'Insufficient Insight (need $cost, have $balance).';
+      });
+      return;
+    }
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await ref
+        .read(databaseProvider)
+        .applyWalletTransaction(
+          profileId: 'local_default',
+          idempotencyKey: 'hint_${_payload.puzzle.id}_$now',
+          delta: -cost,
+          source: 'paid_hint',
+          referenceId: _payload.puzzle.id,
+          nowEpochMs: now,
+        );
+    unawaited(audio.playSfx('sfx_hint_reveal.wav'));
+    if (mounted) {
+      setState(() {
+        _hintVisible = true;
+        _isCorrectFeedback = true;
+        _feedbackBanner = isId
+            ? 'Petunjuk dibuka (-$cost Insight).'
+            : 'Hint revealed (-$cost Insight).';
+      });
+    }
+  }
+
+  Future<void> _useSkip() async {
+    final settings = ref.read(appSettingsProvider);
+    final isId = settings.localeCode == 'id';
+    final audio = ref.read(audioControllerProvider);
+    final balance = ref.read(walletBalanceProvider).value ?? 0;
+    const cost = InsightEconomyRules.skipCost;
+
+    if (balance < cost) {
+      unawaited(audio.playSfx('sfx_wrong.wav'));
+      setState(() {
+        _isCorrectFeedback = false;
+        _feedbackBanner = isId
+            ? 'Insight tidak cukup untuk Skip (butuh $cost, saldo $balance).'
+            : 'Insufficient Insight to skip (need $cost, have $balance).';
+      });
+      return;
+    }
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await ref
+        .read(databaseProvider)
+        .applyWalletTransaction(
+          profileId: 'local_default',
+          idempotencyKey: 'skip_${_payload.puzzle.id}_$now',
+          delta: -cost,
+          source: 'paid_skip',
+          referenceId: _payload.puzzle.id,
+          nowEpochMs: now,
+        );
+    unawaited(audio.playSfx('sfx_page_turn.wav'));
+    setState(() => _session = _session.markSkipped());
+    await _persistOutcome(isSolved: false, revealed: true);
+    if (mounted) {
+      _showExplanationSheet(wasSolved: false);
+    }
+  }
+
+  void _showMadnessGameOverSheet() {
+    final settings = ref.read(appSettingsProvider);
+    final p = DvsPalette.of(settings.themeMode);
+    final isId = settings.localeCode == 'id';
+    final balance = ref.read(walletBalanceProvider).value ?? 0;
+    const continueCost = InsightEconomyRules.madnessContinueCost;
+    final canContinue = balance >= continueCost;
+    showModalBottomSheet<void>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: p.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'BRAIN MADNESS',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isId
+                  ? 'Sesi Berakhir (3 Kesalahan)'
+                  : 'Run Complete (3 Mistakes)',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isId
+                  ? 'Streak dicapai: $_sessionStreak eksperimen.'
+                  : 'Streak reached: $_sessionStreak studies.',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FlorentineButton(
+                palette: p,
+                icon: Icons.favorite_outline_rounded,
+                label: canContinue
+                    ? (isId
+                          ? 'Lanjut (+1 Nyawa) · $continueCost Insight'
+                          : 'Continue (+1 Life) · $continueCost Insight')
+                    : (isId
+                          ? 'Lanjut · $continueCost Insight (Saldo: $balance)'
+                          : 'Continue · $continueCost Insight (Have: $balance)'),
+                onPressed: canContinue
+                    ? () async {
+                        final now = DateTime.now().millisecondsSinceEpoch;
+                        await ref
+                            .read(databaseProvider)
+                            .applyWalletTransaction(
+                              profileId: 'local_default',
+                              idempotencyKey: 'madness_cont_$now',
+                              delta: -continueCost,
+                              source: 'madness_continue',
+                              referenceId: _payload.puzzle.id,
+                              nowEpochMs: now,
+                            );
+                        if (!ctx.mounted) return;
+                        Navigator.of(ctx).pop();
+                        setState(() {
+                          _madnessLives = 1;
+                          _feedbackBanner = isId
+                              ? 'Nyawa dipulihkan (-$continueCost Insight).'
+                              : 'Life restored (-$continueCost Insight).';
+                          _isCorrectFeedback = true;
+                        });
+                      }
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(isId ? 'Mulai Ulang (Gratis)' : 'Restart (Free)'),
+                onPressed: () async {
+                  Navigator.of(ctx).pop();
+                  setState(() {
+                    _madnessLives = 3;
+                    _sessionStreak = 0;
+                  });
+                  await _loadNextExperiment();
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  context.pop();
+                },
+                child: Text(
+                  isId ? 'Kembali ke Hub' : 'Back to Hub',
+                  style: TextStyle(color: p.inkSecondary),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<int> _persistOutcome({
     required bool isSolved,
     required bool revealed,
   }) async {
@@ -192,20 +525,35 @@ class _ExperimentPlayerScreenState
     final codexNum = int.tryParse(_payload.puzzle.codexId.split('_').last) ?? 1;
     final elapsed = DateTime.now().difference(_startedAt).inMilliseconds;
 
+    if (_payload.mode == 'challenge_code') {
+      // AGENTS.md §4.2: Challenge Code grants 0 Insight, 0 XP, 0 Story Credit.
+      return 0;
+    }
+
+    final isRewardEligible =
+        _payload.mode != 'challenge_code' && _payload.mode != 'final_enigma';
+    final solveReward = isSolved && !revealed && isRewardEligible
+        ? InsightEconomyRules.solveRewardForWrongAttempts(
+            _session.wrongAttempts,
+          )
+        : 0;
+
+    var actualInsightGranted = 0;
+
     if (_payload.canonicalSignature != null) {
-      await db.commitProceduralOutcome(
+      actualInsightGranted = await db.commitProceduralOutcome(
         profileId: 'local_default',
         signature: _payload.canonicalSignature!,
         templateId: _payload.templateId ?? 'procedural',
         tier: _payload.puzzle.tier.index + 1,
         assisted: _hintVisible || revealed,
         dateUtc: DateTime.now().toUtc().toIso8601String().substring(0, 10),
-        requestedInsight: isSolved && !revealed ? 10 : 0,
+        requestedInsight: solveReward,
         idempotencyKey: 'proc_${_payload.canonicalSignature}_$now',
         nowEpochMs: now,
       );
     } else {
-      await db.commitStoryResolution(
+      final storyCommit = await db.commitStoryResolution(
         profileId: 'local_default',
         attemptId: 'att_${_payload.puzzle.id}_$now',
         puzzleId: _payload.puzzle.id,
@@ -222,11 +570,12 @@ class _ExperimentPlayerScreenState
         revealed: revealed,
         activeDurationMs: elapsed,
         idempotencyKey: 'story_${_payload.puzzle.id}',
-        insightDelta: isSolved && !revealed ? 15 : 0,
+        insightDelta: solveReward,
         xpEventId: 'xp_${_payload.puzzle.id}',
         xpDelta: isSolved && !revealed ? 25 : 0,
         nowEpochMs: now,
       );
+      actualInsightGranted = storyCommit.insightApplied ? solveReward : 0;
 
       if (_payload.codexId != null && _payload.codexSlot != null) {
         await db.advanceCodexFrontier(
@@ -234,14 +583,132 @@ class _ExperimentPlayerScreenState
           (_payload.codexSlot! + 1).clamp(1, 50),
         );
         if (isSolved && _payload.codexSlot == 50) {
-          await db.grantCodexSealIfComplete(
+          final granted = await db.grantCodexSealIfComplete(
             codexNum: codexNum,
             codexId: _payload.codexId!,
             sealId: 'symbol_knowledge_${codexNum.toString().padLeft(2, '0')}',
             nowEpochMs: now,
           );
+          if (granted && mounted) {
+            final settings = ref.read(appSettingsProvider);
+            final isId = settings.localeCode == 'id';
+            await showRevelationModal(
+              context,
+              palette: DvsPalette.of(settings.themeMode),
+              eyebrow: isId
+                  ? 'SEGEL PENGETAHUAN TERBUKA'
+                  : 'KNOWLEDGE SEAL GRANTED',
+              title: isId
+                  ? 'Codex $codexNum Tuntas'
+                  : 'Codex $codexNum Complete',
+              subtitle: isId
+                  ? 'Fragmen baru dari The Lost Manuscript kini tersimpan di Arsip Anda.'
+                  : 'A new fragment of The Lost Manuscript has been preserved in your Archive.',
+              svgAsset: DvsAssets.knowledgeSeals[(codexNum - 1).clamp(0, 20)],
+              actionLabel: isId ? 'Lanjutkan' : 'Continue',
+            );
+          }
         }
       }
+
+      if (isSolved && storyCommit.uniqueActSolves >= 350) {
+        final act = _payload.puzzle.act.clamp(1, 3);
+        final actGranted = await db.grantSpecialSeal(
+          codexId: 'act_$act',
+          sealId: 'symbol_act_$act',
+          nowEpochMs: now,
+        );
+        if (actGranted && mounted) {
+          final settings = ref.read(appSettingsProvider);
+          final isId = settings.localeCode == 'id';
+          await showRevelationModal(
+            context,
+            palette: DvsPalette.of(settings.themeMode),
+            eyebrow: isId ? 'SEGEL BABAK TERBUKA' : 'ACT SEAL GRANTED',
+            title: isId
+                ? 'Babak ${toRoman(act)} Tuntas'
+                : 'Act ${toRoman(act)} Complete',
+            subtitle: isId
+                ? 'Seluruh 350 studi pada Babak ${toRoman(act)} telah terselesaikan.'
+                : 'All 350 studies of Act ${toRoman(act)} have been mastered.',
+            svgAsset: DvsAssets.actSealAsset(act),
+            actionLabel: isId ? 'Lanjutkan' : 'Continue',
+          );
+        }
+      }
+    }
+
+    if (isSolved &&
+        _payload.mode == 'final_enigma' &&
+        (_payload.codexSlot ?? 1) >= 3) {
+      final granted = await db.grantSpecialSeal(
+        codexId: 'final_enigma',
+        sealId: 'symbol_enigma',
+        nowEpochMs: now,
+      );
+      if (granted && mounted) {
+        final settings = ref.read(appSettingsProvider);
+        final isId = settings.localeCode == 'id';
+        await showRevelationModal(
+          context,
+          palette: DvsPalette.of(settings.themeMode),
+          eyebrow: 'THE FINAL ENIGMA',
+          title: isId ? 'Segel Enigma Terungkap' : 'Enigma Seal Revealed',
+          subtitle: isId
+              ? 'Anda telah menuntaskan tiga tahap Final Enigma dalam keheningan.'
+              : 'You have completed all three stages of The Final Enigma in stillness.',
+          svgAsset: DvsAssets.enigmaSeal,
+          actionLabel: isId ? 'Selesai' : 'Complete',
+        );
+      }
+    }
+
+    if (isSolved) {
+      await ref
+          .read(appSettingsProvider.notifier)
+          .recordSolveTelemetry(
+            firstTryNoHint: _session.wrongAttempts == 0 && !_hintVisible,
+            madnessStreak: _isMadness ? _sessionStreak : null,
+          );
+
+      if (_payload.mode == 'daily_mystery') {
+        await ref.read(appSettingsProvider.notifier).markDailySunCompleted();
+      }
+
+      if (_isWeeklyGrand && (_payload.codexSlot ?? 1) >= 5) {
+        final settings = ref.read(appSettingsProvider);
+        if (!settings.isWeeklyClaimedThisWeek) {
+          final weekKey = AppSettingsState.currentUtcWeekKey();
+          await db.applyWalletTransaction(
+            profileId: 'local_default',
+            idempotencyKey: 'weekly_grand_$weekKey',
+            delta: 20,
+            source: 'weekly_grand_study',
+            referenceId: weekKey,
+            nowEpochMs: now,
+          );
+          await ref.read(appSettingsProvider.notifier).markWeeklyGrandClaimed();
+        }
+        if (mounted) {
+          final isId = ref.read(appSettingsProvider).localeCode == 'id';
+          await showRevelationModal(
+            context,
+            palette: DvsPalette.of(ref.read(appSettingsProvider).themeMode),
+            eyebrow: 'WEEKLY GRAND STUDY',
+            title: isId
+                ? '5 / 5 Studi Mingguan Tuntas'
+                : '5 / 5 Weekly Study Complete',
+            subtitle: isId
+                ? 'Anda menaklukkan rangkaian pekan ini (+20 Insight).'
+                : 'You mastered this week\'s five-study chain (+20 Insight).',
+            svgAsset: DvsAssets.actSealAsset(2),
+            actionLabel: isId ? 'Lanjutkan' : 'Continue',
+          );
+        }
+      }
+
+      ref.invalidate(mindIdentityProvider);
+      ref.invalidate(mindDossierProvider);
     }
 
     await db.recordSelectionEpisode(
@@ -255,6 +722,7 @@ class _ExperimentPlayerScreenState
       outcome: isSolved ? 'solved' : 'skipped',
       closedAt: now,
     );
+    return actualInsightGranted;
   }
 
   void _showExplanationSheet({required bool wasSolved}) {
@@ -302,20 +770,67 @@ class _ExperimentPlayerScreenState
               _payload.puzzle.explanation.resolve(settings.localeCode),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: FlorentineButton(
-                palette: p,
-                icon: Icons.arrow_forward_rounded,
-                label: settings.localeCode == 'id'
-                    ? 'Eksperimen Berikutnya'
-                    : 'Next Experiment',
-                onPressed: () async {
-                  Navigator.of(ctx).pop();
-                  await _loadNextExperiment();
-                },
+            if (widget.sessionKind == PlaySessionKind.chronicle &&
+                wasSolved &&
+                (_payload.codexSlot ?? 0) > 0 &&
+                (_payload.codexSlot ?? 0) % 10 == 0 &&
+                (_payload.codexSlot ?? 0) < 50) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(color: p.accentSecondary, width: 2.0),
+                  ),
+                ),
+                child: Text(
+                  settings.localeCode == 'id'
+                      ? 'Marginalia (${_payload.codexSlot}/50): "Setiap garis yang kau pahami membuka halaman tersembunyi dari The Lost Manuscript."'
+                      : 'Marginalia (${_payload.codexSlot}/50): "Every proportion you uncover loosens another leaf of The Lost Manuscript."',
+                  style: TextStyle(
+                    fontFamily: 'CormorantGaramond',
+                    fontStyle: FontStyle.italic,
+                    fontSize: 14.5,
+                    color: p.accentSecondary,
+                  ),
+                ),
               ),
+            ],
+            const SizedBox(height: 20),
+            Builder(
+              builder: (_) {
+                final isSingleShotDone =
+                    _payload.mode == 'daily_mystery' ||
+                    _payload.mode == 'challenge_code' ||
+                    (_payload.mode == 'final_enigma' &&
+                        (_payload.codexSlot ?? 1) >= 3) ||
+                    (_isTrial && (_payload.codexSlot ?? 1) >= 50) ||
+                    (_isWeeklyGrand && (_payload.codexSlot ?? 1) >= 5);
+                return SizedBox(
+                  width: double.infinity,
+                  child: FlorentineButton(
+                    palette: p,
+                    icon: isSingleShotDone
+                        ? Icons.check_rounded
+                        : Icons.arrow_forward_rounded,
+                    label: isSingleShotDone
+                        ? (settings.localeCode == 'id'
+                              ? 'Selesai & Kembali'
+                              : 'Done & Return')
+                        : (settings.localeCode == 'id'
+                              ? 'Eksperimen Berikutnya'
+                              : 'Next Experiment'),
+                    onPressed: () async {
+                      Navigator.of(ctx).pop();
+                      if (isSingleShotDone) {
+                        if (mounted) context.pop();
+                      } else {
+                        await _loadNextExperiment();
+                      }
+                    },
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 8),
             SizedBox(
@@ -344,25 +859,23 @@ class _ExperimentPlayerScreenState
   Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
     final p = DvsPalette.of(settings.themeMode);
-    final l10n = AppLocalizations.of(context)!;
     final puzzle = _payload.puzzle;
 
     final progressLabel = widget.sessionKind == PlaySessionKind.chronicle
         ? '${_payload.codexSlot ?? 1} / 50'
-        : 'Streak $_sessionStreak';
-
-    final interactionHint = switch (puzzle.interaction) {
-      InteractionType.singleTap =>
-        settings.localeCode == 'id' ? '1 Ketukan' : 'Single Tap',
-      InteractionType.doubleTap =>
-        settings.localeCode == 'id'
-            ? 'Ketuk 2x Kartu yang Sama'
-            : 'Double Tap Same Card',
-      InteractionType.sequentialPair =>
-        settings.localeCode == 'id'
-            ? 'Pilih 2 Kartu Berurutan'
-            : 'Tap 2 Cards in Order',
-    };
+        : _payload.mode == 'final_enigma'
+        ? 'ENIGMA · ${_payload.codexSlot ?? 1} / 3'
+        : _isWeeklyGrand
+        ? 'WEEKLY · ${_payload.codexSlot ?? 1} / 5'
+        : _isTrial
+        ? 'TRIAL · ${_payload.codexSlot ?? _episodeCounter} / 50'
+        : _isZen
+        ? 'ZEN · ${puzzle.tier.index <= 2 ? 'NOVICE' : (puzzle.tier.index <= 5 ? 'SCHOLAR' : 'MASTER')}'
+        : _isEndless
+        ? 'TIER ${toRoman(puzzle.tier.index + 1)} · STREAK $_sessionStreak'
+        : _isMadness
+        ? '${List.generate(3, (i) => i < _madnessLives ? '●' : '○').join(' ')}  ·  STREAK $_sessionStreak'
+        : 'STREAK $_sessionStreak';
 
     return Scaffold(
       body: ParchmentBackdrop(
@@ -388,30 +901,24 @@ class _ExperimentPlayerScreenState
                         ),
                       ),
                     ),
-                    Text(
-                      progressLabel,
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(fontSize: 11.5, color: p.inkPrimary),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          progressLabel,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(fontSize: 11.5, color: p.inkPrimary),
+                        ),
+                        Text(
+                          '  ·  ${ref.watch(walletBalanceProvider).value ?? 0} Ins',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(fontSize: 11.5, color: p.inkSecondary),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  puzzle.prompt.resolve(settings.localeCode),
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontSize: 24),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  interactionHint,
-                  style: TextStyle(
-                    fontFamily: 'CormorantGaramond',
-                    fontStyle: FontStyle.italic,
-                    fontSize: 14.5,
-                    color: p.accentSecondary,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 Semantics(
                   label: 'Puzzle visual canvas for ${puzzle.primitive.name}',
                   child: Column(
@@ -606,50 +1113,51 @@ class _ExperimentPlayerScreenState
                     ],
                   ),
                 ),
+                const SizedBox(height: 10),
                 Row(
                   children: [
-                    if (_session.freeHintUnlocked && !_hintVisible)
+                    if (!_hintVisible)
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () {
-                            unawaited(
-                              ref
-                                  .read(audioControllerProvider)
-                                  .playSfx('sfx_hint_reveal.wav'),
-                            );
-                            setState(() => _hintVisible = true);
-                          },
+                          onPressed: _useHint,
                           icon: SvgPicture.asset(
                             'assets/ui/ui_hint.svg',
-                            width: 18,
-                            height: 18,
+                            width: 17,
+                            height: 17,
+                            colorFilter: ColorFilter.mode(
+                              p.inkPrimary,
+                              BlendMode.srcIn,
+                            ),
                           ),
-                          label: Text(l10n.freeHint),
+                          label: Text(
+                            settings.hasDailyFreeHintAvailable
+                                ? (settings.localeCode == 'id'
+                                      ? 'Hint · Gratis (1/hari)'
+                                      : 'Hint · Free (1/day)')
+                                : 'Hint · ${InsightEconomyRules.hintCost} Ins',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
-                    if (_session.emergencySkipUnlocked) ...[
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            setState(() => _session = _session.markSkipped());
-                            await _persistOutcome(
-                              isSolved: false,
-                              revealed: true,
-                            );
-                            if (mounted) {
-                              _showExplanationSheet(wasSolved: false);
-                            }
-                          },
-                          icon: SvgPicture.asset(
-                            'assets/ui/ui_skip.svg',
-                            width: 18,
-                            height: 18,
+                    if (!_hintVisible) const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _useSkip,
+                        icon: SvgPicture.asset(
+                          'assets/ui/ui_skip.svg',
+                          width: 17,
+                          height: 17,
+                          colorFilter: ColorFilter.mode(
+                            p.inkPrimary,
+                            BlendMode.srcIn,
                           ),
-                          label: Text(l10n.emergencySkip),
+                        ),
+                        label: Text(
+                          'Skip · ${InsightEconomyRules.skipCost} Ins',
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ],

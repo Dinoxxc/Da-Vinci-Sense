@@ -30,11 +30,13 @@ class SessionPuzzleLoader {
   final SenseEngine engine;
   final AppDatabase db;
   final BundledPackRepository? repo;
+  final String installSalt;
 
   const SessionPuzzleLoader({
     required this.engine,
     required this.db,
     this.repo,
+    this.installSalt = 'local_default_salt',
   });
 
   ActiveExperimentPayload loadChronicleSlot({
@@ -42,27 +44,14 @@ class SessionPuzzleLoader {
     required int slotIndex,
   }) {
     final codexNum = int.tryParse(codexId.split('_').last) ?? 1;
-    if (slotIndex == 1 && repo != null) {
-      final curated = repo!.puzzlePack.puzzles
-          .where((p) => p.codexId == codexId)
-          .toList();
-      if (curated.isNotEmpty) {
-        return ActiveExperimentPayload(
-          puzzle: curated.first,
-          entryPath: 'manual',
-          mode: 'chronicle',
-          codexId: codexId,
-          codexSlot: 1,
-        );
-      }
-    }
-
     final templates = ProceduralPuzzleGenerator.allTemplateIds;
+    final saltOffset = installSalt.codeUnits.fold<int>(0, (a, b) => a + b);
     final templateId =
-        templates[(codexNum - 1 + (slotIndex - 1)) % templates.length];
+        templates[(codexNum - 1 + (slotIndex - 1) + saltOffset) %
+            templates.length];
     final tierIdx = ((codexNum - 1) ~/ 3 + (slotIndex ~/ 12)).clamp(0, 9);
     final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
-      installSalt: codexId,
+      installSalt: '$installSalt:$codexId',
       mode: 'chronicle_story',
       episodeIndex: slotIndex,
     );
@@ -104,8 +93,10 @@ class SessionPuzzleLoader {
   }) async {
     final recentRows = await db.getRecentSelectionEpisodes();
     final recentIds = recentRows.map((r) => r.puzzleId).toSet();
+    final solvedIds = await db.getSolvedStoryPuzzleIds();
+    final excludedIds = {...recentIds, ...solvedIds};
     final unplayedCurated = (repo?.puzzlePack.puzzles ?? const <PuzzleItem>[])
-        .where((p) => !recentIds.contains(p.id))
+        .where((p) => !excludedIds.contains(p.id))
         .toList();
 
     if (unplayedCurated.isNotEmpty) {
@@ -147,6 +138,56 @@ class SessionPuzzleLoader {
     );
   }
 
+  /// Maps each of the 9 Mastery Trials (in _TrialsConstellationOverlay order:
+  /// Geometry, Letters, Numbers, Color, Typography, Symbols, Graphs, Scales, Rhythm)
+  /// to every procedural template belonging to that exact visual primitive.
+  static const List<List<String>> _masteryTrialTemplates = [
+    // 0: Geometry
+    [
+      'tpl_geo_multi_attr',
+      'tpl_geo_side_prog',
+      'tpl_geo_dual_step',
+      'tpl_geo_pair_mirror',
+    ],
+    // 1: Letters
+    ['tpl_let_poly_cipher', 'tpl_let_mirror_pair', 'tpl_let_skip_grow'],
+    // 2: Numbers
+    [
+      'tpl_num_poly_seq',
+      'tpl_num_alt_interleave',
+      'tpl_num_fib_shift',
+      'tpl_num_matrix_3x3',
+      'tpl_num_pair_sum',
+    ],
+    // 3: Color & Pattern
+    [
+      'tpl_col_pattern_rule',
+      'tpl_col_matrix_mirror',
+      'tpl_col_matrix_diag',
+      'tpl_col_pair_match',
+    ],
+    // 4: Typography
+    [
+      'tpl_typ_glyph_law',
+      'tpl_typ_mirror_y_odd',
+      'tpl_typ_baseline_odd',
+      'tpl_typ_double_tap_odd',
+    ],
+    // 5: Symbols
+    [
+      'tpl_sym_astro_cycle',
+      'tpl_sym_alt_rays',
+      'tpl_sym_desc_rays',
+      'tpl_sym_pair_twin',
+    ],
+    // 6: Graphs / Gears
+    ['tpl_grp_gear_chain', 'tpl_grp_reverse_chain', 'tpl_grp_mid_target'],
+    // 7: Scales
+    ['tpl_scl_balance_ratio', 'tpl_scl_double_pan', 'tpl_scl_pair_sum'],
+    // 8: Rhythm
+    ['tpl_rhy_cadence_pair', 'tpl_rhy_mirror_beat', 'tpl_rhy_double_accent'],
+  ];
+
   ActiveExperimentPayload loadNextInfinitum({
     required String mode,
     required int episodeCounter,
@@ -154,15 +195,26 @@ class SessionPuzzleLoader {
     String entryPath = 'manual',
     String? forcedTemplateId,
   }) {
+    String? resolvedTemplateId = forcedTemplateId;
+    int? trialSlot;
+    if (mode.startsWith('mastery_trial_')) {
+      final idx =
+          (int.tryParse(mode.split('_').last) ?? 0) %
+          _masteryTrialTemplates.length;
+      final pool = _masteryTrialTemplates[idx];
+      resolvedTemplateId ??= pool[(episodeCounter - 1).abs() % pool.length];
+      trialSlot = episodeCounter.clamp(1, 50);
+    }
+
     final seed = ProceduralPuzzleGenerator.derivePersonalSeed(
-      installSalt: 'local_atelier_salt_${DateTime.now().day}',
+      installSalt: '$installSalt:${DateTime.now().day}',
       mode: mode,
       episodeIndex: episodeCounter,
     );
     final generated = engine.proceduralGenerator.generate(
       seed: seed,
       tier: tier,
-      forcedTemplateId: forcedTemplateId,
+      forcedTemplateId: resolvedTemplateId,
     );
     return ActiveExperimentPayload(
       puzzle: generated.puzzle,
@@ -170,6 +222,7 @@ class SessionPuzzleLoader {
       mode: mode,
       canonicalSignature: generated.canonicalSignature,
       templateId: generated.templateId,
+      codexSlot: trialSlot,
     );
   }
 

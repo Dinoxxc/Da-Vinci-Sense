@@ -43,7 +43,7 @@
     *::-webkit-scrollbar { display: none; }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'CormorantGaramond', Georgia, serif;
       background: #14110E;
       color: var(--ink-primary);
       min-height: 100vh;
@@ -84,6 +84,8 @@
     .phone-frame {
       width: 360px;
       height: 800px;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      color: var(--ink-primary);
       background: radial-gradient(ellipse at 50% 42%, var(--paper-center) 0%, var(--paper-mid) 58%, var(--paper-edge) 100%);
       border-radius: 30px;
       box-shadow:
@@ -205,9 +207,10 @@
     }
 
     .micro-label {
-      font-family: 'JetBrainsMono', monospace;
-      font-size: 9.5px;
-      letter-spacing: 2px;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 2.2px;
       text-transform: uppercase;
       color: var(--accent-gold);
     }
@@ -248,6 +251,7 @@
       border: none;
       cursor: pointer;
       text-align: left;
+      font-family: inherit;
       color: inherit;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
@@ -478,18 +482,58 @@
     .theme-tile {
       border: 0.75px solid var(--hairline);
       border-radius: 2px;
-      padding: 4px;
+      padding: 5px;
       cursor: pointer;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .theme-tile.active { border-color: var(--ink-primary); border-width: 1.5px; }
-    .theme-tile img { width: 100%; height: 44px; object-fit: cover; display: block; }
+    .theme-swatch {
+      width: 100%;
+      height: 46px;
+      border-radius: 2px;
+      border: 0.5px solid rgba(56, 38, 21, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .theme-swatch-paper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 16px;
+      font-style: italic;
+      font-weight: 600;
+    }
+    .theme-swatch-inks {
+      height: 7px;
+      display: flex;
+    }
     .theme-tile span {
       display: block;
+      width: 100%;
       font-family: 'CormorantGaramond', Georgia, serif;
-      font-size: 12px;
-      margin-top: 3px;
+      font-size: 13px;
+      line-height: 1.25;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       color: var(--ink-primary);
+    }
+    .theme-tile small {
+      display: block;
+      font-family: 'CormorantGaramond', Georgia, serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-top: 2px;
     }
 
     /* Codex Detail 50-Experiment Index Grid */
@@ -550,7 +594,7 @@
     </svg>
 
     <!-- Translucent Renaissance City Woodcut Engraving Watermark -->
-    <svg style="position: absolute; left: 0; right: 0; bottom: 0; width: 360px; height: 420px; pointer-events: none; z-index: 1; opacity: 0.085; mix-blend-mode: multiply;" viewBox="0 0 360 420" fill="none" stroke="#382615" stroke-linecap="round" stroke-linejoin="round">
+    <svg style="position: absolute; left: 0; right: 0; bottom: 0; width: 360px; height: 420px; pointer-events: none; z-index: 1; opacity: 0.085;" viewBox="0 0 360 420" fill="none" stroke="var(--ink-primary)" stroke-linecap="round" stroke-linejoin="round">
       <defs>
         <linearGradient id="woodcutFade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
@@ -660,7 +704,11 @@
 
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div class="micro-label">Atelier · f. 120</div>
-        <div class="whisper" style="font-size: 14px;">120 Insight</div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="touch-link whisper" style="font-size: 14px; border-bottom: 0.6px solid var(--hairline);" onclick="openOverlay('overlay-patron')">120 Insight</button>
+          <span style="opacity: 0.35; font-size: 11px;">|</span>
+          <button class="touch-link whisper" style="font-size: 14px;" onclick="openOverlay('overlay-settings')">Settings</button>
+        </div>
       </div>
 
       <div class="mirror-whisper" style="max-width: 190px; margin-top: 6px;">
@@ -701,12 +749,17 @@
         <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 0.6px solid var(--hairline); padding-top: 14px;">
           <button class="touch-link" onclick="openScreen('infinitum')">
             <div class="micro-label" style="font-size: 8.5px;">Endless</div>
-            <div class="whisper" style="font-size: 17px; color: var(--ink-primary);">Infinitum &amp; Zen</div>
+            <div class="whisper" style="font-size: 16px; color: var(--ink-primary);">Infinitum</div>
+          </button>
+
+          <button class="touch-link" style="text-align: center;" onclick="openOverlay('overlay-collection')">
+            <div class="micro-label" style="font-size: 8.5px;">Archive</div>
+            <div class="whisper" style="font-size: 16px; color: var(--ink-primary);">Seals &amp; Folios</div>
           </button>
 
           <button class="touch-link" style="text-align: right;" onclick="openScreen('my-mind')">
             <div class="micro-label" style="font-size: 8.5px;">Sanctuary</div>
-            <div class="whisper" style="font-size: 17px; color: var(--ink-primary);">My Mind &amp; Atelier</div>
+            <div class="whisper" style="font-size: 16px; color: var(--ink-primary);">My Mind</div>
           </button>
         </div>
       </div>
@@ -789,16 +842,16 @@
       <div id="infinitum-dial-stage" class="dial-stage">
         <!-- Fixed 12 o'clock Pointer -->
         <svg viewBox="0 0 224 224" width="224" height="224" style="position: absolute; inset: 0; pointer-events: none;">
-          <polygon points="112,2 107,11 117,11" fill="#382615" opacity="0.85"/>
+          <polygon points="112,2 107,11 117,11" fill="var(--ink-primary)" opacity="0.85"/>
         </svg>
-        <svg id="infinitum-dial-ring" class="dial-ring" viewBox="0 0 224 224" fill="none" stroke="#382615">
+        <svg id="infinitum-dial-ring" class="dial-ring" viewBox="0 0 224 224" fill="none" stroke="var(--ink-primary)">
           <circle cx="112" cy="112" r="98" stroke-width="1.1" opacity="0.58"/>
           <circle cx="112" cy="112" r="84" stroke-width="0.7" stroke-dasharray="3 5" opacity="0.45"/>
           <!-- 4 Cardinal Mode Detents -->
-          <circle cx="112" cy="14" r="4.5" fill="#382615"/>
-          <circle cx="210" cy="112" r="3.5" fill="#EFE4CA" stroke-width="1.2"/>
-          <circle cx="112" cy="210" r="3.5" fill="#EFE4CA" stroke-width="1.2"/>
-          <circle cx="14" cy="112" r="3.5" fill="#EFE4CA" stroke-width="1.2"/>
+          <circle cx="112" cy="14" r="4.5" fill="var(--ink-primary)"/>
+          <circle cx="210" cy="112" r="3.5" fill="var(--paper-center)" stroke-width="1.2"/>
+          <circle cx="112" cy="210" r="3.5" fill="var(--paper-center)" stroke-width="1.2"/>
+          <circle cx="14" cy="112" r="3.5" fill="var(--paper-center)" stroke-width="1.2"/>
           <line x1="112" y1="14" x2="112" y2="30" stroke-width="1.1"/>
           <line x1="194" y1="112" x2="210" y2="112" stroke-width="0.8" opacity="0.5"/>
           <line x1="112" y1="194" x2="112" y2="210" stroke-width="0.8" opacity="0.5"/>
@@ -837,24 +890,64 @@
       </div>
     </section>
 
-    <!-- 5. MY MIND -->
+    <!-- 5. MY MIND (POI SIGNATURE PORTRAIT) -->
     <section id="screen-my-mind" class="screen">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <button class="touch-link whisper" style="font-size: 15.5px;" onclick="openScreen('quick-play')">&larr; Atelier</button>
-        <div class="micro-label">Geometria Mentis</div>
+        <div class="micro-label">Temperament XXII</div>
       </div>
 
       <div class="spacer"></div>
 
       <div style="text-align: center; display: flex; flex-direction: column; align-items: center;">
-        <div style="position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">
-          <div style="position: absolute; inset: 0; border-radius: 50%; border: 0.8px solid var(--ink-primary); opacity: 0.55; animation: breathe 6s ease-in-out infinite;"></div>
-          <img src="../../assets/symbols/mind_personalities/mind_d22_the_architect.svg" class="svg-tint" width="66" height="66" alt="" />
+        <!-- 8-Dimension Personal Geometric Fingerprint (0% raw scores) -->
+        <div style="position: relative; width: 184px; height: 184px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+          <svg viewBox="0 0 184 184" width="184" height="184" style="position: absolute; inset: 0; animation: slowOrbit 150s linear infinite;" fill="none">
+            <circle cx="92" cy="92" r="85" stroke="var(--ink-primary)" stroke-width="0.55" stroke-dasharray="2 5" opacity="0.35"/>
+            <polygon points="92,16 146,38 168,92 146,146 92,168 38,146 16,92 38,38" stroke="var(--ink-primary)" stroke-width="0.7" opacity="0.42"/>
+            <polygon points="92,34 133,51 150,92 133,133 92,150 51,133 34,92 51,51" stroke="var(--ink-primary)" stroke-width="0.4" opacity="0.22"/>
+            <line x1="92" y1="16" x2="92" y2="168" stroke="var(--ink-primary)" stroke-width="0.35" opacity="0.18"/>
+            <line x1="16" y1="92" x2="168" y2="92" stroke="var(--ink-primary)" stroke-width="0.35" opacity="0.18"/>
+            <line x1="38" y1="38" x2="146" y2="146" stroke="var(--ink-primary)" stroke-width="0.35" opacity="0.18"/>
+            <line x1="146" y1="38" x2="38" y2="146" stroke="var(--ink-primary)" stroke-width="0.35" opacity="0.18"/>
+            <!-- Unique Qualitative Constellation Silhouette -->
+            <polygon points="92,24 139,45 154,92 126,126 92,158 55,129 35,92 51,51"
+                     fill="var(--accent-gold)" fill-opacity="0.09" stroke="var(--accent-gold)" stroke-width="1.05" opacity="0.92"/>
+            <circle cx="92" cy="24" r="2.3" fill="var(--accent-gold)"/>
+            <circle cx="139" cy="45" r="2.0" fill="var(--accent-gold)"/>
+            <circle cx="154" cy="92" r="2.2" fill="var(--accent-gold)"/>
+            <circle cx="126" cy="126" r="1.8" fill="var(--accent-gold)" opacity="0.8"/>
+            <circle cx="92" cy="158" r="2.3" fill="var(--accent-gold)"/>
+            <circle cx="55" cy="129" r="1.8" fill="var(--accent-gold)" opacity="0.8"/>
+            <circle cx="35" cy="92" r="1.8" fill="var(--accent-gold)" opacity="0.8"/>
+            <circle cx="51" cy="51" r="1.8" fill="var(--accent-gold)" opacity="0.8"/>
+          </svg>
+          <div style="width: 78px; height: 78px; border-radius: 50%; border: 0.8px solid var(--hairline); background: radial-gradient(circle, var(--paper-center) 0%, transparent 82%); display: flex; align-items: center; justify-content: center; z-index: 2;">
+            <img src="../../assets/symbols/mind_personalities/mind_d22_the_architect.svg" class="svg-tint" width="46" height="46" alt="" />
+          </div>
         </div>
-        <div class="monument-title" style="font-size: 34px;">The Architect</div>
-        <p class="whisper" style="max-width: 240px; margin-top: 10px;">
-          One of twenty-four equal temperaments — never measured, never ranked.
+
+        <div class="micro-label" style="font-size: 8px; margin-bottom: 4px; letter-spacing: 2.4px;">Awakening in Silence</div>
+        <div class="monument-title" style="font-size: 38px; letter-spacing: -0.6px;">The Architect</div>
+        <p class="whisper" style="max-width: 256px; margin-top: 6px; font-size: 15.5px; color: var(--ink-primary);">
+          &ldquo;You see the quiet scaffold beneath apparent chaos.&rdquo;
         </p>
+
+        <div style="width: 44px; height: 0.75px; background: var(--accent-gold); opacity: 0.45; margin: 14px auto;"></div>
+
+        <div class="whisper" style="font-size: 13.5px; max-width: 274px;">
+          Spatial Symmetry &middot; Deductive Rhythm &middot; Quiet Persistence
+        </div>
+
+        <!-- Centered Regal POI Action -->
+        <div style="margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+          <button class="seal-trigger" style="width: 58px; height: 58px;" onclick="openOverlay('overlay-share')">
+            <span style="font-family: 'CormorantGaramond', serif; font-size: 15.5px; font-style: italic; font-weight: 600;">Share</span>
+          </button>
+          <button class="touch-link whisper" style="font-size: 13.5px; color: var(--accent-gold); margin-top: 2px;" onclick="openOverlay('overlay-patron')">
+            Personal Mind Portrait &rarr;
+          </button>
+        </div>
       </div>
 
       <div class="spacer"></div>
@@ -865,14 +958,9 @@
           <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">21 Seals &amp; Folio</div>
         </button>
 
-        <button class="touch-link" style="text-align: center;" onclick="openOverlay('overlay-share')">
-          <div class="micro-label" style="font-size: 8.5px;">Keepsake</div>
-          <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">4:5 Card</div>
-        </button>
-
         <button class="touch-link" style="text-align: right;" onclick="openOverlay('overlay-atelier')">
           <div class="micro-label" style="font-size: 8.5px;">Studio</div>
-          <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">9 Themes</div>
+          <div class="whisper" style="font-size: 16.5px; color: var(--ink-primary);">24 Themes</div>
         </button>
       </div>
     </section>
@@ -1013,78 +1101,280 @@
       </div>
     </div>
 
-    <div id="overlay-collection" class="sanctuary-overlay" style="overflow: hidden; gap: 12px;">
+    <!-- OVERLAY: ARCHIVE (UNIFIED CURATORIAL MANUSCRIPT SCROLL) -->
+    <div id="overlay-collection" class="sanctuary-overlay" style="overflow: hidden; gap: 14px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div class="scene-title">Archive</div>
         <button class="touch-link whisper" onclick="closeOverlays()">Close &times;</button>
       </div>
-      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 20px;">
-        <div>
-          <div class="micro-label" style="margin-bottom: 10px;">21 Knowledge Seals</div>
-          <div class="grid-7">
-            <img src="../../assets/symbols/knowledge_seals/seal_k01_curiositas.svg" class="svg-tint" width="30" height="30" alt="" />
-            <img src="../../assets/symbols/knowledge_seals/seal_k02_observatio.svg" class="svg-tint" width="30" height="30" alt="" />
-            <img src="../../assets/symbols/knowledge_seals/seal_k03_forma.svg" class="svg-tint" width="30" height="30" alt="" />
-            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
-            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
-            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
-            <img src="../../assets/ui/ui_seal_socket_empty.svg" class="svg-tint" width="30" height="30" style="opacity: 0.32;" alt="" />
+
+      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 22px; padding-bottom: 16px;">
+        <!-- I. Unified Lost Manuscript & 25 Seals -->
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <div style="font-size: 20px; font-weight: 600;">The Lost Manuscript &amp; Seals</div>
+            <div class="whisper" style="font-size: 13px;">3 / 25</div>
+          </div>
+
+          <div id="archive-seals-grid" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+          <!-- Museum Manuscript Folio Quote (Diamond Hairline Frame) -->
+          <div style="text-align: center; padding: 12px 10px; margin-top: 4px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <svg width="110" height="8" viewBox="0 0 110 8" fill="none">
+              <line x1="0" y1="4" x2="48" y2="4" stroke="var(--accent-gold)" stroke-width="0.6" opacity="0.5"/>
+              <polygon points="55,1 58,4 55,7 52,4" stroke="var(--accent-gold)" stroke-width="0.7" fill="none"/>
+              <line x1="62" y1="4" x2="110" y2="4" stroke="var(--accent-gold)" stroke-width="0.6" opacity="0.5"/>
+            </svg>
+            <div id="archive-seal-name" class="micro-label" style="font-size: 9px; letter-spacing: 2px;">I. Curiositas &middot; Fragment I</div>
+            <div id="archive-seal-lore" class="whisper" style="font-size: 15.5px; color: var(--ink-primary); line-height: 1.5; max-width: 270px;">
+              &ldquo;All knowledge begins in quiet observation; the eye measures before the hand speaks.&rdquo;
+            </div>
+            <svg width="64" height="6" viewBox="0 0 64 6" fill="none">
+              <line x1="0" y1="3" x2="27" y2="3" stroke="var(--hairline)" stroke-width="0.6"/>
+              <circle cx="32" cy="3" r="1.4" fill="var(--accent-gold)" opacity="0.65"/>
+              <line x1="37" y1="3" x2="64" y2="3" stroke="var(--hairline)" stroke-width="0.6"/>
+            </svg>
           </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <img src="../../assets/cards/manuscript_scroll_open.svg" width="46" height="38" alt="" />
-          <div>
-            <div style="font-family: 'CormorantGaramond', serif; font-size: 18px; font-weight: 600;">The Lost Manuscript</div>
-            <div class="whisper" style="font-size: 14px;">3 of 21 fragments recovered</div>
+
+        <hr class="hairline" />
+
+        <!-- II. Collector's Folios (Horizontal Editorial Book Shelf) -->
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div class="micro-label">Collector's Folios</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button class="touch-link whisper" style="font-size: 14px;" onclick="slideFolios(-1)">&larr;</button>
+              <button class="touch-link whisper" style="font-size: 14px;" onclick="slideFolios(1)">&rarr;</button>
+            </div>
           </div>
-        </div>
-        <div>
-          <div class="micro-label" style="margin-bottom: 10px;">Collector's Folio</div>
-          <div class="grid-3">
-            <img src="../../assets/covers/cover_01_the_mirror_manuscript.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
-            <img src="../../assets/covers/cover_02_the_forbidden_numbers.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
-            <img src="../../assets/covers/cover_03_the_chamber_of_paradox.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
-            <img src="../../assets/covers/cover_04_the_geometry_of_chaos.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
-            <img src="../../assets/covers/cover_05_the_silent_alphabet.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
-            <img src="../../assets/covers/cover_06_the_infinite_mind.svg" style="width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 2px;" alt="" />
-          </div>
+          <div id="archive-folios-grid" style="display: flex; gap: 16px; overflow-x: auto; width: 100%; padding: 6px 2px 12px; cursor: grab; user-select: none; scroll-behavior: smooth;"></div>
         </div>
       </div>
     </div>
 
+    <!-- OVERLAY: THE ATELIER (24 PAPER & INK PALETTES) -->
     <div id="overlay-atelier" class="sanctuary-overlay" style="overflow: hidden; gap: 12px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div class="scene-title">The Atelier</div>
         <button class="touch-link whisper" onclick="closeOverlays()">Close &times;</button>
       </div>
-      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 16px;">
-        <div class="micro-label">9 Paper &amp; Ink Palettes</div>
-        <div class="grid-3">
-          <div class="theme-tile active" onclick="selectTheme(this)"><img src="../../assets/themes/theme_01_renaissance.svg" alt="" /><span>Renaissance</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_02_nocturne.svg" alt="" /><span>Nocturne</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_03_monochrome.svg" alt="" /><span>Mono</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_04_blueprint.svg" alt="" /><span>Blueprint</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_05_imperium.svg" alt="" /><span>Imperium</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_06_jade.svg" alt="" /><span>Jade</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_07_amethyst.svg" alt="" /><span>Amethyst</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_08_obsidian.svg" alt="" /><span>Obsidian</span></div>
-          <div class="theme-tile" onclick="selectTheme(this)"><img src="../../assets/themes/theme_09_aureum.svg" alt="" /><span>Aureum</span></div>
+      <div class="micro-label" id="atelier-count-label">24 Paper &amp; Ink Palettes</div>
+      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px;">
+        <div id="atelier-grid" class="grid-3"></div>
+      </div>
+      <!-- Inline Unlock / Purchase Bar -->
+      <div id="atelier-action-bar" style="border-top: 0.6px solid var(--hairline); padding-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span id="atelier-selected-name" style="font-size: 17px; font-weight: 600;">Renaissance</span>
+          <span id="atelier-selected-status" class="whisper" style="font-size: 13.5px; color: var(--accent-gold);">Active Palette</span>
+        </div>
+        <div id="atelier-purchase-row" style="display: none; justify-content: space-between; align-items: center; padding-top: 2px;">
+          <button id="atelier-btn-insight" class="touch-link whisper" style="font-size: 14px; border-bottom: 0.6px solid var(--hairline);" onclick="unlockThemeWithInsight()">Unlock &middot; 150 Insight</button>
+          <button id="atelier-btn-iap" class="touch-link whisper" style="font-size: 14px; color: var(--accent-gold); border-bottom: 0.6px solid var(--accent-gold);" onclick="buyThemeIap()">Buy &middot; IDR 15.000</button>
         </div>
       </div>
     </div>
 
-    <div id="overlay-share" class="sanctuary-overlay" style="justify-content: center; align-items: center; gap: 20px;">
-      <div class="micro-label">Keepsake Portrait · 4:5</div>
-      <div style="position: relative; aspect-ratio: 4/5; width: 240px; border-radius: 4px; overflow: hidden;">
-        <img src="../../assets/cards/share_card_mind_4x5.svg" style="width: 100%; height: 100%; object-fit: cover;" alt="" />
-        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;">
-          <img src="../../assets/symbols/mind_personalities/mind_d22_the_architect.svg" width="54" height="54" alt="" />
-          <div class="micro-label" style="margin-top: 12px;">Geometria Mentis</div>
-          <div class="scene-title" style="font-size: 24px;">The Architect</div>
-          <div class="whisper" style="margin-top: 6px;">Observe. Think. Discover.</div>
+    <!-- OVERLAY: SETTINGS (PURE PREFERENCES & UTILITIES) -->
+    <div id="overlay-settings" class="sanctuary-overlay" style="overflow: hidden; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="scene-title">Settings</div>
+        <button class="touch-link whisper" onclick="closeOverlays()">Close &times;</button>
+      </div>
+      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 6px;">
+        <div class="micro-label" style="margin-bottom: 6px;">Preferences</div>
+        <div class="touch-link" onclick="toggleLang(this)" style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 0.6px solid var(--hairline);">
+          <span style="font-size: 17px;">Language</span>
+          <span class="whisper" style="font-size: 15px; color: var(--ink-primary);">English</span>
+        </div>
+        <div class="touch-link" onclick="toggleSetting(this)" style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 0.6px solid var(--hairline);">
+          <span style="font-size: 17px;">Chamber Music</span>
+          <span class="whisper" style="font-size: 15px; color: var(--ink-primary);">On</span>
+        </div>
+        <div class="touch-link" onclick="toggleSetting(this)" style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 0.6px solid var(--hairline);">
+          <span style="font-size: 17px;">Sound Effects</span>
+          <span class="whisper" style="font-size: 15px; color: var(--ink-primary);">On</span>
+        </div>
+        <div class="touch-link" onclick="toggleSetting(this)" style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 0.6px solid var(--hairline);">
+          <span style="font-size: 17px;">Tactile Haptics</span>
+          <span class="whisper" style="font-size: 15px; color: var(--ink-primary);">On</span>
+        </div>
+
+        <div class="micro-label" style="margin-top: 20px; margin-bottom: 6px;">Privacy &amp; Edition</div>
+        <div class="touch-link" onclick="closeOverlays()" style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 0.6px solid var(--hairline);">
+          <span style="font-size: 17px;">Privacy Preferences</span>
+          <span class="whisper" style="font-size: 14.5px;">Manage &rarr;</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0;">
+          <span style="font-size: 17px;">Version</span>
+          <span class="whisper" style="font-size: 14.5px;">1.2</span>
         </div>
       </div>
-      <button class="touch-link whisper" onclick="closeOverlays()">Close</button>
+    </div>
+
+    <!-- OVERLAY: THE PATRONAGE (HYBRID STORE SANCTUARY) -->
+    <div id="overlay-patron" class="sanctuary-overlay" style="overflow: hidden; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="touch-link whisper" onclick="closeOverlays()">&larr; Close</button>
+        <div class="micro-label" id="patron-insight-label">120 Insight</div>
+      </div>
+
+      <div class="fade-scroll" style="display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px;">
+        <div>
+          <div class="scene-title" style="font-size: 26px;">The Patronage</div>
+          <p class="whisper" style="font-size: 13.5px; margin-top: 2px;">All core stories remain free forever. Support the studio at your own pace.</p>
+        </div>
+
+        <!-- I. Anchor Bundle (Pure Hairline Editorial Accent) -->
+        <div class="touch-link" onclick="purchaseBundle(this)" style="border-left: 2px solid var(--accent-gold); padding: 4px 0 6px 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div class="micro-label" style="color: var(--accent-gold);">Curator's Bundle</div>
+            <span class="whisper" style="font-size: 14.5px; color: var(--ink-primary); font-weight: 600;">IDR 119.000</span>
+          </div>
+          <div style="font-size: 20px; font-weight: 600; margin-top: 2px;">The Collector's Edition</div>
+          <div class="whisper" style="font-size: 13px; margin-top: 3px; line-height: 1.45;">
+            Ad-free silence &middot; Atelier palettes &middot; Lost Experiments Pack I &middot; Personal Mind Portrait
+          </div>
+        </div>
+
+        <!-- II. Patronage & Expansions -->
+        <div style="border-top: 0.6px solid var(--hairline); padding-top: 10px; display: flex; flex-direction: column; gap: 12px;">
+          <div class="micro-label" style="font-size: 8.5px;">Patronage &amp; Expansions</div>
+
+          <div class="touch-link" onclick="togglePurchaseState(this, 'Owned')" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 0.6px solid var(--hairline);">
+            <div>
+              <div style="font-size: 17px; font-weight: 600;">Uninterrupted Silence</div>
+              <div class="whisper" style="font-size: 12.5px;">Remove automatic ads permanently</div>
+            </div>
+            <span class="whisper" style="font-size: 14px; color: var(--ink-primary);">IDR 49.000</span>
+          </div>
+
+          <div class="touch-link" onclick="openOverlay('overlay-collection')" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 0.6px solid var(--hairline);">
+            <div>
+              <div style="font-size: 17px; font-weight: 600;">The Lost Experiments</div>
+              <div class="whisper" style="font-size: 12.5px;">6 Collector's Folios &middot; 625 new studies</div>
+            </div>
+            <span class="whisper" style="font-size: 14px; color: var(--accent-gold);">Browse &rarr;</span>
+          </div>
+        </div>
+
+        <!-- III. Atelier & Keepsakes -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="micro-label" style="font-size: 8.5px;">Atelier &amp; Keepsakes</div>
+
+          <div class="touch-link" onclick="openOverlay('overlay-atelier')" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 0.6px solid var(--hairline);">
+            <div>
+              <div style="font-size: 17px; font-weight: 600;">Atelier Paper &amp; Ink</div>
+              <div class="whisper" style="font-size: 12.5px;">24 paper &amp; ink palettes</div>
+            </div>
+            <span class="whisper" style="font-size: 14px; color: var(--accent-gold);">24 Themes &rarr;</span>
+          </div>
+
+          <div class="touch-link" onclick="togglePurchaseState(this, 'Unlocked')" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 0.6px solid var(--hairline);">
+            <div>
+              <div style="font-size: 17px; font-weight: 600;">Personal Mind Portrait</div>
+              <div class="whisper" style="font-size: 12.5px;">Detailed keepsake dossier &amp; printable PDF</div>
+            </div>
+            <span class="whisper" style="font-size: 14px; color: var(--ink-primary);">IDR 35.000</span>
+          </div>
+        </div>
+
+        <!-- IV. Extra Insight & Restoration -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="micro-label" style="font-size: 8.5px;">Extra Insight</div>
+
+          <div class="touch-link" onclick="claimVoluntaryInsight(this)" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 0.6px solid var(--hairline);">
+            <div>
+              <div style="font-size: 17px; font-weight: 600;">Observe for Insight (+30)</div>
+              <div class="whisper" id="rewarded-cap-note" style="font-size: 12.5px;">Watch a short film &middot; 5 remaining today</div>
+            </div>
+            <span class="whisper" style="font-size: 14px; color: var(--accent-gold);">Watch &rarr;</span>
+          </div>
+        </div>
+
+        <button class="touch-link whisper" style="text-align: center; font-size: 13.5px; margin-top: 4px;" onclick="closeOverlays()">Restore Previous Purchases</button>
+      </div>
+    </div>
+
+    <!-- OVERLAY: COLLECTOR'S FOLIO EXPANSION PREVIEW -->
+    <div id="overlay-folio-preview" class="sanctuary-overlay" style="justify-content: center; align-items: center; text-align: center; gap: 14px;">
+      <div id="folio-preview-cover" style="width: 144px; aspect-ratio: 3/4;"></div>
+      <div id="folio-preview-title" class="scene-title" style="font-size: 25px;">The Mirror Manuscript</div>
+      <div id="folio-preview-meta" class="whisper" style="font-size: 14.5px;">75 Studies · 5 Free</div>
+      <div style="margin-top: 8px;">
+        <button class="seal-trigger" onclick="openScreen('player')">
+          <span style="font-family: 'CormorantGaramond', serif; font-size: 16px; font-style: italic; font-weight: 600;">Preview</span>
+        </button>
+      </div>
+      <button id="folio-preview-price" class="touch-link whisper" style="font-size: 15px; margin-top: 4px;" onclick="closeOverlays()">Unlock Full Folio · IDR 49.000</button>
+      <button class="touch-link whisper" style="font-size: 12.5px; color: var(--accent-gold);" onclick="openOverlay('overlay-patron')">Or unlock via Collector's Edition &rarr;</button>
+      <button class="touch-link whisper" style="font-size: 14px;" onclick="openOverlay('overlay-collection')">&larr; Back to Archive</button>
+    </div>
+
+    <div id="overlay-share" class="sanctuary-overlay" style="justify-content: center; align-items: center; gap: 20px;">
+      <div class="micro-label">Keepsake Portrait</div>
+      <!-- Clean 4:5 Collector's Plate (Zero overlapping baked-in SVG text) -->
+      <div style="position: relative; aspect-ratio: 4/5; width: 276px; border-radius: 4px; background: radial-gradient(ellipse at 50% 38%, var(--paper-center) 0%, var(--paper-mid) 62%, var(--paper-edge) 100%); box-shadow: 0 22px 48px rgba(15, 10, 5, 0.34); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 28px 24px 24px; text-align: center;">
+        <!-- Florentine Double Frame & Corner Filigree SVG -->
+        <svg viewBox="0 0 276 345" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;" fill="none">
+          <rect x="6" y="6" width="264" height="333" rx="3" stroke="var(--accent-gold)" stroke-width="1.2" opacity="0.65"/>
+          <rect x="12" y="12" width="252" height="321" rx="2" stroke="var(--hairline)" stroke-width="0.6"/>
+          <path d="M 12 30 L 12 12 L 30 12" stroke="var(--accent-gold)" stroke-width="1.4"/>
+          <path d="M 246 12 L 264 12 L 264 30" stroke="var(--accent-gold)" stroke-width="1.4"/>
+          <path d="M 12 315 L 12 333 L 30 333" stroke="var(--accent-gold)" stroke-width="1.4"/>
+          <path d="M 246 333 L 264 333 L 264 315" stroke="var(--accent-gold)" stroke-width="1.4"/>
+        </svg>
+
+        <div class="micro-label" style="font-size: 8px; letter-spacing: 2.2px; z-index: 1;">Geometria Mentis &middot; XXII</div>
+
+        <!-- 8-Dimension Constellation + Sigil -->
+        <div style="position: relative; width: 118px; height: 118px; display: flex; align-items: center; justify-content: center; z-index: 1;">
+          <svg viewBox="0 0 118 118" width="118" height="118" style="position: absolute; inset: 0;" fill="none">
+            <circle cx="59" cy="59" r="54" stroke="var(--ink-primary)" stroke-width="0.5" stroke-dasharray="2 4" opacity="0.32"/>
+            <polygon points="59,10 94,25 108,59 94,94 59,108 25,94 10,59 25,25" stroke="var(--ink-primary)" stroke-width="0.6" opacity="0.38"/>
+            <polygon points="59,15 89,29 99,59 81,81 59,101 35,83 22,59 33,33" fill="var(--accent-gold)" fill-opacity="0.11" stroke="var(--accent-gold)" stroke-width="1.0"/>
+            <circle cx="59" cy="15" r="1.8" fill="var(--accent-gold)"/>
+            <circle cx="89" cy="29" r="1.6" fill="var(--accent-gold)"/>
+            <circle cx="99" cy="59" r="1.7" fill="var(--accent-gold)"/>
+            <circle cx="81" cy="81" r="1.4" fill="var(--accent-gold)" opacity="0.8"/>
+            <circle cx="59" cy="101" r="1.8" fill="var(--accent-gold)"/>
+            <circle cx="35" cy="83" r="1.4" fill="var(--accent-gold)" opacity="0.8"/>
+            <circle cx="22" cy="59" r="1.4" fill="var(--accent-gold)" opacity="0.8"/>
+            <circle cx="33" cy="33" r="1.4" fill="var(--accent-gold)" opacity="0.8"/>
+          </svg>
+          <img src="../../assets/symbols/mind_personalities/mind_d22_the_architect.svg" class="svg-tint" width="44" height="44" alt="" />
+        </div>
+
+        <div style="z-index: 1;">
+          <div class="scene-title" style="font-size: 28px; letter-spacing: -0.4px;">The Architect</div>
+          <div class="whisper" style="font-size: 13.5px; color: var(--ink-primary); margin-top: 4px; line-height: 1.35;">
+            &ldquo;You see the quiet scaffold beneath apparent chaos.&rdquo;
+          </div>
+        </div>
+
+        <div style="width: 100%; border-top: 0.6px solid var(--hairline); padding-top: 10px; z-index: 1;">
+          <div class="whisper" style="font-size: 11.5px;">Spatial Symmetry &middot; Deductive Rhythm &middot; Quiet Persistence</div>
+          <div class="micro-label" style="font-size: 7px; letter-spacing: 1.8px; margin-top: 6px;">Da Vinci Sense &middot; Observe. Think. Discover.</div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 26px;">
+        <button class="touch-link whisper" style="display: inline-flex; align-items: center; gap: 6px; font-size: 15.5px; color: var(--accent-gold);" onclick="closeOverlays()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
+          </svg>
+          <span>Share</span>
+        </button>
+        <button class="touch-link whisper" style="display: inline-flex; align-items: center; gap: 6px; font-size: 15.5px; color: var(--ink-primary);" onclick="closeOverlays()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/>
+          </svg>
+          <span>Save</span>
+        </button>
+        <button class="touch-link whisper" style="font-size: 15px;" onclick="closeOverlays()">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1178,8 +1468,8 @@
           <div class="map-node ${alignClass} ${locked ? 'locked' : ''}" style="left: ${Math.max(2, Math.min(164, nodeLeft))}px; top: ${y}px;" ${clickAttr}>
             <div class="map-medallion">
               <svg viewBox="0 0 62 62">
-                <circle cx="31" cy="31" r="28" fill="none" stroke="rgba(56,38,21,${locked ? 0.25 : 0.22})" stroke-width="1.2" ${locked ? 'stroke-dasharray="3 3"' : ''}/>
-                ${solved > 0 ? `<circle cx="31" cy="31" r="28" fill="none" stroke="#382615" stroke-width="2.0" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>` : ''}
+                <circle cx="31" cy="31" r="28" fill="none" stroke="var(--hairline)" stroke-width="1.2" ${locked ? 'stroke-dasharray="3 3"' : ''}/>
+                ${solved > 0 ? `<circle cx="31" cy="31" r="28" fill="none" stroke="var(--ink-primary)" stroke-width="2.0" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>` : ''}
               </svg>
               <img src="../../assets/symbols/knowledge_seals/${sealFile}" class="svg-tint" width="36" height="36" alt="${name}"/>
             </div>
@@ -1223,10 +1513,108 @@
       document.getElementById('act-watermark').src = seals[actNum];
     }
 
-    function selectTheme(tile) {
-      document.querySelectorAll('.theme-tile').forEach(t => t.classList.remove('active'));
-      tile.classList.add('active');
+    const atelierCatalog = [
+      { key: 'renaissance', name: 'Renaissance', tag: 'Default', price: null, insight: 0, owned: true, c: '#EFE4CA', m: '#E5D4B0', e: '#C6AD7E', ip: '#382615', is: '#6A5036', g: '#8E6528', h: 'rgba(56, 38, 21, 0.22)', f: 'sepia(1) saturate(1.2) brightness(0.42) contrast(1.08)' },
+      { key: 'nocturne', name: 'Nocturne', tag: 'Free', price: null, insight: 0, owned: true, c: '#1D1915', m: '#171310', e: '#0E0B09', ip: '#EAE0CE', is: '#B5A68E', g: '#C99A49', h: 'rgba(234, 224, 206, 0.20)', f: 'invert(0.88) sepia(0.25) saturate(0.8)' },
+      { key: 'monochrome', name: 'Monochrome', tag: 'Free', price: null, insight: 0, owned: true, c: '#F5F4F0', m: '#EAE8E2', e: '#D5D2CA', ip: '#1C1C1A', is: '#555550', g: '#3A3A36', h: 'rgba(28, 28, 26, 0.22)', f: 'grayscale(1) contrast(1.15)' },
+      { key: 'blueprint', name: 'Blueprint', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#16283B', m: '#112030', e: '#0A1522', ip: '#EAF2FA', is: '#A4BED6', g: '#7FB2E5', h: 'rgba(234, 242, 250, 0.20)', f: 'invert(0.9) hue-rotate(180deg) saturate(0.7)' },
+      { key: 'imperium', name: 'Imperium', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#2B1618', m: '#211012', e: '#15090A', ip: '#F2E6D8', is: '#C9B19B', g: '#D4A857', h: 'rgba(242, 230, 216, 0.20)', f: 'invert(0.88) sepia(0.35)' },
+      { key: 'jade', name: 'Jade', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#E6ECE6', m: '#D8E3D8', e: '#BACAB9', ip: '#1E2E22', is: '#48604E', g: '#2E6F56', h: 'rgba(30, 46, 34, 0.20)', f: 'sepia(0.3) hue-rotate(85deg) brightness(0.45)' },
+      { key: 'sienna', name: 'Sienna', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#F3E3D3', m: '#E8CEB6', e: '#CFA987', ip: '#3D2114', is: '#73452E', g: '#A34A28', h: 'rgba(61, 33, 20, 0.22)', f: 'sepia(1) saturate(1.4) brightness(0.38)' },
+      { key: 'florentine', name: 'Florentine', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#F4E8E6', m: '#EAD7D3', e: '#D2B5AF', ip: '#3A2024', is: '#70494E', g: '#9E545A', h: 'rgba(58, 32, 36, 0.20)', f: 'sepia(0.7) hue-rotate(315deg) brightness(0.4)' },
+      { key: 'slate', name: 'Slate', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#23282E', m: '#1B2026', e: '#111519', ip: '#E4E8EC', is: '#9BA5B0', g: '#8BA4B8', h: 'rgba(228, 232, 236, 0.20)', f: 'invert(0.9) grayscale(0.5)' },
+      { key: 'olive', name: 'Olive', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#EBECE0', m: '#DFE0CE', e: '#C2C4A8', ip: '#2C301E', is: '#595F42', g: '#707842', h: 'rgba(44, 48, 30, 0.20)', f: 'sepia(0.8) hue-rotate(35deg) brightness(0.4)' },
+      { key: 'sepia', name: 'Sepia', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#EADBC4', m: '#DEC9AA', e: '#C0A37B', ip: '#2E1E10', is: '#61462C', g: '#855824', h: 'rgba(46, 30, 16, 0.22)', f: 'sepia(1) brightness(0.38)' },
+      { key: 'ivory', name: 'Ivory', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#FAF7F0', m: '#F2ECE0', e: '#DFD5C2', ip: '#2F2923', is: '#6B6054', g: '#967438', h: 'rgba(47, 41, 35, 0.18)', f: 'sepia(0.6) brightness(0.35)' },
+      { key: 'terracotta', name: 'Terracotta', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#301B16', m: '#261410', e: '#180B08', ip: '#F4E5DC', is: '#CCAFA0', g: '#D98559', h: 'rgba(244, 229, 220, 0.20)', f: 'invert(0.88) sepia(0.45)' },
+      { key: 'cobalt', name: 'Cobalt', tag: 'IDR 15K', price: 'IDR 15.000', insight: 150, owned: false, c: '#E6ECF5', m: '#D6E0EE', e: '#B4C4DB', ip: '#172338', is: '#43587A', g: '#2C528C', h: 'rgba(23, 35, 56, 0.20)', f: 'hue-rotate(190deg) brightness(0.42)' },
+      { key: 'amethyst', name: 'Amethyst', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#23192D', m: '#1B1324', e: '#110B18', ip: '#EFE7F5', is: '#BCAEC9', g: '#C9A25E', h: 'rgba(239, 231, 245, 0.20)', f: 'invert(0.88) sepia(0.2)' },
+      { key: 'obsidian', name: 'Obsidian', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#111214', m: '#0C0D0F', e: '#060708', ip: '#E8E6E1', is: '#9C9A94', g: '#B89552', h: 'rgba(232, 230, 225, 0.18)', f: 'invert(0.9) grayscale(0.8)' },
+      { key: 'aureum', name: 'Aureum', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#F5EBD1', m: '#EAD9B0', e: '#CFB57A', ip: '#33220E', is: '#694B24', g: '#9E7022', h: 'rgba(51, 34, 14, 0.22)', f: 'sepia(1) saturate(1.4) brightness(0.42)' },
+      { key: 'lapis', name: 'Lapis Lazuli', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#142038', m: '#0F182C', e: '#080E1B', ip: '#F0EAD8', is: '#B5B8C9', g: '#D9B15F', h: 'rgba(240, 234, 216, 0.20)', f: 'invert(0.88) sepia(0.3)' },
+      { key: 'crimson', name: 'Crimson', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#331216', m: '#260C10', e: '#170609', ip: '#F5E8E2', is: '#CBA9A4', g: '#D9A760', h: 'rgba(245, 232, 226, 0.20)', f: 'invert(0.9) sepia(0.25)' },
+      { key: 'celadon', name: 'Celadon', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#172824', m: '#111F1C', e: '#091411', ip: '#E6F0EC', is: '#9EB8B0', g: '#C4A462', h: 'rgba(230, 240, 236, 0.20)', f: 'invert(0.88) sepia(0.2)' },
+      { key: 'midnight', name: 'Midnight', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#101424', m: '#0B0E1A', e: '#05070E', ip: '#E5E8F4', is: '#9BA4C4', g: '#9EB6E8', h: 'rgba(229, 232, 244, 0.18)', f: 'invert(0.9) hue-rotate(190deg)' },
+      { key: 'copper', name: 'Copper', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#261C17', m: '#1D1511', e: '#110C09', ip: '#F2E5DA', is: '#BFA796', g: '#D18B5B', h: 'rgba(242, 229, 218, 0.20)', f: 'invert(0.88) sepia(0.4)' },
+      { key: 'vellumnoir', name: 'Vellum Noir', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#1C1B19', m: '#151412', e: '#0C0B0A', ip: '#EBE6DC', is: '#A8A092', g: '#C4A05A', h: 'rgba(235, 230, 220, 0.18)', f: 'invert(0.88) sepia(0.15)' },
+      { key: 'veronese', name: 'Veronese', tag: 'IDR 29K', price: 'IDR 29.000', insight: 400, owned: false, c: '#EAE7DC', m: '#DCD7C6', e: '#BEB69D', ip: '#242A24', is: '#535E53', g: '#8F6A2C', h: 'rgba(36, 42, 36, 0.20)', f: 'sepia(0.5) brightness(0.4)' }
+    ];
+
+    let activeThemeKey = 'renaissance';
+
+    function renderAtelierGrid() {
+      const grid = document.getElementById('atelier-grid');
+      if (!grid) return;
+      grid.innerHTML = atelierCatalog.map(p => {
+        const isActive = p.key === activeThemeKey;
+        const label = p.owned ? (p.key === 'renaissance' ? 'Default' : 'Owned') : p.tag;
+        return `
+          <div class="theme-tile ${isActive ? 'active' : ''}" onclick="selectTheme(this, '${p.key}')">
+            <div class="theme-swatch">
+              <div class="theme-swatch-paper" style="background: radial-gradient(circle, ${p.c}, ${p.e}); color: ${p.ip};">Aa</div>
+              <div class="theme-swatch-inks"><div style="flex:2;background:${p.ip};"></div><div style="flex:1;background:${p.g};"></div></div>
+            </div>
+            <span>${p.name}</span><small>${label}</small>
+          </div>`;
+      }).join('');
     }
+
+    function selectTheme(tile, key) {
+      activeThemeKey = key;
+      const p = atelierCatalog.find(x => x.key === key) || atelierCatalog[0];
+      const root = document.documentElement.style;
+      root.setProperty('--paper-center', p.c);
+      root.setProperty('--paper-mid', p.m);
+      root.setProperty('--paper-edge', p.e);
+      root.setProperty('--ink-primary', p.ip);
+      root.setProperty('--ink-secondary', p.is);
+      root.setProperty('--accent-gold', p.g);
+      root.setProperty('--hairline', p.h);
+      root.setProperty('--icon-filter', p.f);
+      renderAtelierGrid();
+
+      document.getElementById('atelier-selected-name').textContent = p.name;
+      const statusEl = document.getElementById('atelier-selected-status');
+      const rowEl = document.getElementById('atelier-purchase-row');
+      if (p.owned) {
+        statusEl.textContent = 'Active Palette';
+        rowEl.style.display = 'none';
+      } else {
+        statusEl.textContent = 'Previewing · Locked';
+        rowEl.style.display = 'flex';
+        document.getElementById('atelier-btn-insight').textContent = 'Unlock · ' + p.insight + ' Insight';
+        document.getElementById('atelier-btn-iap').textContent = 'Buy · ' + p.price;
+      }
+    }
+
+    function unlockThemeWithInsight() {
+      const p = atelierCatalog.find(x => x.key === activeThemeKey);
+      if (!p || p.owned) return;
+      if (insightBalance < p.insight) {
+        document.getElementById('atelier-selected-status').textContent = 'Need ' + p.insight + ' Insight (Have ' + insightBalance + ')';
+        return;
+      }
+      insightBalance -= p.insight;
+      p.owned = true;
+      updateInsightLabels();
+      selectTheme(null, p.key);
+    }
+
+    function buyThemeIap() {
+      const p = atelierCatalog.find(x => x.key === activeThemeKey);
+      if (!p || p.owned) return;
+      p.owned = true;
+      selectTheme(null, p.key);
+    }
+
+    function updateInsightLabels() {
+      const lbl = document.getElementById('patron-insight-label');
+      if (lbl) lbl.textContent = insightBalance + ' Insight';
+      const qpBtn = document.querySelector('#screen-quick-play button[onclick*="overlay-patron"]');
+      if (qpBtn) qpBtn.textContent = insightBalance + ' Insight';
+    }
+
+    renderAtelierGrid();
 
     const infModes = [
       { title: 'Zen Contemplation', desc: 'No clock, no penalties, zero interruptions. Just quiet observation.', icon: '../../assets/symbols/modes/mode_zen.svg', cta: 'Begin', sub: 'depth' },
@@ -1286,7 +1674,7 @@
         const y2 = (104 + Math.sin(angle) * r2).toFixed(1);
         const strokeW = isCurrent ? '2.2' : (isSolved ? '1.5' : '0.8');
         const op = isCurrent ? '1' : (isSolved ? '0.82' : '0.28');
-        ticksHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#382615" stroke-width="${strokeW}" stroke-linecap="round" opacity="${op}"/>`;
+        ticksHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink-primary)" stroke-width="${strokeW}" stroke-linecap="round" opacity="${op}"/>`;
       }
       svgTicks.innerHTML = ticksHtml;
 
@@ -1415,7 +1803,230 @@
       stage.addEventListener('pointercancel', endDrag);
     })();
 
-    function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+    const folioExpansions = [
+      { roman: 'I', title: 'The Mirror Manuscript', count: 75, price: 'IDR 29.000', bg: '#2A2E24', fg: '#EAE6D8', gold: '#C9A45C', glyph: '<circle cx="32" cy="32" r="24" stroke-dasharray="2 3" opacity="0.6"/><circle cx="32" cy="32" r="18"/><line x1="32" y1="6" x2="32" y2="58"/><path d="M24 18C14 24 14 40 24 46M40 18C50 24 50 40 40 46"/><polygon points="32,20 39,32 32,44 25,32"/><circle cx="32" cy="32" r="2.2" fill="currentColor" stroke="none"/>' },
+      { roman: 'II', title: 'The Forbidden Numbers', count: 100, price: 'IDR 29.000', bg: '#1B2432', fg: '#E6ECF5', gold: '#C9A45C', glyph: '<circle cx="32" cy="32" r="24" opacity="0.55"/><rect x="14" y="14" width="36" height="36"/><line x1="36" y1="14" x2="36" y2="50"/><line x1="14" y1="36" x2="36" y2="36"/><path d="M14 50 A22 22 0 0 1 36 28 A14 14 0 0 1 50 42"/><line x1="14" y1="14" x2="50" y2="50" stroke-dasharray="2 2" opacity="0.65"/><circle cx="36" cy="36" r="2" fill="currentColor" stroke="none"/>' },
+      { roman: 'III', title: 'The Chamber of Paradox', count: 100, price: 'IDR 29.000', bg: '#2E191B', fg: '#F2E6DF', gold: '#D4A857', glyph: '<circle cx="32" cy="32" r="24" opacity="0.55"/><polygon points="32,8 53,44 11,44"/><polygon points="32,56 53,20 11,20" opacity="0.7"/><circle cx="32" cy="32" r="9"/><line x1="32" y1="8" x2="32" y2="23"/><line x1="53" y1="44" x2="40" y2="36"/><line x1="11" y1="44" x2="24" y2="36"/>' },
+      { roman: 'IV', title: 'The Geometry of Chaos', count: 125, price: 'IDR 39.000', bg: '#18181A', fg: '#EBEAE6', gold: '#C4A05A', glyph: '<circle cx="32" cy="32" r="24" stroke-dasharray="2 3" opacity="0.5"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(90 32 32)" opacity="0.7"/><circle cx="32" cy="32" r="4"/><circle cx="32" cy="32" r="1.8" fill="currentColor" stroke="none"/>' },
+      { roman: 'V', title: 'The Silent Alphabet', count: 75, price: 'IDR 29.000', bg: '#322316', fg: '#EFE4CA', gold: '#D1A45A', glyph: '<circle cx="32" cy="32" r="24" opacity="0.55"/><circle cx="32" cy="24" r="10"/><line x1="32" y1="10" x2="32" y2="54"/><path d="M18 38Q32 48 46 38"/><line x1="22" y1="46" x2="42" y2="46"/><circle cx="32" cy="24" r="3"/><circle cx="22" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="42" cy="18" r="1.5" fill="currentColor" stroke="none"/>' },
+      { roman: 'VI', title: 'The Infinite Mind', count: 150, price: 'IDR 39.000', bg: '#231A2B', fg: '#EFE7F5', gold: '#C9A25E', glyph: '<circle cx="32" cy="32" r="24" opacity="0.5"/><circle cx="32" cy="32" r="19"/><rect x="17" y="17" width="30" height="30"/><rect x="17" y="17" width="30" height="30" transform="rotate(45 32 32)"/><polygon points="32,19 41,32 32,45 23,32"/><circle cx="32" cy="32" r="2.2" fill="currentColor" stroke="none"/>' },
+    ];
+
+    function buildFolioCoverHtml(f, isLarge) {
+      const pad = isLarge ? '14px 12px 14px 18px' : '11px 10px 11px 15px';
+      const titleSize = isLarge ? '15.5px' : '13px';
+      const glyphSize = isLarge ? '54' : '42';
+      return `
+        <div style="position:relative; width:100%; height:100%; background:radial-gradient(circle at 60% 35%, ${f.bg}, #0E0C0A); border-radius:2px 4px 4px 2px; box-shadow: 4px 10px 20px rgba(15,10,5,0.28); padding:${pad}; display:flex; flex-direction:column; justify-content:space-between; align-items:center; text-align:center; color:${f.fg}; overflow:hidden;">
+          <div style="position:absolute; left:7px; top:0; bottom:0; width:0.8px; background:rgba(255,255,255,0.12);"></div>
+          <div style="position:absolute; inset:6px; border:0.6px solid ${f.gold}; opacity:0.45; pointer-events:none;"></div>
+          <div style="font-size:8px; letter-spacing:2px; text-transform:uppercase; color:${f.gold}; z-index:1;">Folio ${f.roman}</div>
+          <svg width="${glyphSize}" height="${glyphSize}" viewBox="0 0 64 64" fill="none" stroke="${f.gold}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="color:${f.gold}; z-index:1;">${f.glyph}</svg>
+          <div style="font-family:'CormorantGaramond',Georgia,serif; font-size:${titleSize}; font-style:italic; line-height:1.18; color:${f.fg}; z-index:1;">${f.title}</div>
+        </div>`;
+    }
+
+    function openFolioPreview(idx) {
+      const f = folioExpansions[idx] || folioExpansions[0];
+      document.getElementById('folio-preview-cover').innerHTML = buildFolioCoverHtml(f, true);
+      document.getElementById('folio-preview-title').textContent = f.title;
+      document.getElementById('folio-preview-meta').textContent = f.count + ' Studies · 5 Free';
+      document.getElementById('folio-preview-price').textContent = 'Unlock Full Folio · ' + f.price;
+      openOverlay('overlay-folio-preview');
+    }
+
+    const archiveSealGroups = [
+      {
+        title: 'Act I · The Awakening',
+        seals: [
+          { num: 'I', name: 'Curiositas', file: 'seal_k01_curiositas.svg', unlocked: true, lore: 'All knowledge begins in quiet observation; the eye measures before the hand speaks.' },
+          { num: 'II', name: 'Observatio', file: 'seal_k02_observatio.svg', unlocked: true, lore: 'Proportion is the silent architecture shared by shell, leaf, and temple.' },
+          { num: 'III', name: 'Forma', file: 'seal_k03_forma.svg', unlocked: true, lore: 'What appears hidden in shadow is merely waiting for a second angle of light.' },
+          { num: 'IV', name: 'Numerus', file: 'seal_k04_numerus.svg', unlocked: false, lore: 'Sealed within Codex IV.' },
+          { num: 'V', name: 'Littera', file: 'seal_k05_littera.svg', unlocked: false, lore: 'Sealed within Codex V.' },
+          { num: 'VI', name: 'Chroma', file: 'seal_k06_chroma.svg', unlocked: false, lore: 'Sealed within Codex VI.' },
+          { num: 'VII', name: 'Memoria', file: 'seal_k07_memoria.svg', unlocked: false, lore: 'Sealed within Codex VII.' }
+        ]
+      },
+      {
+        title: 'Act II · The Enlightenment',
+        seals: [
+          { num: 'VIII', name: 'Logica', file: 'seal_k08_logica.svg', unlocked: false, lore: 'Sealed within Act II.' },
+          { num: 'IX', name: 'Symmetria', file: 'seal_k09_symmetria.svg', unlocked: false, lore: 'Sealed within Act II.' },
+          { num: 'X', name: 'Perspectiva', file: 'seal_k10_perspectiva.svg', unlocked: false, lore: 'Sealed within Act II.' },
+          { num: 'XI', name: 'Proportio', file: 'seal_k11_proportio.svg', unlocked: false, lore: 'Sealed within Act II.' },
+          { num: 'XII', name: 'Occultatio', file: 'seal_k12_occultatio.svg', unlocked: false, lore: 'Sealed within Act II.' },
+          { num: 'XIII', name: 'Illusio', file: 'seal_k13_illusio.svg', unlocked: false, lore: 'Sealed within Act II.' },
+          { num: 'XIV', name: 'Aenigma', file: 'seal_k14_aenigma.svg', unlocked: false, lore: 'Sealed within Act II.' }
+        ]
+      },
+      {
+        title: 'Act III · The Transcendence',
+        seals: [
+          { num: 'XV', name: 'Paradoxum', file: 'seal_k15_paradoxum.svg', unlocked: false, lore: 'Sealed within Act III.' },
+          { num: 'XVI', name: 'Intuitio', file: 'seal_k16_intuitio.svg', unlocked: false, lore: 'Sealed within Act III.' },
+          { num: 'XVII', name: 'Abstractio', file: 'seal_k17_abstractio.svg', unlocked: false, lore: 'Sealed within Act III.' },
+          { num: 'XVIII', name: 'Ingenium', file: 'seal_k18_ingenium.svg', unlocked: false, lore: 'Sealed within Act III.' },
+          { num: 'XIX', name: 'Chaos', file: 'seal_k19_chaos.svg', unlocked: false, lore: 'Sealed within Act III.' },
+          { num: 'XX', name: 'Mysterium', file: 'seal_k20_mysterium.svg', unlocked: false, lore: 'Sealed within Act III.' },
+          { num: 'XXI', name: 'Infinitum', file: 'seal_k21_infinitum.svg', unlocked: false, lore: 'Sealed within Act III.' }
+        ]
+      },
+      {
+        title: 'Acts & Final Enigma',
+        seals: [
+          { num: 'Act I', name: 'The Awakening', file: 'seal_act1_awakening.svg', folder: 'act_and_enigma', unlocked: false, lore: 'Complete all seven Codices of Act I.' },
+          { num: 'Act II', name: 'The Enlightenment', file: 'seal_act2_enlightenment.svg', folder: 'act_and_enigma', unlocked: false, lore: 'Complete all seven Codices of Act II.' },
+          { num: 'Act III', name: 'The Transcendence', file: 'seal_act3_transcendence.svg', folder: 'act_and_enigma', unlocked: false, lore: 'Complete all seven Codices of Act III.' },
+          { num: 'Finis', name: 'The Final Enigma', file: 'seal_enigma_final.svg', folder: 'act_and_enigma', unlocked: false, lore: 'Awaits beyond the twenty-first Codex.' }
+        ]
+      }
+    ];
+
+    function renderArchive() {
+      const sealsEl = document.getElementById('archive-seals-grid');
+      if (sealsEl) {
+        sealsEl.innerHTML = archiveSealGroups.map((g, gi) => `
+          <div>
+            <div class="micro-label" style="font-size: 8.5px; margin-bottom: 8px;">${g.title}</div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 10px;">
+              ${g.seals.map((s, si) => {
+                if (s.unlocked) {
+                  return `<button class="touch-link" style="width: 50px; height: 50px; margin: 0 auto; border-radius: 50%; border: 1px solid var(--accent-gold); background: radial-gradient(circle, var(--paper-center) 0%, transparent 82%); display:flex; align-items:center; justify-content:center;" onclick="inspectSeal(${gi}, ${si})">
+                    <img src="../../assets/symbols/${s.folder || 'knowledge_seals'}/${s.file}" class="svg-tint" width="32" height="32" alt="${s.name}" />
+                  </button>`;
+                }
+                const shortRoman = s.num === 'Finis' ? '&Omega;' : s.num.replace('Act ', '');
+                return `<button class="touch-link" style="width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; border: 0.7px dashed var(--hairline); display:flex; align-items:center; justify-content:center; font-size: 13px; font-style: italic; color: var(--ink-secondary); opacity: 0.68;" onclick="inspectSeal(${gi}, ${si})">
+                  ${shortRoman}
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const foliosEl = document.getElementById('archive-folios-grid');
+      if (foliosEl) {
+        foliosEl.innerHTML = folioExpansions.map((f, idx) => `
+          <div class="touch-link" onclick="openFolioPreview(${idx})" style="flex: 0 0 118px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="width: 118px; aspect-ratio: 3/4;">${buildFolioCoverHtml(f, false)}</div>
+            <div class="whisper" style="font-size: 12px; margin-top: 2px;">${f.count} Studies &middot; ${f.price}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function inspectSeal(gi, si) {
+      const s = archiveSealGroups[gi].seals[si];
+      const fragTag = (!s.folder && s.unlocked) ? ' · Fragment ' + s.num : '';
+      document.getElementById('archive-seal-name').textContent = s.num + '. ' + s.name + fragTag;
+      document.getElementById('archive-seal-lore').textContent = s.unlocked
+        ? '“' + s.lore + '”'
+        : s.lore;
+    }
+
+    function switchArchiveTab(tab) {
+      ['seals', 'manuscript', 'folios'].forEach(t => {
+        const panel = document.getElementById('archive-tab-' + t);
+        const btn = document.getElementById('arch-tab-btn-' + t);
+        if (panel) panel.style.display = t === tab ? 'flex' : 'none';
+        if (btn) {
+          btn.style.color = t === tab ? 'var(--ink-primary)' : 'var(--ink-secondary)';
+          btn.style.borderBottom = t === tab ? '1.2px solid var(--accent-gold)' : 'none';
+        }
+      });
+    }
+
+    function slideFolios(dir) {
+      const shelf = document.getElementById('archive-folios-grid');
+      if (shelf) shelf.scrollBy({ left: dir * 134, behavior: 'smooth' });
+    }
+
+    (function enableFolioShelfDrag() {
+      const shelf = document.getElementById('archive-folios-grid');
+      if (!shelf) return;
+      let isDown = false, startX = 0, scrollStart = 0, moved = false;
+
+      shelf.addEventListener('pointerdown', (e) => {
+        isDown = true;
+        moved = false;
+        startX = e.clientX;
+        scrollStart = shelf.scrollLeft;
+        shelf.style.cursor = 'grabbing';
+        shelf.style.scrollBehavior = 'auto';
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) moved = true;
+        shelf.scrollLeft = scrollStart - dx;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!isDown) return;
+        isDown = false;
+        shelf.style.cursor = 'grab';
+        shelf.style.scrollBehavior = 'smooth';
+      });
+
+      shelf.addEventListener('click', (e) => {
+        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+      }, true);
+
+      shelf.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          shelf.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+    })();
+
+    renderArchive();
+
+    function toggleLang(row) {
+      const val = row.querySelector('span:last-child');
+      val.textContent = val.textContent === 'English' ? 'Indonesia' : 'English';
+    }
+
+    function toggleSetting(row) {
+      const val = row.querySelector('span:last-child');
+      val.textContent = val.textContent === 'On' ? 'Off' : 'On';
+    }
+
+    let insightBalance = 120;
+    let rewardedRemaining = 5;
+
+    function purchaseBundle(el) {
+      const priceEl = el.querySelector('span');
+      if (priceEl) {
+        priceEl.textContent = 'Owned';
+        priceEl.style.color = '#2E6F56';
+      }
+      el.style.borderColor = '#2E6F56';
+    }
+
+    function togglePurchaseState(el, ownedLabel) {
+      const priceEl = el.querySelector('span:last-child');
+      if (priceEl) {
+        priceEl.textContent = ownedLabel;
+        priceEl.style.color = '#2E6F56';
+      }
+    }
+
+    function claimVoluntaryInsight(el) {
+      if (rewardedRemaining <= 0) return;
+      rewardedRemaining -= 1;
+      insightBalance += 30;
+      document.getElementById('patron-insight-label').textContent = insightBalance + ' Insight';
+      const note = document.getElementById('rewarded-cap-note');
+      if (note) note.textContent = 'Watch a short film · ' + rewardedRemaining + ' remaining today';
+      const qpBtn = document.querySelector('#screen-quick-play button[onclick*="overlay-patron"]');
+      if (qpBtn) qpBtn.textContent = insightBalance + ' Insight';
+    }
+
+    function openOverlay(id) { closeOverlays(); document.getElementById(id).classList.add('open'); }
     function closeOverlays() { document.querySelectorAll('.sanctuary-overlay').forEach(s => s.classList.remove('open')); }
 
     function nextPuzzle() {

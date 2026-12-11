@@ -62,11 +62,3 @@ flutter:
         - asset: assets/fonts/CormorantGaramond-Variable.ttf
         - asset: assets/fonts/CormorantGaramond-Italic-Variable.ttf
           style: italic
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-    - family: JetBrainsMono
-      fonts:
-        - asset: assets/fonts/JetBrainsMono-Regular.ttf
-        - asset: assets/fonts/JetBrainsMono-Medium.ttf
-          weight: 500

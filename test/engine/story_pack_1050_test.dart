@@ -36,8 +36,8 @@ void main() {
     expect(primitives.length, 9);
   });
 
-  test('The Atelier supports all 9 visual themes', () {
-    expect(AppThemeMode.values.length, 9);
+  test('The Atelier supports all 24 visual themes', () {
+    expect(AppThemeMode.values.length, 24);
     for (final mode in AppThemeMode.values) {
       final palette = DvsPalette.of(mode);
       expect(palette.bgCanvas.a, 1.0);

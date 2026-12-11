@@ -29,8 +29,11 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-
+      // Branded Splash Screen appears first, then transitions to FTUE after 1.45s
       expect(find.text('Da Vinci Sense'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1550));
+      await tester.pump(const Duration(milliseconds: 350));
+
       expect(find.byKey(const Key('ftue_enter_seal')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('ftue_enter_seal')));

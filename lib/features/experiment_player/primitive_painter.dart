@@ -5,6 +5,115 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../engine/sense_engine.dart';
 
+/// Canonical shared visual dimensions so glyphs in the question canvas
+/// and in the 2x2 answer tiles always render at the exact same scale.
+const double _kCanonicalShapeRadius = 26.0;
+const double _kCanonicalTileWidth = 96.0;
+const double _kCanonicalTileHeight = 52.0;
+const double _kCanonicalGlyphSize = 28.0;
+const double _kCanonicalBaselineHalfW = 24.0;
+const double _kCanonicalBaselineY = 14.0;
+const double _kCanonicalBaselineDrop = 9.0;
+
+/// Shared clipped high-clarity engraving pattern renderer for both question
+/// canvas tiles and option cards.
+void _drawClippedEngravingPattern(
+  Canvas canvas,
+  Rect rect,
+  String pattern,
+  Color color,
+) {
+  final clipRRect = RRect.fromRectAndRadius(
+    rect.deflate(1.5),
+    const Radius.circular(7),
+  );
+  canvas.save();
+  canvas.clipRRect(clipRRect);
+
+  final strokePaint = Paint()
+    ..color = color.withValues(alpha: 0.84)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.0
+    ..strokeCap = StrokeCap.round;
+
+  final dotPaint = Paint()
+    ..color = color.withValues(alpha: 0.86)
+    ..style = PaintingStyle.fill;
+
+  switch (pattern) {
+    case 'horizontal':
+      for (var y = rect.top + 8.0; y < rect.bottom - 3.0; y += 9.0) {
+        canvas.drawLine(
+          Offset(rect.left + 2, y),
+          Offset(rect.right - 2, y),
+          strokePaint,
+        );
+      }
+      break;
+    case 'vertical':
+      for (var x = rect.left + 9.0; x < rect.right - 3.0; x += 9.0) {
+        canvas.drawLine(
+          Offset(x, rect.top + 2),
+          Offset(x, rect.bottom - 2),
+          strokePaint,
+        );
+      }
+      break;
+    case 'diagonal':
+      final h = rect.height;
+      for (var x = rect.left; x < rect.right + h; x += 10.5) {
+        canvas.drawLine(
+          Offset(x, rect.top),
+          Offset(x - h, rect.bottom),
+          strokePaint,
+        );
+      }
+      break;
+    case 'crosshatch':
+      final h = rect.height;
+      for (var x = rect.left; x < rect.right + h; x += 12.0) {
+        canvas.drawLine(
+          Offset(x, rect.top),
+          Offset(x - h, rect.bottom),
+          strokePaint,
+        );
+      }
+      for (var x = rect.left - h; x < rect.right; x += 12.0) {
+        canvas.drawLine(
+          Offset(x, rect.top),
+          Offset(x + h, rect.bottom),
+          strokePaint,
+        );
+      }
+      break;
+    case 'dotted':
+      var rowIndex = 0;
+      for (var y = rect.top + 9.0; y < rect.bottom - 4.0; y += 11.0) {
+        final offsetX = (rowIndex % 2 == 0) ? 0.0 : 6.0;
+        for (
+          var x = rect.left + 9.0 + offsetX;
+          x < rect.right - 4.0;
+          x += 12.0
+        ) {
+          canvas.drawCircle(Offset(x, y), 2.5, dotPaint);
+        }
+        rowIndex++;
+      }
+      break;
+    default:
+      for (var y = rect.top + 8.0; y < rect.bottom - 3.0; y += 9.0) {
+        canvas.drawLine(
+          Offset(rect.left + 2, y),
+          Offset(rect.right - 2, y),
+          strokePaint,
+        );
+      }
+      break;
+  }
+
+  canvas.restore();
+}
+
 /// Pure vector CustomPainter rendering all 9 Visual Primitives with
 /// non-color-only hatching/shapes and zero heavy assets.
 class PrimitiveCanvasPainter extends CustomPainter {
@@ -59,7 +168,10 @@ class PrimitiveCanvasPainter extends CustomPainter {
     final count = elements.length;
     final cellW = size.width / count;
     final cy = size.height / 2;
-    final radius = math.min(cellW * 0.32, size.height * 0.34);
+    final radius = math.min(
+      _kCanonicalShapeRadius,
+      math.min(cellW * 0.34, size.height * 0.34),
+    );
 
     final stroke = Paint()
       ..color = palette.inkPrimary
@@ -88,19 +200,15 @@ class PrimitiveCanvasPainter extends CustomPainter {
       _drawPolygon(canvas, Offset(cx, cy), radius, sides, stroke);
       final rad = (deg - 90) * math.pi / 180.0;
       final notch = Offset(
-        cx + radius * 0.72 * math.cos(rad),
-        cy + radius * 0.72 * math.sin(rad),
+        cx + radius * 0.70 * math.cos(rad),
+        cy + radius * 0.70 * math.sin(rad),
       );
-      canvas.drawCircle(notch, 5.5, gold);
+      canvas.drawCircle(notch, 5.0, gold);
     }
   }
 
   void _paintSequenceTiles(Canvas canvas, Size size, List elements) {
-    final count = elements.length;
-    final cellW = size.width / count;
-    final cy = size.height / 2;
-    final boxSize = math.min(cellW * 0.76, size.height * 0.62);
-
+    final layout = '${puzzle.canvasSpec['layout'] ?? 'sequence_row'}';
     final boxPaint = Paint()
       ..color = palette.bgCanvas
       ..style = PaintingStyle.fill;
@@ -108,6 +216,46 @@ class PrimitiveCanvasPainter extends CustomPainter {
       ..color = palette.accentSecondary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
+
+    if (layout == 'grid_3x3' && elements.length >= 9) {
+      final cellW = size.width / 3;
+      final cellH = size.height / 3;
+      final tileW = math.min(cellW * 0.72, 74.0);
+      final tileH = math.min(cellH * 0.78, 36.0);
+      for (var i = 0; i < 9; i++) {
+        final col = i % 3;
+        final row = i ~/ 3;
+        final center = Offset(cellW * (col + 0.5), cellH * (row + 0.5));
+        final rect = Rect.fromCenter(
+          center: center,
+          width: tileW,
+          height: tileH,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(6)),
+          boxPaint,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(6)),
+          borderPaint,
+        );
+        final label = '${elements[i]}';
+        _drawCenteredText(
+          canvas,
+          label,
+          center,
+          label.length > 2 ? 14 : 17,
+          label == '?' ? palette.accentPrimary : palette.inkPrimary,
+          mono: true,
+        );
+      }
+      return;
+    }
+
+    final count = elements.length;
+    final cellW = size.width / count;
+    final cy = size.height / 2;
+    final boxSize = math.min(cellW * 0.76, size.height * 0.62);
 
     for (var i = 0; i < count; i++) {
       final cx = cellW * (i + 0.5);
@@ -140,8 +288,8 @@ class PrimitiveCanvasPainter extends CustomPainter {
     final cols = 2;
     final cellW = size.width / cols;
     final cellH = size.height / 2;
-    final tileW = cellW * 0.65;
-    final tileH = cellH * 0.68;
+    final tileW = math.min(_kCanonicalTileWidth, cellW * 0.76);
+    final tileH = math.min(_kCanonicalTileHeight, cellH * 0.74);
 
     for (var i = 0; i < math.min(4, elements.length); i++) {
       final col = i % 2;
@@ -149,11 +297,23 @@ class PrimitiveCanvasPainter extends CustomPainter {
       final center = Offset(cellW * (col + 0.5), cellH * (row + 0.5));
       final rect = Rect.fromCenter(center: center, width: tileW, height: tileH);
       final el = elements[i] as Map;
-      final colorToken = '${el['color_token'] ?? 'cobalt'}';
       final pattern = '${el['pattern'] ?? 'horizontal'}';
+      if (pattern == 'slot_missing') {
+        final slotBorder = Paint()
+          ..color = palette.accentPrimary.withValues(alpha: 0.7)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(8)),
+          slotBorder,
+        );
+        _drawCenteredText(canvas, '?', center, 24, palette.accentPrimary);
+        continue;
+      }
+      final colorToken = '${el['color_token'] ?? 'cobalt'}';
 
       final fill = Paint()
-        ..color = _pigmentColor(colorToken).withValues(alpha: 0.28)
+        ..color = _pigmentColor(colorToken).withValues(alpha: 0.34)
         ..style = PaintingStyle.fill;
       final border = Paint()
         ..color = palette.inkPrimary
@@ -164,7 +324,7 @@ class PrimitiveCanvasPainter extends CustomPainter {
         RRect.fromRectAndRadius(rect, const Radius.circular(8)),
         fill,
       );
-      _drawHatching(canvas, rect, pattern, palette.inkPrimary);
+      _drawClippedEngravingPattern(canvas, rect, pattern, palette.inkPrimary);
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(8)),
         border,
@@ -187,11 +347,17 @@ class PrimitiveCanvasPainter extends CustomPainter {
 
       // Baseline guide
       canvas.drawLine(
-        Offset(center.dx - 26, center.dy + 14),
-        Offset(center.dx + 26, center.dy + 14),
+        Offset(
+          center.dx - _kCanonicalBaselineHalfW,
+          center.dy + _kCanonicalBaselineY,
+        ),
+        Offset(
+          center.dx + _kCanonicalBaselineHalfW,
+          center.dy + _kCanonicalBaselineY,
+        ),
         Paint()
-          ..color = palette.accentSecondary.withValues(alpha: 0.6)
-          ..strokeWidth = 1.1,
+          ..color = palette.accentSecondary.withValues(alpha: 0.65)
+          ..strokeWidth = 1.2,
       );
 
       canvas.save();
@@ -201,9 +367,15 @@ class PrimitiveCanvasPainter extends CustomPainter {
       } else if (tf.contains('mirror_y')) {
         canvas.scale(1, -1);
       } else if (tf.contains('baseline_drop')) {
-        canvas.translate(0, 9);
+        canvas.translate(0, _kCanonicalBaselineDrop);
       }
-      _drawCenteredText(canvas, glyph, Offset.zero, 28, palette.inkPrimary);
+      _drawCenteredText(
+        canvas,
+        glyph,
+        Offset.zero,
+        _kCanonicalGlyphSize,
+        palette.inkPrimary,
+      );
       canvas.restore();
 
       _drawCenteredText(
@@ -221,7 +393,10 @@ class PrimitiveCanvasPainter extends CustomPainter {
     final count = elements.length;
     final cellW = size.width / count;
     final cy = size.height / 2;
-    final radius = math.min(cellW * 0.30, size.height * 0.32);
+    final radius = math.min(
+      _kCanonicalShapeRadius,
+      math.min(cellW * 0.34, size.height * 0.34),
+    );
 
     final rayPaint = Paint()
       ..color = palette.accentSecondary
@@ -376,33 +551,6 @@ class PrimitiveCanvasPainter extends CustomPainter {
     }
   }
 
-  void _drawHatching(Canvas canvas, Rect rect, String pattern, Color color) {
-    final p = Paint()
-      ..color = color.withValues(alpha: 0.55)
-      ..strokeWidth = 1.2;
-    if (pattern == 'horizontal' || pattern == 'crosshatch') {
-      for (var y = rect.top + 8; y < rect.bottom - 4; y += 8) {
-        canvas.drawLine(Offset(rect.left + 6, y), Offset(rect.right - 6, y), p);
-      }
-    }
-    if (pattern == 'diagonal' || pattern == 'crosshatch') {
-      for (var x = rect.left + 8; x < rect.right - 4; x += 10) {
-        canvas.drawLine(
-          Offset(x, rect.top + 6),
-          Offset(x - 12, rect.bottom - 6),
-          p,
-        );
-      }
-    }
-    if (pattern == 'dotted') {
-      for (var x = rect.left + 10; x < rect.right - 6; x += 10) {
-        for (var y = rect.top + 10; y < rect.bottom - 6; y += 10) {
-          canvas.drawCircle(Offset(x, y), 1.4, p);
-        }
-      }
-    }
-  }
-
   void _drawPolygon(
     Canvas canvas,
     Offset center,
@@ -457,8 +605,8 @@ class PrimitiveCanvasPainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontSize: fontSize,
-          fontWeight: FontWeight.w600,
-          fontFamily: mono ? 'JetBrainsMono' : 'CormorantGaramond',
+          fontWeight: mono ? FontWeight.w700 : FontWeight.w600,
+          fontFamily: 'CormorantGaramond',
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -505,7 +653,10 @@ class OptionTilePainter extends CustomPainter {
                   : (shapeName == 'pentagon'
                         ? 5
                         : (shapeName == 'octagon' ? 8 : 6)));
-        final r = math.min(size.width, size.height) * 0.34;
+        final r = math.min(
+          _kCanonicalShapeRadius,
+          math.min(size.width, size.height) * 0.34,
+        );
         final path = Path();
         for (var i = 0; i < sides; i++) {
           final a = (2 * math.pi * i) / sides - math.pi / 2;
@@ -526,24 +677,26 @@ class OptionTilePainter extends CustomPainter {
         );
         final rad = (deg - 90) * math.pi / 180.0;
         canvas.drawCircle(
-          Offset(cx + r * 0.68 * math.cos(rad), cy + r * 0.68 * math.sin(rad)),
+          Offset(cx + r * 0.70 * math.cos(rad), cy + r * 0.70 * math.sin(rad)),
           5.0,
           Paint()..color = palette.accentSecondary,
         );
         break;
 
       case VisualPrimitive.color:
+        final tileW = math.min(_kCanonicalTileWidth, size.width * 0.80);
+        final tileH = math.min(_kCanonicalTileHeight, size.height * 0.72);
         final rect = Rect.fromCenter(
           center: Offset(cx, cy),
-          width: size.width * 0.68,
-          height: size.height * 0.66,
+          width: tileW,
+          height: tileH,
         );
         final color = _colorFromToken(option.colorToken ?? '');
         canvas.drawRRect(
           RRect.fromRectAndRadius(rect, const Radius.circular(8)),
-          Paint()..color = color.withValues(alpha: 0.30),
+          Paint()..color = color.withValues(alpha: 0.34),
         );
-        _drawPattern(canvas, rect, token, palette.inkPrimary);
+        _drawClippedEngravingPattern(canvas, rect, token, palette.inkPrimary);
         canvas.drawRRect(
           RRect.fromRectAndRadius(rect, const Radius.circular(8)),
           Paint()
@@ -556,11 +709,11 @@ class OptionTilePainter extends CustomPainter {
       case VisualPrimitive.typography:
         final glyph = token.isNotEmpty ? token.split('_').first : 'R';
         canvas.drawLine(
-          Offset(cx - 24, cy + 12),
-          Offset(cx + 24, cy + 12),
+          Offset(cx - _kCanonicalBaselineHalfW, cy + _kCanonicalBaselineY),
+          Offset(cx + _kCanonicalBaselineHalfW, cy + _kCanonicalBaselineY),
           Paint()
-            ..color = palette.accentSecondary.withValues(alpha: 0.6)
-            ..strokeWidth = 1.1,
+            ..color = palette.accentSecondary.withValues(alpha: 0.65)
+            ..strokeWidth = 1.2,
         );
         canvas.save();
         canvas.translate(cx, cy);
@@ -569,18 +722,28 @@ class OptionTilePainter extends CustomPainter {
         } else if (token.contains('mirror_y')) {
           canvas.scale(1, -1);
         } else if (token.contains('baseline_drop')) {
-          canvas.translate(0, 8);
+          canvas.translate(0, _kCanonicalBaselineDrop);
         }
-        _paintText(canvas, glyph, Offset.zero, 26, palette.inkPrimary, false);
+        _paintText(
+          canvas,
+          glyph,
+          Offset.zero,
+          _kCanonicalGlyphSize,
+          palette.inkPrimary,
+          false,
+        );
         canvas.restore();
         break;
 
       case VisualPrimitive.symbols:
         final rays = int.tryParse(token.split('_').last) ?? 4;
-        final r = math.min(size.width, size.height) * 0.34;
+        final r = math.min(
+          _kCanonicalShapeRadius,
+          math.min(size.width, size.height) * 0.34,
+        );
         canvas.drawCircle(
           Offset(cx, cy),
-          r * 0.35,
+          r * 0.36,
           Paint()
             ..color = palette.inkPrimary
             ..style = PaintingStyle.stroke
@@ -593,7 +756,7 @@ class OptionTilePainter extends CustomPainter {
         for (var i = 0; i < rays; i++) {
           final a = (2 * math.pi * i) / rays - math.pi / 2;
           canvas.drawLine(
-            Offset(cx + r * 0.44 * math.cos(a), cy + r * 0.44 * math.sin(a)),
+            Offset(cx + r * 0.45 * math.cos(a), cy + r * 0.45 * math.sin(a)),
             Offset(cx + r * math.cos(a), cy + r * math.sin(a)),
             rayPaint,
           );
@@ -636,33 +799,6 @@ class OptionTilePainter extends CustomPainter {
     }
   }
 
-  void _drawPattern(Canvas canvas, Rect rect, String pattern, Color color) {
-    final p = Paint()
-      ..color = color.withValues(alpha: 0.6)
-      ..strokeWidth = 1.2;
-    if (pattern == 'horizontal' || pattern == 'crosshatch') {
-      for (var y = rect.top + 8; y < rect.bottom - 4; y += 8) {
-        canvas.drawLine(Offset(rect.left + 6, y), Offset(rect.right - 6, y), p);
-      }
-    }
-    if (pattern == 'diagonal' || pattern == 'crosshatch') {
-      for (var x = rect.left + 8; x < rect.right - 4; x += 10) {
-        canvas.drawLine(
-          Offset(x, rect.top + 6),
-          Offset(x - 10, rect.bottom - 6),
-          p,
-        );
-      }
-    }
-    if (pattern == 'dotted') {
-      for (var x = rect.left + 10; x < rect.right - 6; x += 10) {
-        for (var y = rect.top + 10; y < rect.bottom - 6; y += 10) {
-          canvas.drawCircle(Offset(x, y), 1.4, p);
-        }
-      }
-    }
-  }
-
   void _paintText(
     Canvas canvas,
     String text,
@@ -677,8 +813,8 @@ class OptionTilePainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontSize: size,
-          fontWeight: FontWeight.w600,
-          fontFamily: mono ? 'JetBrainsMono' : 'CormorantGaramond',
+          fontWeight: mono ? FontWeight.w700 : FontWeight.w600,
+          fontFamily: 'CormorantGaramond',
         ),
       ),
       textAlign: TextAlign.center,
